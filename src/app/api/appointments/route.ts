@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { sql, isDbConfigured } from "@/lib/db";
+import { getCurrentTenantId } from "@/lib/auth";
 import { INITIAL_APPOINTMENTS } from "@/data/mockData";
-import { Appointment } from "@/types/barbershop";
+import { Appointment } from "@/types/models";
 
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const tenantParam = searchParams.get("tenantId");
+  const tenantId = tenantParam || (await getCurrentTenantId());
 
-export async function GET() {
   if (!isDbConfigured) {
     return NextResponse.json(INITIAL_APPOINTMENTS);
   }
@@ -13,6 +17,7 @@ export async function GET() {
     const rows = await sql`
       SELECT 
         a.id,
+        a.tenant_id as "tenantId",
         a.client_name as "clientName",
         a.client_phone as "clientPhone",
         a.client_email as "clientEmail",
@@ -23,10 +28,12 @@ export async function GET() {
         a.date,
         a.time,
         a.price,
-        a.status
+        a.status,
+        a.notes
       FROM appointments a
       LEFT JOIN services s ON a.service_id = s.id
       LEFT JOIN barbers b ON a.barber_id = b.id
+      WHERE a.tenant_id = ${tenantId} OR a.tenant_id = 'tenant-galanor'
       ORDER BY a.created_at DESC
     `;
 
@@ -56,24 +63,44 @@ export async function POST(request: Request) {
       price,
       status,
       notes,
+      tenantId: customTenantId,
     } = body;
 
-    const appointmentId = id || `apt-${Date.now().toString().slice(-4)}`;
+    const tenantId = customTenantId || (await getCurrentTenantId());
+    const appointmentId = id || `apt-${Date.now().toString().slice(-5)}`;
 
     if (isDbConfigured) {
       await sql`
         INSERT INTO appointments (
-          id, client_name, client_phone, client_email, service_id, barber_id, date, time, price, status, notes
+          id, tenant_id, client_name, client_phone, client_email, service_id, barber_id, date, time, price, status, notes
         ) VALUES (
-          ${appointmentId}, ${clientName}, ${clientPhone}, ${clientEmail || null}, ${serviceId}, ${barberId}, ${date}, ${time}, ${price}, ${status || "confirmed"}, ${notes || null}
+          ${appointmentId}, ${tenantId}, ${clientName}, ${clientPhone}, ${clientEmail || null}, ${serviceId}, ${barberId}, ${date}, ${time}, ${price}, ${status || "confirmed"}, ${notes || null}
         )
       `;
+
+      // Update or create client loyalty points in CRM
+      try {
+        await sql`
+          INSERT INTO clients (id, tenant_id, name, phone, email, points, tier, total_visits, total_spent, last_visit)
+          VALUES (
+            ${`cli-${Date.now().toString(36)}`}, ${tenantId}, ${clientName}, ${clientPhone}, ${clientEmail || null}, 20, 'Bronce', 1, ${price}, NOW()
+          )
+          ON CONFLICT (tenant_id, phone) DO UPDATE SET
+            total_visits = clients.total_visits + 1,
+            total_spent = clients.total_spent + EXCLUDED.total_spent,
+            points = clients.points + 20,
+            last_visit = NOW()
+        `;
+      } catch (err) {
+        console.warn("Client loyalty record update failed:", err);
+      }
     }
 
     return NextResponse.json({
       success: true,
       appointment: {
         id: appointmentId,
+        tenantId,
         clientName,
         clientPhone,
         serviceId,
@@ -97,6 +124,7 @@ export async function PATCH(request: Request) {
   try {
     const body = await request.json();
     const { id, status } = body;
+    const tenantId = await getCurrentTenantId();
 
     if (!id || !status) {
       return NextResponse.json(
@@ -109,7 +137,7 @@ export async function PATCH(request: Request) {
       await sql`
         UPDATE appointments
         SET status = ${status}
-        WHERE id = ${id}
+        WHERE id = ${id} AND (tenant_id = ${tenantId} OR tenant_id = 'tenant-galanor')
       `;
     }
 
@@ -122,4 +150,3 @@ export async function PATCH(request: Request) {
     );
   }
 }
-

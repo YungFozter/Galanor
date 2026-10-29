@@ -1,0 +1,585 @@
+<!DOCTYPE html><html class="dark" lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary": "#f3be65", "surface-variant": "#353437", "on-primary-fixed": "#281900", "error-container": "#93000a", "on-secondary-fixed": "#2e1500", "on-tertiary-fixed": "#1b1b1e", "surface-container-highest": "#353437", "surface": "#131315", "tertiary-container": "#acaaae", "on-surface": "#e5e1e4", "tertiary-fixed-dim": "#c8c6ca", "secondary": "#ffb77b", "tertiary": "#c8c6ca", "primary-fixed-dim": "#f3be65", "on-error": "#690005", "surface-tint": "#f3be65", "surface-container-high": "#2a2a2c", "inverse-surface": "#e5e1e4", "on-primary": "#432c00", "tertiary-fixed": "#e4e1e5", "on-tertiary-fixed-variant": "#47464a", "background": "#131315", "on-secondary-fixed-variant": "#6d3a00", "on-background": "#e5e1e4", "surface-container": "#201f21", "primary-fixed": "#ffdeac", "on-surface-variant": "#d3c4b2", "inverse-primary": "#7e5700", "outline": "#9c8f7e", "secondary-fixed": "#ffdcc2", "outline-variant": "#4f4537", "on-primary-container": "#563a00", "on-primary-fixed-variant": "#604100", "primary-container": "#d4a24c", "surface-container-lowest": "#0e0e10", "on-tertiary": "#303033", "surface-dim": "#131315", "surface-bright": "#39393b", "on-secondary": "#4d2700", "secondary-fixed-dim": "#ffb77b", "error": "#ffb4ab", "inverse-on-surface": "#313032", "on-tertiary-container": "#3f3f42", "on-error-container": "#ffdad6", "on-secondary-container": "#ffb270", "surface-container-low": "#1b1b1d", "secondary-container": "#7a4100" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "gutter-sm": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-md": "1rem", "margin": "2rem", "margin-sm": "1rem", "gutter": "1.5rem", "space-xl": "2rem" }, "fontFamily": { "title-lg": ["Inter"], "title-md": ["Inter"], "label-lg": ["Inter"], "label-sm": ["Inter"], "headline-lg-mobile": ["Playfair Display"], "body-sm": ["Inter"], "body-md": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Playfair Display"], "display-lg-mobile": ["Playfair Display"], "display-lg": ["Playfair Display"], "label-md": ["Inter"], "headline-md": ["Playfair Display"], "headline-sm": ["Playfair Display"] }, "fontSize": { "title-lg": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "600" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "display-lg-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "500" }], "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "500" }] } } } };</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-[240px] bg-surface-container-low border-r border-outline-variant/30 z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-sm border-b border-outline-variant/20"><div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shadow-[0_0_12px_rgba(212,162,76,0.15)]"><span class="material-symbols-outlined text-[20px]">content_cut</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm font-semibold tracking-wide text-primary-container">BarberOS</span><span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">Management</span></div></div><nav class="flex flex-col gap-1 p-space-sm mt-space-sm"><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[19px]">grid_view</span>Dashboard</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-primary bg-surface-container-high shadow-[0_0_16px_rgba(212,162,76,0.2)] font-semibold transition-all" data-path="agenda" href="#"><span class="material-symbols-outlined text-[19px]">calendar_today</span>Agenda</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="equipo" href="#"><span class="material-symbols-outlined text-[19px]">badge</span>Equipo</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="clientes" href="#"><span class="material-symbols-outlined text-[19px]">group</span>Clientes</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="fidelidad" href="#"><span class="material-symbols-outlined text-[19px]">workspace_premium</span>Fidelidad</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="reportes" href="#"><span class="material-symbols-outlined text-[19px]">query_stats</span>Reportes</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="configuracion" href="#"><span class="material-symbols-outlined text-[19px]">tune</span>Configuración</a></nav></div><div class="p-space-sm border-t border-outline-variant/20"><div class="bg-surface-container p-3 rounded-xl border border-outline-variant/30 flex items-center justify-between"><div class="flex items-center gap-2.5"><span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span></span><div class="flex flex-col"><span class="font-label-md text-label-md font-medium text-on-surface">Central Parlor</span><span class="font-label-sm text-label-sm text-outline">4/5 Sillas Activas</span></div></div><span class="material-symbols-outlined text-outline text-[18px]">store</span></div></div></aside><div class="pl-[240px]"><header class="fixed top-0 left-[240px] right-0 h-16 bg-surface/85 backdrop-blur-xl border-b border-outline-variant/30 z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-lg"><div><div class="font-title-md text-title-md text-on-surface flex items-center gap-1.5">Hola, Carlos <span class="text-base">👋</span></div><p class="font-label-sm text-label-sm text-outline">Viernes, 24 de Mayo • Turno Activo</p></div><div class="hidden md:flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-lg border border-outline-variant/30"><span class="material-symbols-outlined text-outline text-[16px]">date_range</span><span class="font-label-md text-label-md text-on-surface">Hoy, 24 May</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div></div><div class="flex items-center gap-space-md"><div class="relative flex items-center justify-center"><button aria-label="Notificaciones" class="w-9 h-9 rounded-lg bg-surface-container-low border border-outline-variant/30 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" type="button"><span class="material-symbols-outlined text-[19px]">notifications</span></button><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(243,190,101,0.6)]"></span></div><div class="h-6 w-[1px] bg-outline-variant/30"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:flex flex-col text-left"><span class="font-label-md text-label-md font-semibold text-on-surface leading-tight">Carlos M.</span><span class="font-label-sm text-label-sm text-primary flex items-center gap-1 leading-tight"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span>Manager</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Interactive script for dynamic calendar UI and drawers -->
+<script>
+    function selectView(view) {
+      const views = ['dia', 'semana', 'mes'];
+      views.forEach(v => {
+        const btn = document.getElementById(`view-btn-${v}`);
+        if (!btn) return;
+        if (v === view) {
+          btn.className = "px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-on-surface bg-surface-container-highest shadow-sm transition-all";
+        } else {
+          btn.className = "px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-outline hover:text-on-surface transition-all";
+        }
+      });
+    }
+
+    function toggleQuickBlockModal() {
+      const modal = document.getElementById('quick-block-modal');
+      if (modal) {
+        modal.classList.toggle('hidden');
+      }
+    }
+
+    function toggleQueueDrawer() {
+      const drawer = document.getElementById('queue-drawer');
+      if (drawer) {
+        drawer.classList.toggle('hidden');
+      }
+    }
+  </script>
+<!-- Top Controls & Action Bar -->
+<div class="w-full bg-surface-container-low px-gutter py-space-md border-b border-outline-variant/20 shadow-sm">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<!-- Left side: View switcher + Date Range Navigation -->
+<div class="flex flex-wrap items-center gap-space-md">
+<!-- View Selector Pills -->
+<div class="flex items-center bg-surface-container-lowest p-1 rounded-xl shadow-inner border border-outline-variant/20">
+<button class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-outline hover:text-on-surface transition-all" id="view-btn-dia" onclick="selectView('dia')">Día</button>
+<button class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-on-surface bg-surface-container-highest shadow-sm transition-all" id="view-btn-semana" onclick="selectView('semana')">Semana</button>
+<button class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-outline hover:text-on-surface transition-all" id="view-btn-mes" onclick="selectView('mes')">Mes</button>
+</div>
+<!-- Date Navigator -->
+<div class="flex items-center gap-space-xs bg-surface-container-lowest px-2 py-1.5 rounded-xl shadow-sm border border-outline-variant/20">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-all" title="Semana anterior">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<div class="flex items-center gap-2 px-space-sm">
+<span class="material-symbols-outlined text-primary text-[19px]">event</span>
+<span class="font-title-md text-title-md text-on-surface">Hoy • Semana del 20 al 26 de Mayo 2024</span>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-all" title="Semana siguiente">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Right side: Filters & Actions -->
+<div class="flex flex-wrap items-center gap-space-md">
+<!-- Filter 1: Barber Selection -->
+<div class="relative">
+<button class="flex items-center gap-2.5 px-3.5 py-2 bg-surface-container-lowest hover:bg-surface-container rounded-xl text-on-surface font-label-md text-label-md transition-all shadow-sm border border-outline-variant/20">
+<span class="material-symbols-outlined text-outline text-[18px]">engineering</span>
+<span class="">Todos los barberos (4)</span>
+<span class="material-symbols-outlined text-outline text-[16px]">expand_more</span>
+</button>
+</div>
+<!-- Filter 2: Status Selection -->
+<div class="relative">
+<button class="flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest hover:bg-surface-container rounded-xl text-on-surface font-label-md text-label-md transition-all shadow-sm border border-outline-variant/20">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="">Estado: Todos</span>
+<span class="material-symbols-outlined text-outline text-[16px]">expand_more</span>
+</button>
+</div>
+<!-- Quick Drawer Toggle: Próximos en ingresar -->
+<button class="relative flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest hover:bg-surface-container rounded-xl text-on-surface font-label-md text-label-md transition-all shadow-sm border border-outline-variant/20" onclick="toggleQueueDrawer()">
+<span class="material-symbols-outlined text-primary text-[18px]">door_open</span>
+<span class="">Próximos en ingresar</span>
+<span class="px-1.5 py-0.2 rounded-full bg-primary/20 text-primary font-label-sm font-semibold">3</span>
+</button>
+<!-- Quick Action: Bloquear horario -->
+<button class="flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md rounded-xl transition-all shadow-sm border border-outline-variant/20" onclick="toggleQuickBlockModal()">
+<span class="material-symbols-outlined text-[17px] text-outline">event_busy</span>
+<span class="">Bloquear horario / Silla</span>
+</button>
+<!-- Primary CTA: + Nueva Reserva -->
+<button class="flex items-center gap-2 px-space-lg py-2 rounded-xl bg-gradient-to-r from-primary-container via-primary to-secondary text-surface-container-lowest font-label-lg text-label-lg font-semibold shadow-[0_0_24px_rgba(212,162,76,0.35)] hover:shadow-[0_0_32px_rgba(212,162,76,0.5)] hover:scale-[1.02] active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[20px] font-bold">add</span>
+<span class="">Nueva reserva</span>
+</button>
+</div>
+</div>
+</div>
+<!-- REDESIGNED: Horizontal Command Center Overview Bar (Atelier Overview Metrics) -->
+<div class="w-full px-gutter pt-4 pb-2"><div class="w-full bg-surface-container-low rounded-2xl p-space-lg shadow-xl border border-outline-variant/20 flex flex-col gap-4"><div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-outline-variant/15"><div class="flex items-center gap-3.5"><div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-primary shadow-sm flex-shrink-0"><span class="material-symbols-outlined text-[22px]">insights</span></div><div class="flex flex-col"><div class="flex items-center gap-2"><span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-semibold">Atelier Overview</span><span class="w-1.5 h-1.5 rounded-full bg-outline"></span><span class="font-label-sm text-label-sm text-outline">Viernes, 24 de Mayo 2024</span></div><h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-tight mt-0.5">Resumen del día</h2></div></div><div class="flex items-center gap-4 text-label-sm text-outline"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary-container"></span>4 sillas activas</span><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary"></span>1 en atención</span></div></div><div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-space-md items-center"><div class="xl:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="p-3 rounded-xl bg-surface-container flex flex-col justify-between shadow-sm border border-outline-variant/10"><div class="flex items-center gap-1.5 mb-1"><span class="material-symbols-outlined text-primary text-[17px]">calendar_month</span><span class="font-label-sm text-label-sm text-outline truncate">Turnos hoy</span></div><div class="flex items-baseline gap-1.5"><span class="font-headline-sm text-headline-sm text-on-surface font-bold">28</span><span class="font-label-sm text-[11px] text-outline truncate">totales</span></div></div><div class="p-3 rounded-xl bg-surface-container flex flex-col justify-between shadow-sm border border-outline-variant/10"><div class="flex items-center gap-1.5 mb-1"><span class="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_rgba(212,162,76,0.6)]"></span><span class="font-label-sm text-label-sm text-outline truncate">Confirmadas</span></div><div class="flex items-baseline gap-1.5"><span class="font-title-lg text-title-lg text-primary font-bold">22</span><span class="font-label-sm text-[11px] text-outline">citas</span></div></div><div class="p-3 rounded-xl bg-surface-container flex flex-col justify-between shadow-sm border border-outline-variant/10"><div class="flex items-center gap-1.5 mb-1"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-outline truncate">En curso / Pen.</span></div><div class="flex items-baseline gap-1.5"><span class="font-title-lg text-title-lg text-secondary font-bold">4</span><span class="font-label-sm text-[11px] text-outline">activas</span></div></div><div class="p-3 rounded-xl bg-surface-container flex flex-col justify-between shadow-sm border border-outline-variant/10"><div class="flex items-center gap-1.5 mb-1"><span class="w-2 h-2 rounded-full bg-error"></span><span class="font-label-sm text-label-sm text-outline truncate">Canceladas</span></div><div class="flex items-baseline gap-1.5"><span class="font-title-lg text-title-lg text-error font-medium">2</span><span class="font-label-sm text-[11px] text-outline">reprog.</span></div></div></div><div class="xl:col-span-3 p-3 rounded-xl bg-surface-container flex flex-col justify-center border border-outline-variant/10 shadow-sm"><div class="flex items-center justify-between mb-1.5"><span class="font-label-sm text-label-sm text-on-surface font-medium">Ocupación de sillas</span><span class="font-label-md text-label-md font-bold text-primary">88%</span></div><div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden p-0.5 mb-2"><div class="bg-gradient-to-r from-primary-container via-primary to-secondary h-full rounded-full w-[88%] shadow-[0_0_12px_rgba(212,162,76,0.5)]"></div></div><div class="flex items-center justify-between font-label-sm text-[11px] text-outline"><span class="">4 en operación</span><span class="text-primary-fixed">3 hs libres</span></div></div><div class="xl:col-span-3 p-3 rounded-xl bg-surface-container flex flex-col justify-between border border-outline-variant/10 shadow-sm"><div class="flex items-center justify-between mb-2"><span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Demanda horaria</span><span class="font-label-sm text-[11px] text-primary font-medium">Pico 17:00</span></div><div class="w-full h-7 flex items-end justify-between gap-1"><div class="w-full bg-surface-variant hover:bg-primary-container transition-colors rounded-t h-[40%]" title="09:00"></div><div class="w-full bg-surface-variant hover:bg-primary-container transition-colors rounded-t h-[65%]" title="10:00"></div><div class="w-full bg-primary-container/60 hover:bg-primary-container transition-colors rounded-t h-[80%]" title="11:00"></div><div class="w-full bg-surface-variant hover:bg-primary-container transition-colors rounded-t h-[70%]" title="12:00"></div><div class="w-full bg-surface-variant hover:bg-primary-container transition-colors rounded-t h-[50%]" title="13:00"></div><div class="w-full bg-surface-variant hover:bg-primary-container transition-colors rounded-t h-[60%]" title="14:00"></div><div class="w-full bg-primary-container/70 hover:bg-primary-container transition-colors rounded-t h-[85%]" title="15:00"></div><div class="w-full bg-primary hover:bg-primary transition-colors rounded-t h-[95%]" title="16:00"></div><div class="w-full bg-primary shadow-[0_0_8px_rgba(243,190,101,0.5)] rounded-t h-[100%]" title="17:00"></div><div class="w-full bg-primary-container hover:bg-primary-container transition-colors rounded-t h-[85%]" title="18:00"></div><div class="w-full bg-surface-variant hover:bg-primary-container transition-colors rounded-t h-[60%]" title="19:00"></div><div class="w-full bg-surface-variant hover:bg-primary-container transition-colors rounded-t h-[35%]" title="20:00"></div></div></div></div></div></div>
+<!-- Expanded Full-Width Timetable Grid -->
+<div class="w-full p-gutter pt-3 bg-surface">
+<div class="w-full bg-surface-container-low rounded-2xl shadow-xl flex flex-col overflow-hidden border border-outline-variant/20">
+<!-- Calendar Grid Column Headers with expanded horizontal room -->
+<div class="grid grid-cols-[88px_repeat(4,1fr)] bg-surface-container border-b border-outline-variant/20 sticky top-0 z-30">
+<!-- Empty Top-Left Cell for Time Label -->
+<div class="py-4 px-3 flex flex-col items-center justify-center bg-surface-container-low border-r border-outline-variant/20">
+<span class="material-symbols-outlined text-outline text-[20px]">schedule</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline mt-1 font-semibold">Horario</span>
+</div>
+<!-- Chair 1: Juan Pérez -->
+<div class="py-3 px-space-lg flex items-center justify-between bg-surface-container border-r border-outline-variant/20 hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative w-11 h-11 rounded-xl overflow-hidden shadow-md flex-shrink-0 bg-surface-container-highest ring-1 ring-outline-variant/40">
+<img class="w-full h-full object-cover" data-alt="Close up editorial studio portrait of Juan, an authentic master barber with styled neat pompadour, manicured classic beard, wearing dark apron, warm moody amber salon lighting in background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXtync2oRbZo1-9Q17-tJJVnUKQTJ_traiwRi8YImfyCPIal7lLujIBiyMpxWaUP3pYnv_EvaiVbB2vexuPZFBzg2YnfI_5cnX1fa-oo_BrLKkFbCNLN1C6VQn4ijlVf0sGKzQpmPDbRH24Qnj6LiLpMCTh2wllFuJoQbBi8_WKXXNOSbURG5a6_l_89eSjamrBf9wQSmLD0NKFB2mXW9M8kn1T8kDVokqjc9hKiuOalSFiZmHPJM1nQ">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary-container ring-2 ring-surface-container"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate font-semibold">Juan Pérez</span>
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[13px]">military_tech</span> Master • Silla 01
+            </span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-outline font-label-sm text-label-sm border border-outline-variant/30">4 citas</span>
+</div>
+<!-- Chair 2: Mateo Rossi -->
+<div class="py-3 px-space-lg flex items-center justify-between bg-surface-container border-r border-outline-variant/20 hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative w-11 h-11 rounded-xl overflow-hidden shadow-md flex-shrink-0 bg-surface-container-highest ring-1 ring-outline-variant/40">
+<img class="w-full h-full object-cover" data-alt="Portrait of Mateo, stylish senior barber with slicked back hair, sharp jawline, tattoos visible on neck, wearing dark vintage leather barber vest in atmospheric warm parlor studio" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCY07lQEQz4JQC_1ZkCo-NKr76V3m1s30ddEs1s54jklBXz1xddXFxmyHlshsHHOobJkKryey7pGTRzA6XSm_GC8Fa9HN-Dre-GqCHxezlAF7yjcv50n1Fh_KVH7e9kLq-V0MWsap80mYcFPJaMJRIf9vFmYJu_-qZO7GaEAE8ZuwdaEZVdF2A09JEYSwgRWtfnzsbw7GcpnDaT54ovUNvoKRwXiRW3v7xy9R7QZyGvmK3P_zZvPE-3A">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary-container ring-2 ring-surface-container"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate font-semibold">Mateo Rossi</span>
+<span class="font-label-sm text-label-sm text-secondary-fixed-dim flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[13px]">content_cut</span> Stylist • Silla 02
+            </span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-outline font-label-sm text-label-sm border border-outline-variant/30">4 citas</span>
+</div>
+<!-- Chair 3: Lucas Fernández -->
+<div class="py-3 px-space-lg flex items-center justify-between bg-surface-container border-r border-outline-variant/20 hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative w-11 h-11 rounded-xl overflow-hidden shadow-md flex-shrink-0 bg-surface-container-highest ring-1 ring-outline-variant/40">
+<img class="w-full h-full object-cover" data-alt="Urban modern portrait of Lucas, young artisan barber with curly fade hairstyle, focused gaze, wearing a minimalist black apron in high-end barbershop interior" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCB_GpIuJO_Ut8FJLRXq9_rqPv2IgCjVS-N3SLY5hW8oLahzRMx2DMyOKyfmEKNR_yBvqEEgFBR-D1MTjP2VXXcXc79PMZbqarpjAL_enJmjTctziiD83Vgr9P93_PdHVHjBYDX9-tIKXY-9z0N1jBIZQiCwdhF6_Ban0CfwTn9WkNWn26bf186VHOiGSqjDo9SMw0zvN2iwTew5RfYsaS61QQZ8I6YQxm5YGgvmVrRlF59Lre-e5rlZA">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-surface-container"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate font-semibold">Lucas F.</span>
+<span class="font-label-sm text-label-sm text-outline flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[13px]">brush</span> Fade Esp. • Silla 03
+            </span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-outline font-label-sm text-label-sm border border-outline-variant/30">3 citas</span>
+</div>
+<!-- Chair 4: Andrés Morales -->
+<div class="py-3 px-space-lg flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative w-11 h-11 rounded-xl overflow-hidden shadow-md flex-shrink-0 bg-surface-container-highest ring-1 ring-outline-variant/40">
+<img class="w-full h-full object-cover" data-alt="Close up natural portrait of Andres, dedicated junior barber with clean taper haircut and attentive friendly expression inside a luxury dark oak and brass barbershop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvdbRJ7YWj6VeWc7ZdLRfmAgogXG-46JYBQaPrUq77rri31GBaGUI_Kyi5Q3nBnQaO0KGGN4G5XSz_qxW_w6rsecCYHY3OCKBDHR2__NccwYJnKn6QgURl5EgqLpHXAnj9NhbmJlXCzm1nsXGizoyJnc5DtvSIaGtiocYAzmzAwqmsk_XFKLzF58NwIATGahiLakwhzW2npOAou692PxMiXc8G4MxNWj1JnLAhtT-MmYPYfczvPY0FHQ">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary-container ring-2 ring-surface-container"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate font-semibold">Andrés M.</span>
+<span class="font-label-sm text-label-sm text-outline flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[13px]">handyman</span> Junior • Silla 04
+            </span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-outline font-label-sm text-label-sm border border-outline-variant/30">3 citas</span>
+</div>
+</div>
+<!-- Timeline Canvas Container (12 hours: 9:00 to 21:00 = 12 * 96px = 1152px high) -->
+<div class="relative overflow-y-auto max-h-[720px] bg-surface-container-lowest select-none">
+<!-- Current Time Glowing Indicator Bar (e.g., at 11:30 = 2.5 hours from 09:00 = 240px top) -->
+<div class="absolute left-0 right-0 top-[240px] z-20 pointer-events-none flex items-center">
+<div class="w-[88px] flex justify-end pr-2">
+<span class="px-2 py-0.5 rounded bg-primary text-surface-container-lowest font-label-sm text-label-sm font-bold shadow-[0_0_12px_rgba(243,190,101,0.6)]">11:30</span>
+</div>
+<div class="relative flex-1 flex items-center">
+<span class="w-3.5 h-3.5 rounded-full bg-primary -ml-1.5 shadow-[0_0_12px_rgba(243,190,101,0.8)]"></span>
+<div class="w-full h-[2px] bg-gradient-to-r from-primary via-primary/80 to-transparent shadow-[0_0_8px_rgba(243,190,101,0.5)]"></div>
+</div>
+</div>
+<!-- Continuous Grid Layout with Slots and Background Gridlines -->
+<div class="grid grid-cols-[88px_repeat(4,1fr)] relative min-w-[850px]">
+<!-- Time Axis Column Labels (12 hours) -->
+<div class="flex flex-col bg-surface-container-low text-outline border-r border-outline-variant/20">
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">09:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">09:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">10:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">10:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">11:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">11:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">12:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">12:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">13:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">13:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">14:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">14:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">15:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">15:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">16:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">16:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">17:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">17:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">18:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">18:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">19:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">19:30</span>
+</div>
+<div class="h-24 px-2 py-1 flex flex-col justify-start items-center bg-surface-container-low/50 border-b border-outline-variant/10">
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">20:00</span>
+<span class="font-label-sm text-label-sm text-outline/60 mt-4">20:30</span>
+</div>
+</div>
+<!-- Column 1: Juan Pérez Schedule Track -->
+<div class="relative bg-surface/30 border-r border-outline-variant/15">
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10">
+<div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center text-primary shadow-sm"><span class="material-symbols-outlined text-[16px]">add</span></span>
+</div>
+</div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<!-- APPOINTMENT 1: Juan 10:00 - 11:00 -->
+<div class="absolute left-2.5 right-2.5 top-[96px] h-[92px] p-3 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-all shadow-lg flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-10 border border-outline-variant/30">
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-primary truncate leading-tight">Corte Clásico + Barba</span>
+<span class="font-label-md text-label-md text-on-surface truncate mt-0.5">Martín Palermo</span>
+</div>
+<span class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant flex-shrink-0 border border-outline-variant/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> Conf.
+              </span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">timer</span> 10:00 - 11:00 (60m)</span>
+<span class="text-primary font-medium text-title-md">$4,500</span>
+</div>
+</div>
+<!-- APPOINTMENT 5: Juan 12:00 - 13:00 -->
+<div class="absolute left-2.5 right-2.5 top-[288px] h-[92px] p-3 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-all shadow-lg flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-10 border border-outline-variant/30">
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-on-surface truncate leading-tight">Tratamiento Capilar + Peinado</span>
+<span class="font-label-md text-label-md text-on-surface-variant truncate mt-0.5">Gabriel Mercado</span>
+</div>
+<span class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant flex-shrink-0 border border-outline-variant/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> Conf.
+              </span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">timer</span> 12:00 - 13:00 (60m)</span>
+<span class="text-primary font-medium text-title-md">$5,200</span>
+</div>
+</div>
+<!-- APPOINTMENT 9: Juan 15:30 - 16:45 VIP Atelier -->
+<div class="absolute left-2.5 right-2.5 top-[624px] h-[116px] p-3 rounded-xl bg-gradient-to-br from-surface-container-high to-surface-container shadow-[0_0_24px_-4px_rgba(212,162,76,0.25)] flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-10 border border-primary-container/40">
+<div>
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[15px]">diamond</span>
+<span class="font-title-md text-title-md font-semibold text-primary truncate">Servicio Atelier VIP</span>
+</div>
+<span class="font-body-md text-body-md font-medium text-on-surface truncate">Carlos Tevez</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm font-semibold flex-shrink-0 border border-primary/30">
+                  VIP GOLD
+                </span>
+</div>
+<p class="font-label-sm text-label-sm text-outline truncate mt-1">Corte Custom • Ritual Barba • Exfoliación</p>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span class="flex items-center gap-1 text-primary-fixed"><span class="material-symbols-outlined text-[14px]">schedule</span> 15:30 - 16:45 (75m)</span>
+<span class="text-primary font-semibold text-title-md">$8,900</span>
+</div>
+</div>
+</div>
+<!-- Column 2: Mateo Rossi Schedule Track -->
+<div class="relative bg-surface/20 border-r border-outline-variant/15">
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<!-- APPOINTMENT 2: Mateo 09:30 - 10:45 -->
+<div class="absolute left-2.5 right-2.5 top-[48px] h-[116px] p-3 rounded-xl bg-surface-container-high shadow-md flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-10 border border-outline-variant/30">
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-secondary truncate leading-tight">Fade Premium + Toalla</span>
+<span class="font-label-md text-label-md text-on-surface truncate mt-0.5">Esteban Solari</span>
+</div>
+<span class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant flex-shrink-0 border border-outline-variant/20">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Finalizado
+              </span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">timer</span> 09:30 - 10:45 (75m)</span>
+<span class="text-secondary font-medium text-title-md">$4,900</span>
+</div>
+</div>
+<!-- APPOINTMENT 6: Mateo 11:30 - 12:45 ACTIVE -->
+<div class="absolute left-2.5 right-2.5 top-[240px] h-[116px] p-3 rounded-xl bg-surface-container-high shadow-[0_0_24px_rgba(212,162,76,0.3)] flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-15 border border-primary/40">
+<div>
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-primary truncate leading-tight">Corte &amp; Lavado Premium</span>
+<span class="font-label-md text-label-md text-on-surface truncate mt-0.5">Leandro Paredes</span>
+</div>
+<span class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/20 text-primary font-label-sm text-label-sm font-semibold flex-shrink-0 border border-primary/30">
+<span class="animate-ping w-1.5 h-1.5 rounded-full bg-primary"></span> En curso
+                </span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full mt-2.5 overflow-hidden">
+<div class="bg-primary h-full w-[45%] rounded-full shadow-[0_0_8px_rgba(243,190,101,0.8)]"></div>
+</div>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span class="flex items-center gap-1 text-primary-fixed"><span class="material-symbols-outlined text-[14px]">timelapse</span> 11:30 - 12:45</span>
+<span class="text-primary font-semibold text-title-md">$5,100</span>
+</div>
+</div>
+<!-- APPOINTMENT 10: Mateo 16:00 - 17:00 -->
+<div class="absolute left-2.5 right-2.5 top-[672px] h-[92px] p-3 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-all shadow-lg flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-10 border border-outline-variant/30">
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-on-surface truncate leading-tight">Coloración &amp; Camuflaje</span>
+<span class="font-label-md text-label-md text-on-surface-variant truncate mt-0.5">Franco Armani</span>
+</div>
+<span class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant flex-shrink-0 border border-outline-variant/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> Conf.
+              </span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">timer</span> 16:00 - 17:00 (60m)</span>
+<span class="text-primary font-medium text-title-md">$6,800</span>
+</div>
+</div>
+</div>
+<!-- Column 3: Lucas Fernández Schedule Track -->
+<div class="relative bg-surface/30 border-r border-outline-variant/15">
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<!-- APPOINTMENT 3: Lucas 11:00 - 12:00 -->
+<div class="absolute left-2.5 right-2.5 top-[192px] h-[92px] p-3 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-all shadow-md flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-10 border border-outline-variant/30">
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-secondary-fixed truncate leading-tight">Perfilado Barba &amp; Bigote</span>
+<span class="font-label-md text-label-md text-on-surface truncate mt-0.5">Rodrigo De Paul</span>
+</div>
+<span class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant flex-shrink-0 border border-outline-variant/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> Conf.
+              </span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">timer</span> 11:00 - 12:00 (60m)</span>
+<span class="text-secondary font-medium text-title-md">$3,800</span>
+</div>
+</div>
+<!-- APPOINTMENT 7: Lucas 13:30 - 14:30 -->
+<div class="absolute left-2.5 right-2.5 top-[432px] h-[92px] p-3 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-all shadow-md flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-10 border border-outline-variant/30">
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-on-surface truncate leading-tight">Afeitado Navaja Ritual</span>
+<span class="font-label-md text-label-md text-on-surface-variant truncate mt-0.5">Nicolás Otamendi</span>
+</div>
+<span class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant flex-shrink-0 border border-outline-variant/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> Conf.
+              </span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">timer</span> 13:30 - 14:30 (60m)</span>
+<span class="text-primary font-medium text-title-md">$4,200</span>
+</div>
+</div>
+</div>
+<!-- Column 4: Andrés Morales Schedule Track -->
+<div class="relative bg-surface/20">
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<div class="h-24 relative group cursor-pointer hover:bg-surface-container-high/30 transition-colors border-b border-outline-variant/10"></div>
+<!-- APPOINTMENT 4: Andrés 10:30 - 11:15 -->
+<div class="absolute left-2.5 right-2.5 top-[144px] h-[68px] p-2.5 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-all shadow-sm flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-10 border border-outline-variant/30">
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-tertiary-fixed truncate leading-tight">Corte Infantil Tijera</span>
+<span class="font-label-md text-label-md text-on-surface-variant truncate">Tomás Romero</span>
+</div>
+<span class="flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm flex-shrink-0 border border-outline-variant/20">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Pend.
+              </span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">timer</span> 10:30 - 11:15 (45m)</span>
+<span class="text-tertiary-fixed-dim font-medium text-title-md">$3,000</span>
+</div>
+</div>
+<!-- APPOINTMENT 8: Andrés 14:00 - 15:00 -->
+<div class="absolute left-2.5 right-2.5 top-[480px] h-[92px] p-3 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-all shadow-sm flex flex-col justify-between cursor-pointer group hover:scale-[1.01] z-10 border border-outline-variant/30">
+<div class="flex items-start justify-between gap-1">
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md font-semibold text-on-surface truncate leading-tight">Corte Degradado Textura</span>
+<span class="font-label-md text-label-md text-on-surface-variant truncate mt-0.5">Lautaro Martínez</span>
+</div>
+<span class="flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm flex-shrink-0 border border-outline-variant/20">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Pend.
+              </span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">timer</span> 14:00 - 15:00 (60m)</span>
+<span class="text-primary font-medium text-title-md">$3,500</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Integrated Floating Quick-Drawer: 'Próximos en ingresar / En sala de espera' -->
+<div class="fixed bottom-6 right-6 z-40" id="queue-drawer-container">
+<div class="w-[360px] bg-surface-container-low rounded-2xl shadow-2xl border border-outline-variant/30 p-space-md flex flex-col gap-space-sm backdrop-blur-xl">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/20">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">door_open</span>
+<span class="font-title-md text-title-md text-on-surface font-semibold">Próximos en ingresar</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">En sala de espera</span>
+</div>
+<!-- Next Guests List -->
+<div class="flex flex-col gap-2">
+<!-- Guest 1 -->
+<div class="p-2.5 rounded-xl bg-surface-container flex items-center justify-between hover:bg-surface-container-high transition-colors border border-outline-variant/15">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest text-primary font-bold flex items-center justify-center font-label-md text-label-md border border-primary/20">
+            GM
+          </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Gabriel Mercado</span>
+<span class="font-label-sm text-label-sm text-outline">Juan P. • Tratamiento</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-md text-label-md font-semibold text-primary">12:00</span>
+<span class="font-label-sm text-label-sm text-outline">en 30m</span>
+</div>
+</div>
+<!-- Guest 2 -->
+<div class="p-2.5 rounded-xl bg-surface-container flex items-center justify-between hover:bg-surface-container-high transition-colors border border-outline-variant/15">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest text-secondary font-bold flex items-center justify-center font-label-md text-label-md border border-secondary/20">
+            NO
+          </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Nicolás Otamendi</span>
+<span class="font-label-sm text-label-sm text-outline">Lucas F. • Afeitado</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-md text-label-md font-semibold text-on-surface">13:30</span>
+<span class="font-label-sm text-label-sm text-outline">confirmado</span>
+</div>
+</div>
+<!-- Guest 3 -->
+<div class="p-2.5 rounded-xl bg-surface-container flex items-center justify-between hover:bg-surface-container-high transition-colors border border-outline-variant/15">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest text-tertiary-fixed font-bold flex items-center justify-center font-label-md text-label-md border border-outline-variant/30">
+            LM
+          </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Lautaro Martínez</span>
+<span class="font-label-sm text-label-sm text-outline">Andrés M. • Degradado</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-md text-label-md font-semibold text-on-surface">14:00</span>
+<span class="font-label-sm text-label-sm text-outline">confirmado</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Quick Block Time Drawer/Modal -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center bg-surface-container-lowest/80 backdrop-blur-md p-4" id="quick-block-modal">
+<div class="w-full max-w-md bg-surface-container-low rounded-2xl shadow-2xl p-space-lg flex flex-col gap-space-md border border-outline-variant/30">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">event_busy</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Bloquear horario de atención</h3>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-outline hover:text-on-surface" onclick="toggleQuickBlockModal()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-3">
+<div>
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 block">Barbero / Silla</label>
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none border border-outline-variant/30">
+<option>Juan Pérez (Silla 01)</option>
+<option>Mateo Rossi (Silla 02)</option>
+<option>Lucas Fernández (Silla 03)</option>
+<option>Andrés Morales (Silla 04)</option>
+<option>Toda la barbería (Todas las sillas)</option>
+</select>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 block">Desde</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none border border-outline-variant/30" type="time" value="13:00">
+</div>
+<div>
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 block">Hasta</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none border border-outline-variant/30" type="time" value="14:00">
+</div>
+</div>
+<div>
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-outline mb-1 block">Motivo</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-outline/50 font-body-md text-body-md focus:outline-none border border-outline-variant/30" placeholder="Ej: Almuerzo del equipo, desinfección, etc." type="text">
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 pt-2">
+<button class="px-4 py-2 rounded-xl text-outline hover:text-on-surface font-label-md text-label-md" onclick="toggleQuickBlockModal()">Cancelar</button>
+<button class="px-5 py-2.5 rounded-xl bg-primary text-surface-container-lowest font-semibold font-label-md text-label-md shadow-md" onclick="toggleQuickBlockModal()">Aplicar bloqueo</button>
+</div>
+</div>
+</div>
+</div></main></div>
+
+</body></html>

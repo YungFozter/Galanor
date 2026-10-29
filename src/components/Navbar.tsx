@@ -69,20 +69,24 @@ export function Navbar({ onOpenBooking, activeTab, setActiveTab }: NavbarProps) 
             Experiencia
           </button>
 
-          {/* Toggle between Client View and Admin Dashboard */}
+          {/* Links to Admin / Login */}
           <div className="h-5 w-px bg-white/10" />
 
-          <button
-            onClick={() => setActiveTab(activeTab === "client" ? "admin" : "client")}
-            className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full border transition-all ${
-              activeTab === "admin"
-                ? "bg-[#d4af37]/15 border-[#d4af37]/40 text-[#f4d171]"
-                : "border-white/10 text-neutral-400 hover:text-white hover:border-white/20"
-            }`}
+          <a
+            href="/login"
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-white/10 text-neutral-300 hover:text-[#f4d171] hover:border-[#d4af37]/40 transition-all flex items-center gap-1.5"
+          >
+            <span className="material-symbols-outlined text-[16px]">login</span>
+            <span>Ingresar</span>
+          </a>
+
+          <a
+            href="/admin"
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#f4d171] hover:bg-[#d4af37]/25 transition-all"
           >
             <LayoutDashboard className="w-3.5 h-3.5" />
-            {activeTab === "admin" ? "Vista Tienda" : "Panel Gestión"}
-          </button>
+            <span>Panel BarberOS</span>
+          </a>
         </nav>
 
         {/* Action Button */}
@@ -159,16 +163,20 @@ export function Navbar({ onOpenBooking, activeTab, setActiveTab }: NavbarProps) 
             La Experiencia Galanor
           </button>
 
-          <button
-            onClick={() => {
-              setActiveTab(activeTab === "client" ? "admin" : "client");
-              setMobileMenuOpen(false);
-            }}
-            className="w-full flex items-center justify-between py-2 text-sm text-[#f4d171] font-semibold"
-          >
-            <span>{activeTab === "admin" ? "Ir a la vista Cliente" : "Panel de Gestión y Agenda"}</span>
-            <LayoutDashboard className="w-4 h-4" />
-          </button>
+          <div className="pt-2 border-t border-white/10 flex gap-2">
+            <a
+              href="/login"
+              className="flex-1 py-2 text-center text-xs font-semibold rounded-lg bg-white/5 border border-white/10 text-white"
+            >
+              Iniciar Sesión
+            </a>
+            <a
+              href="/admin"
+              className="flex-1 py-2 text-center text-xs font-semibold rounded-lg bg-[#d4af37]/20 border border-[#d4af37]/40 text-[#f4d171]"
+            >
+              Panel BarberOS
+            </a>
+          </div>
 
           <button
             onClick={() => {

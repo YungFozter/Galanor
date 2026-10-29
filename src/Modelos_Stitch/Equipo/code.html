@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary": "#f3be65", "surface-variant": "#353437", "on-primary-fixed": "#281900", "error-container": "#93000a", "on-secondary-fixed": "#2e1500", "on-tertiary-fixed": "#1b1b1e", "surface-container-highest": "#353437", "surface": "#131315", "tertiary-container": "#acaaae", "on-surface": "#e5e1e4", "tertiary-fixed-dim": "#c8c6ca", "secondary": "#ffb77b", "tertiary": "#c8c6ca", "primary-fixed-dim": "#f3be65", "on-error": "#690005", "surface-tint": "#f3be65", "surface-container-high": "#2a2a2c", "inverse-surface": "#e5e1e4", "on-primary": "#432c00", "tertiary-fixed": "#e4e1e5", "on-tertiary-fixed-variant": "#47464a", "background": "#131315", "on-secondary-fixed-variant": "#6d3a00", "on-background": "#e5e1e4", "surface-container": "#201f21", "primary-fixed": "#ffdeac", "on-surface-variant": "#d3c4b2", "inverse-primary": "#7e5700", "outline": "#9c8f7e", "secondary-fixed": "#ffdcc2", "outline-variant": "#4f4537", "on-primary-container": "#563a00", "on-primary-fixed-variant": "#604100", "primary-container": "#d4a24c", "surface-container-lowest": "#0e0e10", "on-tertiary": "#303033", "surface-dim": "#131315", "surface-bright": "#39393b", "on-secondary": "#4d2700", "secondary-fixed-dim": "#ffb77b", "error": "#ffb4ab", "inverse-on-surface": "#313032", "on-tertiary-container": "#3f3f42", "on-error-container": "#ffdad6", "on-secondary-container": "#ffb270", "surface-container-low": "#1b1b1d", "secondary-container": "#7a4100" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "gutter-sm": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-md": "1rem", "margin": "2rem", "margin-sm": "1rem", "gutter": "1.5rem", "space-xl": "2rem" }, "fontFamily": { "title-lg": ["Inter"], "title-md": ["Inter"], "label-lg": ["Inter"], "label-sm": ["Inter"], "headline-lg-mobile": ["Playfair Display"], "body-sm": ["Inter"], "body-md": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Playfair Display"], "display-lg-mobile": ["Playfair Display"], "display-lg": ["Playfair Display"], "label-md": ["Inter"], "headline-md": ["Playfair Display"], "headline-sm": ["Playfair Display"] }, "fontSize": { "title-lg": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "600" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "display-lg-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "500" }], "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "500" }] } } } };</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-[240px] bg-surface-container-low border-r border-outline-variant/30 z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-sm border-b border-outline-variant/20"><div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shadow-[0_0_12px_rgba(212,162,76,0.15)]"><span class="material-symbols-outlined text-[20px]">content_cut</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm font-semibold tracking-wide text-primary-container">BarberOS</span><span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">Management</span></div></div><nav class="flex flex-col gap-1 p-space-sm mt-space-sm" data-active-classes="bg-surface-container-high text-primary shadow-[0_0_16px_rgba(212,162,76,0.2)] font-semibold"><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[19px]">grid_view</span>Dashboard</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="agenda" href="#"><span class="material-symbols-outlined text-[19px]">calendar_today</span>Agenda</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="equipo" href="#"><span class="material-symbols-outlined text-[19px]">badge</span>Equipo</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="clientes" href="#"><span class="material-symbols-outlined text-[19px]">group</span>Clientes</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="fidelidad" href="#"><span class="material-symbols-outlined text-[19px]">workspace_premium</span>Fidelidad</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="reportes" href="#"><span class="material-symbols-outlined text-[19px]">query_stats</span>Reportes</a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="configuracion" href="#"><span class="material-symbols-outlined text-[19px]">tune</span>Configuración</a></nav></div><div class="p-space-sm border-t border-outline-variant/20"><div class="bg-surface-container p-3 rounded-xl border border-outline-variant/30 flex items-center justify-between"><div class="flex items-center gap-2.5"><span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span></span><div class="flex flex-col"><span class="font-label-md text-label-md font-medium text-on-surface">Central Parlor</span><span class="font-label-sm text-label-sm text-outline">4/5 Sillas Activas</span></div></div><span class="material-symbols-outlined text-outline text-[18px]">store</span></div></div></aside><div class="pl-[240px]"><header class="fixed top-0 left-[240px] right-0 h-16 bg-surface/85 backdrop-blur-xl border-b border-outline-variant/30 z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-lg"><div><div class="font-title-md text-title-md text-on-surface flex items-center gap-1.5">Hola, Carlos <span class="text-base">👋</span></div><p class="font-label-sm text-label-sm text-outline">Viernes, 24 de Mayo • Turno Activo</p></div><div class="hidden md:flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-lg border border-outline-variant/30"><span class="material-symbols-outlined text-outline text-[16px]">date_range</span><span class="font-label-md text-label-md text-on-surface">Hoy, 24 May</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div></div><div class="flex items-center gap-space-md"><div class="relative flex items-center justify-center"><button aria-label="Notificaciones" class="w-9 h-9 rounded-lg bg-surface-container-low border border-outline-variant/30 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" type="button"><span class="material-symbols-outlined text-[19px]">notifications</span></button><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(243,190,101,0.6)]"></span></div><div class="h-6 w-[1px] bg-outline-variant/30"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:flex flex-col text-left"><span class="font-label-md text-label-md font-semibold text-on-surface leading-tight">Carlos M.</span><span class="font-label-sm text-label-sm text-primary flex items-center gap-1 leading-tight"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span>Manager</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Subtle Ambient Glow -->
+<div class="relative w-full px-margin py-space-lg flex flex-col gap-space-xl overflow-hidden">
+<div class="absolute -top-32 right-1/4 w-96 h-96 rounded-full bg-primary/5 blur-[120px] pointer-events-none"></div>
+<div class="absolute top-1/3 -left-32 w-80 h-80 rounded-full bg-secondary-container/10 blur-[100px] pointer-events-none"></div>
+<!-- Header Section with Search & CTA -->
+<div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary-container">Parlor Staff &amp; Chairs</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-outline">Central Parlor • Sede Principal</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Gestión del Equipo</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">Supervisión en tiempo real de barberos activos, asignación de sillas, ritmos de ocupación y rendimiento comercial.</p>
+</div>
+<!-- Action & Filters Bar -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Search Input -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-outline absolute left-3 text-[18px]">search</span>
+<input class="h-11 w-64 pl-9 pr-3 rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-sm text-body-sm shadow-inner transition-all duration-200 outline-none focus:bg-surface-container-low" placeholder="Buscar barbero o técnica..." type="text"/>
+</div>
+<!-- Specialty Filter -->
+<div class="relative">
+<select class="h-11 appearance-none px-3.5 pr-8 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md shadow-sm outline-none cursor-pointer hover:bg-surface-container-high transition-colors">
+<option>Todas las especialidades</option>
+<option>Degradados &amp; Fade</option>
+<option>Barba &amp; Afeitado Clásico</option>
+<option>Ritual Spa &amp; Tratamiento</option>
+<option>Color &amp; Hair Care</option>
+</select>
+<span class="material-symbols-outlined text-outline pointer-events-none absolute right-2.5 top-3 text-[18px]">expand_more</span>
+</div>
+<!-- Sede Filter -->
+<div class="relative">
+<select class="h-11 appearance-none px-3.5 pr-8 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md shadow-sm outline-none cursor-pointer hover:bg-surface-container-high transition-colors">
+<option>Central Parlor (5 sillas)</option>
+<option>Palermo Studio (3 sillas)</option>
+<option>Recoleta Atelier (4 sillas)</option>
+</select>
+<span class="material-symbols-outlined text-outline pointer-events-none absolute right-2.5 top-3 text-[18px]">storefront</span>
+</div>
+<!-- Primary Add Barber Button -->
+<button class="group relative inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-gradient-to-r from-primary-container via-primary to-secondary text-on-primary font-label-lg text-label-lg font-semibold shadow-lg shadow-primary-container/20 hover:shadow-primary-container/40 hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[19px]">person_add</span>
+<span>Agregar barbero</span>
+</button>
+</div>
+</div>
+<!-- Quick Team KPI Banner -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-md">
+<!-- KPI 1 -->
+<div class="p-4 rounded-xl bg-surface-container-low shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Total Plantilla</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-md text-headline-md text-on-surface">6</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Profesionales</span>
+</div>
+<span class="font-body-sm text-body-sm text-primary flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">verified</span> 100% Certificados
+          </span>
+</div>
+<div class="w-11 h-11 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shadow-inner">
+<span class="material-symbols-outlined text-[22px]">badge</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="p-4 rounded-xl bg-surface-container-low shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">En Turno Hoy</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-md text-headline-md text-on-surface">4</span>
+<span class="font-label-sm text-label-sm text-outline">/ 5 Sillas</span>
+</div>
+<span class="font-body-sm text-body-sm text-emerald-400 flex items-center gap-1 mt-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> 80% Capacidad Sillas
+          </span>
+</div>
+<div class="w-11 h-11 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shadow-inner">
+<span class="material-symbols-outlined text-[22px]">airline_seat_recline_extra</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="p-4 rounded-xl bg-surface-container-low shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Rating Promedio</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-md text-headline-md text-primary">4.92</span>
+<div class="flex items-center text-primary text-[14px]">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Basado en 707 reseñas</span>
+</div>
+<div class="w-11 h-11 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shadow-inner">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">hotel_class</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="p-4 rounded-xl bg-surface-container-low shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Ocupación Media</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-md text-headline-md text-on-surface">88%</span>
+<span class="font-label-sm text-label-sm text-secondary-fixed-dim">Jornada Activa</span>
+</div>
+<!-- Sparkline representation -->
+<div class="w-24 h-2 mt-2.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary-container to-secondary rounded-full" style="width: 88%"></div>
+</div>
+</div>
+<div class="w-11 h-11 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shadow-inner">
+<span class="material-symbols-outlined text-[22px]">trending_up</span>
+</div>
+</div>
+</div>
+<!-- Section Title & Chairs Status Overview -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-3">
+<h2 class="font-title-lg text-title-lg text-on-surface tracking-tight">Barberos &amp; Sillas Asignadas</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">6 Miembros</span>
+</div>
+<div class="flex items-center gap-4 text-outline font-label-sm text-label-sm">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Disponible (3)</span>
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>En Servicio (1)</span>
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-surface-variant"></span>Fuera de Turno (2)</span>
+</div>
+</div>
+<!-- Barber Cards Grid (3 Columns) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+<!-- Card 1: Mateo Rossi -->
+<div class="group relative rounded-xl bg-surface-container-low p-5 shadow-md flex flex-col justify-between hover:shadow-xl hover:shadow-primary/5 transition-all duration-300">
+<div class="flex flex-col gap-4">
+<!-- Top Card Row: Chair & Status -->
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded bg-surface-container text-primary font-label-sm text-label-sm font-semibold tracking-wide">SILLA 01 • MASTER</span>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+<span>Disponible</span>
+</div>
+</div>
+<!-- Profile Info -->
+<div class="flex items-start gap-4">
+<div class="relative shrink-0">
+<img class="w-16 h-16 rounded-full object-cover shadow-inner" data-alt="Close-up professional portrait of a male Italian master barber in his late 30s with a manicured dark beard, slicked-back pompadour hair, wearing a sleek black bespoke grooming apron, warm studio Rembrandt lighting with amber reflections and deep charcoal background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_d6APwdRJs5J_P3UdontdRUzusjW5WulLbUMK5HMfrkeiNwnKkkrGNtok4b5A0h_JQo_0g3EcLq6pIK3NQ9_eBGja3C4yaeM8x4XyvTdKc7aTFRXkGEk0lF99SDqmL8ZqKXhHI49g-2yoJ872jxFPSrAwmkTPzs7EtZXsCntQGXp7dgfCQjtQ33wQWMKv34WXWYqcY99BNDf343Yhr_SUdaAUTWxp6rd60Z_g6ba4_a2cEWssa6VNOg"/>
+<div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-surface-container-low flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate group-hover:text-primary transition-colors">Mateo Rossi</h3>
+<p class="font-label-md text-label-md text-primary-container truncate">Master Barber</p>
+<div class="flex items-center gap-1.5 mt-1 text-outline font-body-sm text-body-sm truncate">
+<span class="material-symbols-outlined text-[15px] text-outline">content_cut</span>
+<span class="truncate">Especialista en Degradados</span>
+</div>
+</div>
+</div>
+<!-- Metrics Container -->
+<div class="grid grid-cols-3 gap-2 p-3 rounded-lg bg-surface-container">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Turnos Hoy</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">8 / 8</span>
+<span class="font-label-sm text-label-sm text-primary">Agenda llena</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Rating</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-title-md text-title-md text-primary">4.96</span>
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline truncate">142 res.</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Fidelizados</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">84</span>
+<span class="font-label-sm text-label-sm text-secondary-fixed-dim">Club Oro</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-2 mt-5 pt-4 bg-gradient-to-t from-surface-container/30 to-transparent">
+<button class="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" title="Ver perfil y ficha técnica" type="button">
+<span class="material-symbols-outlined text-[17px] text-primary">visibility</span>
+<span>Ver perfil</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Modificar agenda de Mateo" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_clock</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-amber-400 transition-colors" title="Pausar disponibilidad temporal" type="button">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Julián Varela (Ocupado / Glow) -->
+<div class="group relative rounded-xl bg-surface-container-low p-5 shadow-md flex flex-col justify-between shadow-[0_0_24px_-4px_rgba(212,162,76,0.18)] hover:shadow-[0_0_28px_-2px_rgba(212,162,76,0.3)] transition-all duration-300">
+<div class="flex flex-col gap-4">
+<!-- Top Card Row: Chair & Status -->
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded bg-surface-container text-primary font-label-sm text-label-sm font-semibold tracking-wide">SILLA 02 • SENIOR</span>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+<span>En Servicio</span>
+</div>
+</div>
+<!-- Profile Info -->
+<div class="flex items-start gap-4">
+<div class="relative shrink-0">
+<img class="w-16 h-16 rounded-full object-cover shadow-inner" data-alt="Chic studio photograph of an experienced Hispanic male senior stylist with sculpted beard and styled textured crop hair, wearing a dark brown leather barber harness over a crisp dark slate shirt, warm copper and gold parlor lighting highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCv37FTX2kj3mr67rTEoO_4YjewncHWfXuCKr4LoYmYrcNilbs_niKJQERyJJS1pzVM4qaf-yqcCemV6mHY3PxrtcEBDoCKQUjIoNqdLq0dBFophaFsAfJspYxBtJ3Zf_LYQ06sUKpF0N1KUuC16G8t91QSOUgJtDgxQ6Smb81I82mp5MVUG_QLNv2BdHHV37cmEODjmv1dE-mE4Cb-rXHY6wExiXwWZ_XRXp6bjrkBQ1g8iejx_tS4hA"/>
+<div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-surface-container-low flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate group-hover:text-primary transition-colors">Julián Varela</h3>
+<p class="font-label-md text-label-md text-primary-container truncate">Senior Stylist</p>
+<div class="flex items-center gap-1.5 mt-1 text-outline font-body-sm text-body-sm truncate">
+<span class="material-symbols-outlined text-[15px] text-outline">soap</span>
+<span class="truncate">Barba &amp; Afeitado Clásico</span>
+</div>
+</div>
+</div>
+<!-- Metrics Container -->
+<div class="grid grid-cols-3 gap-2 p-3 rounded-lg bg-surface-container">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Turnos Hoy</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">7 / 8</span>
+<span class="font-label-sm text-label-sm text-amber-400">Servicio #4</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Rating</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-title-md text-title-md text-primary">4.91</span>
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline truncate">118 res.</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Fidelizados</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">72</span>
+<span class="font-label-sm text-label-sm text-secondary-fixed-dim">Club Oro</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-2 mt-5 pt-4 bg-gradient-to-t from-surface-container/30 to-transparent">
+<button class="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" title="Ver perfil y cliente en silla" type="button">
+<span class="material-symbols-outlined text-[17px] text-primary">visibility</span>
+<span>Ver perfil</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Modificar agenda de Julián" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_clock</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-amber-400 transition-colors" title="Pausar disponibilidad temporal" type="button">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+</button>
+</div>
+</div>
+<!-- Card 3: Nicolás Peralta -->
+<div class="group relative rounded-xl bg-surface-container-low p-5 shadow-md flex flex-col justify-between hover:shadow-xl hover:shadow-primary/5 transition-all duration-300">
+<div class="flex flex-col gap-4">
+<!-- Top Card Row: Chair & Status -->
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded bg-surface-container text-primary font-label-sm text-label-sm font-semibold tracking-wide">SILLA 03 • SPECIALIST</span>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+<span>Disponible</span>
+</div>
+</div>
+<!-- Profile Info -->
+<div class="flex items-start gap-4">
+<div class="relative shrink-0">
+<img class="w-16 h-16 rounded-full object-cover shadow-inner" data-alt="Refined profile portrait of a confident male beard specialist with neat short dark hair and tailored mustache, clean aesthetic, dark denim apron with antique brass scissor clip, moody warm ambient barbershop lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3YJMaHMF_iyoGXpeDy7EMsjtDRIzIakF13_tSiVztuRFCgJ_s8PWqcNRqKfnthnlskJS2aEWP77k-p5FpLan_6wwomXrbXFoDpMUHXI8zDJByUUWckebGLwC6uTxWMjYoVx2HAPuqz_lxwsZtSw4bcKkpi6RYiGcy8G7uDq65B_TmselP4JCbhmVfcYgmNdulMl6ChjZlaFq4raY38tSL7tbk5PKGfWceQqpBBGOJjOW6hh7-jlVheA"/>
+<div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-surface-container-low flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate group-hover:text-primary transition-colors">Nicolás Peralta</h3>
+<p class="font-label-md text-label-md text-primary-container truncate">Beard Specialist</p>
+<div class="flex items-center gap-1.5 mt-1 text-outline font-body-sm text-body-sm truncate">
+<span class="material-symbols-outlined text-[15px] text-outline">spa</span>
+<span class="truncate">Ritual Spa &amp; Toallas Calientes</span>
+</div>
+</div>
+</div>
+<!-- Metrics Container -->
+<div class="grid grid-cols-3 gap-2 p-3 rounded-lg bg-surface-container">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Turnos Hoy</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">6 / 6</span>
+<span class="font-label-sm text-label-sm text-primary">Completo</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Rating</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-title-md text-title-md text-primary">4.88</span>
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline truncate">95 res.</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Fidelizados</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">59</span>
+<span class="font-label-sm text-label-sm text-outline">Activos</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-2 mt-5 pt-4 bg-gradient-to-t from-surface-container/30 to-transparent">
+<button class="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" title="Ver perfil" type="button">
+<span class="material-symbols-outlined text-[17px] text-primary">visibility</span>
+<span>Ver perfil</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Modificar agenda" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_clock</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-amber-400 transition-colors" title="Pausar disponibilidad temporal" type="button">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+</button>
+</div>
+</div>
+<!-- Card 4: Tomás Benítez -->
+<div class="group relative rounded-xl bg-surface-container-low p-5 shadow-md flex flex-col justify-between hover:shadow-xl hover:shadow-primary/5 transition-all duration-300">
+<div class="flex flex-col gap-4">
+<!-- Top Card Row: Chair & Status -->
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded bg-surface-container text-primary font-label-sm text-label-sm font-semibold tracking-wide">SILLA 04 • JUNIOR</span>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+<span>Disponible</span>
+</div>
+</div>
+<!-- Profile Info -->
+<div class="flex items-start gap-4">
+<div class="relative shrink-0">
+<img class="w-16 h-16 rounded-full object-cover shadow-inner" data-alt="Contemporary editorial portrait of an energetic young male barber in his early 20s with modern fade haircut and clean minimalist dark attire, focused and professional demeanor, warm ambient parlor styling backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQjXiVWRaWpzftAdZJTxnRFu6NcqxDbWqpzL1SV32CQltkpzpsB6kk3x3b_2Vf6pkEczktBnuk-qMHdEcBFXA5FP9JIW4usKo-fUImVz6IkDl7Mq8bHuZ0EquUPcRkSbDW5IhcH5BarQWgSzCoH-loFO18iBTlyXjOpB-jl14WyqkxRj7Yk6WvIzw71i2Y1fCJ9avoHzI3pRgLYsFvh-32-XqUH-o-yM3Qd5Vmi70vhI7SIwGdJePr7w"/>
+<div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-surface-container-low flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate group-hover:text-primary transition-colors">Tomás Benítez</h3>
+<p class="font-label-md text-label-md text-primary-container truncate">Junior Barber</p>
+<div class="flex items-center gap-1.5 mt-1 text-outline font-body-sm text-body-sm truncate">
+<span class="material-symbols-outlined text-[15px] text-outline">brush</span>
+<span class="truncate">Tijera &amp; Peinados Urbanos</span>
+</div>
+</div>
+</div>
+<!-- Metrics Container -->
+<div class="grid grid-cols-3 gap-2 p-3 rounded-lg bg-surface-container">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Turnos Hoy</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">5 / 6</span>
+<span class="font-label-sm text-label-sm text-emerald-400">1 libre</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Rating</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-title-md text-title-md text-primary">4.75</span>
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline truncate">64 res.</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Fidelizados</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">41</span>
+<span class="font-label-sm text-label-sm text-outline">En ascenso</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-2 mt-5 pt-4 bg-gradient-to-t from-surface-container/30 to-transparent">
+<button class="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" title="Ver perfil" type="button">
+<span class="material-symbols-outlined text-[17px] text-primary">visibility</span>
+<span>Ver perfil</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Modificar agenda" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_clock</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-amber-400 transition-colors" title="Pausar disponibilidad temporal" type="button">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+</button>
+</div>
+</div>
+<!-- Card 5: Juan Pérez (Fuera de Turno) -->
+<div class="group relative rounded-xl bg-surface-container-low p-5 shadow-md flex flex-col justify-between opacity-80 hover:opacity-100 transition-all duration-300">
+<div class="flex flex-col gap-4">
+<!-- Top Card Row: Chair & Status -->
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded bg-surface-container text-outline font-label-sm text-label-sm font-semibold tracking-wide">SILLA VIP • DIRECTOR</span>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-outline font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span>Fuera de Turno</span>
+</div>
+</div>
+<!-- Profile Info -->
+<div class="flex items-start gap-4">
+<div class="relative shrink-0">
+<img class="w-16 h-16 rounded-full object-cover shadow-inner grayscale-[20%]" data-alt="Distinguished portrait of a senior male master barber with salt and pepper gray hair and beard, wearing a tailored charcoal waistcoat and crisp white rolled-up shirt sleeves, classical barbershop mastery aesthetic, moody lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAi_VRxtV3GlLlU-jPz7jfKSc_rUTUtmeF4mMblxMqVfApQeaBPhkMe3yT3bjt1V76to_FxWX6h3RtdaeHGTSxX8kcyAgK6TK27hpYJzh2dg5N0rsxjzJvdh2wgjrTJYCqpNggFb7Jc_WNV_YTZdvP4GkMAlItB698bo7MNne5M_6mJF0YzLI9IjoTCPGB4IWQN86OrplACxaQAePnAJ-T3cEPJ1WauvQ0OQ-8DRJzFBVGPC9Yed4zzFQ"/>
+<div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-surface-container-low flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate group-hover:text-primary transition-colors">Juan Pérez</h3>
+<p class="font-label-md text-label-md text-primary-container truncate">Master Barber • Director</p>
+<div class="flex items-center gap-1.5 mt-1 text-outline font-body-sm text-body-sm truncate">
+<span class="material-symbols-outlined text-[15px] text-outline">military_tech</span>
+<span class="truncate">Formación Técnica &amp; VIP</span>
+</div>
+</div>
+</div>
+<!-- Metrics Container -->
+<div class="grid grid-cols-3 gap-2 p-3 rounded-lg bg-surface-container">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Turnos Hoy</span>
+<span class="font-title-md text-title-md text-outline mt-0.5">0 / 0</span>
+<span class="font-label-sm text-label-sm text-outline">Franco Semanal</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Rating</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-title-md text-title-md text-primary">4.98</span>
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline truncate">210 res.</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Fidelizados</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">112</span>
+<span class="font-label-sm text-label-sm text-secondary-fixed-dim">Top Parlor</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-2 mt-5 pt-4 bg-gradient-to-t from-surface-container/30 to-transparent">
+<button class="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" title="Ver perfil" type="button">
+<span class="material-symbols-outlined text-[17px] text-primary">visibility</span>
+<span>Ver perfil</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Modificar agenda" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_clock</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-emerald-400 transition-colors" title="Activar turno de guardia" type="button">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+</div>
+</div>
+<!-- Card 6: Lucas Morales (Fuera de Turno) -->
+<div class="group relative rounded-xl bg-surface-container-low p-5 shadow-md flex flex-col justify-between opacity-80 hover:opacity-100 transition-all duration-300">
+<div class="flex flex-col gap-4">
+<!-- Top Card Row: Chair & Status -->
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded bg-surface-container text-outline font-label-sm text-label-sm font-semibold tracking-wide">SILLA 05 • COLOR</span>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-outline font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span>Fuera de Turno</span>
+</div>
+</div>
+<!-- Profile Info -->
+<div class="flex items-start gap-4">
+<div class="relative shrink-0">
+<img class="w-16 h-16 rounded-full object-cover shadow-inner grayscale-[20%]" data-alt="Chic and artistic studio portrait of a young male colorist stylist with platinum bleached tips, dark turtleneck, and professional hair clips, soft golden side illumination in a luxury dark barbershop interior." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLdZLNCVWcE1yD9WFYAf9zH0Z9uuFgjraMpoh6BFrd0EjoX29WM22m_yqBqh75W0mPZV_75HBaGZD5mh5XusS-4mA3yaUWErhAmsHORXGHFpXHV1ofbWcrcyGWiqdPRCe1R1tdwB0zSPmm8wUQL3crNwW56EUvSoZSV2JOD7esK2T4csf22TMu_WOs1tROGnS_xPkE3vsppQ5NuI-VXYBYafxQMAB3V5GxjCP8XsKi-72PMcl12tijGQ"/>
+<div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-surface-container-low flex items-center justify-center">
+<span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate group-hover:text-primary transition-colors">Lucas Morales</h3>
+<p class="font-label-md text-label-md text-primary-container truncate">Color &amp; Hair Care</p>
+<div class="flex items-center gap-1.5 mt-1 text-outline font-body-sm text-body-sm truncate">
+<span class="material-symbols-outlined text-[15px] text-outline">palette</span>
+<span class="truncate">Platinados, Matiz &amp; Cuidados</span>
+</div>
+</div>
+</div>
+<!-- Metrics Container -->
+<div class="grid grid-cols-3 gap-2 p-3 rounded-lg bg-surface-container">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Turnos Hoy</span>
+<span class="font-title-md text-title-md text-outline mt-0.5">0 / 0</span>
+<span class="font-label-sm text-label-sm text-outline">Ingresa 17:00</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Rating</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-title-md text-title-md text-primary">4.85</span>
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline truncate">78 res.</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Fidelizados</span>
+<span class="font-title-md text-title-md text-on-surface mt-0.5">48</span>
+<span class="font-label-sm text-label-sm text-outline">Tratamientos</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-2 mt-5 pt-4 bg-gradient-to-t from-surface-container/30 to-transparent">
+<button class="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" title="Ver perfil" type="button">
+<span class="material-symbols-outlined text-[17px] text-primary">visibility</span>
+<span>Ver perfil</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Modificar agenda" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_clock</span>
+</button>
+<button class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-emerald-400 transition-colors" title="Activar turno de guardia" type="button">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Performance Table Section -->
+<div class="flex flex-col gap-4 mt-2">
+<!-- Performance Header & Filter Pills -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Rendimiento Comercial del Equipo</h2>
+<p class="font-body-sm text-body-sm text-outline">Métricas de facturación, retención y satisfacción acumulada del período</p>
+</div>
+<!-- Period Switcher Buttons -->
+<div class="inline-flex p-1 rounded-lg bg-surface-container-low">
+<button class="px-3.5 py-1.5 rounded-md bg-surface-container text-primary font-label-sm text-label-sm shadow-sm transition-all" type="button">Últimos 30 días</button>
+<button class="px-3.5 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" type="button">Este mes</button>
+<button class="px-3.5 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" type="button">Año 2024</button>
+</div>
+</div>
+<!-- Data Table Card -->
+<div class="w-full overflow-hidden rounded-xl bg-surface-container-low shadow-md">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3.5 px-5 font-medium">Barbero / Categoría</th>
+<th class="py-3.5 px-4 font-medium">Servicios Realizados</th>
+<th class="py-3.5 px-4 font-medium">Clientes Atendidos</th>
+<th class="py-3.5 px-4 font-medium">Ingresos Generados</th>
+<th class="py-3.5 px-4 font-medium">Rating Promedio</th>
+<th class="py-3.5 px-5 font-medium text-right">Reporte Individual</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/10 text-on-surface font-body-md text-body-md">
+<!-- Row 1: Juan Pérez -->
+<tr class="hover:bg-surface-container/60 transition-colors">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Small thumbnail avatar of distinguished senior master barber Juan Perez with gray beard and elegant tailored dark shirt." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJe726gPQUUM4Qtum-48ktFqYooKtWuXuD19Qo8ext8ENo5AltaMKYUycrOQ2ltfDUhphmNSl_2DoZjjL4PvHDxL5vyJA-CqD6RX2CQsHeYoatDqWRCin3G9Ja9TWkRRZHy1I4wjpZ3Ib3LpovkYUlH6g0u4NBK4nxrVVcc8sCvmBaKFaKPUgNvDHzxFqTlNarzOtrTXnQ-1SmIs-VO9af6TGq1zbcfdmf-J9P1eL2PQKl1JwPVHmNDQ"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-on-surface">Juan Pérez</span>
+<span class="font-label-sm text-label-sm text-primary">Master Barber • Director Técnico</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">194 servicios</span>
+<span class="font-label-sm text-label-sm text-outline">Rituales VIP &amp; Barba Clásica</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">162 clientes</span>
+<span class="font-label-sm text-label-sm text-emerald-400 font-medium">78% recurrentes</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-primary font-serif">$1.580.400</span>
+<span class="font-label-sm text-label-sm text-outline">+14% vs mes previo</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-primary font-semibold">4.98</span>
+<div class="flex text-primary text-[14px]">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline ml-1">(210)</span>
+</div>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors cursor-pointer" type="button">
+<span>Ver detalle</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: Mateo Rossi -->
+<tr class="hover:bg-surface-container/60 transition-colors">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Small avatar of Mateo Rossi master barber with neat black pompadour." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtXGr9zjNpsAIlVx_L8Q9BydzlAJC8vPRrkLQchhHrl0g5K9zyCS3KdcErb6KBzCTrY88lwuuwsy4tj4oOi9hFplwBBFJAxJdtwP0Hqwwe5sYKyrVBCmRnulhOsX-Dv_tmihmF_BWxXKksW32Nfsz6cgI7e6y3vOzJo4e0wOuNDI_XOISpROp2W9f8fw5Rft1st51sP5MBdJgtnU7b0jF7OFq2pdl89301038h_qFGRfgZft4iDRs8RQ"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-on-surface">Mateo Rossi</span>
+<span class="font-label-sm text-label-sm text-primary-container">Master Barber • Especialista Degradados</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">184 servicios</span>
+<span class="font-label-sm text-label-sm text-outline">Skin Fade &amp; Pompadour Cut</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">158 clientes</span>
+<span class="font-label-sm text-label-sm text-emerald-400 font-medium">72% recurrentes</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-primary font-serif">$1.420.500</span>
+<span class="font-label-sm text-label-sm text-outline">+9% vs mes previo</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-primary font-semibold">4.96</span>
+<div class="flex text-primary text-[14px]">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline ml-1">(142)</span>
+</div>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors cursor-pointer" type="button">
+<span>Ver detalle</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Julián Varela -->
+<tr class="hover:bg-surface-container/60 transition-colors">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Small avatar of senior stylist Julian Varela with textured crop and beard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwE7EBuJ3iGtvYTHL8Ik1qy1ZsxkrJKoDlaTd_oiOy6fbEb5JzbB7Rg76137sLIAmDcxp8ExfTAO8YBSZV4xcwcRJ-tUpaZ-kf509x4jjbmtJXOJ84YyL2s1W9ypL4HmqTt6qhzkKlFCVcK3_UfDf-aJs10rAhiIfpemyWysECcoaGejvA56gPbzL_ac729zWg2gjGKAlXZPo0C5t4YvHs9HRysojCToBQxDQD_G7safL5mo2jxYaWOA"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-on-surface">Julián Varela</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Senior Stylist • Barba &amp; Afeitado</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">166 servicios</span>
+<span class="font-label-sm text-label-sm text-outline">Perfilado &amp; Navaja Tradicional</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">139 clientes</span>
+<span class="font-label-sm text-label-sm text-emerald-400 font-medium">68% recurrentes</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-primary font-serif">$1.185.000</span>
+<span class="font-label-sm text-label-sm text-outline">+18% vs mes previo</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-primary font-semibold">4.91</span>
+<div class="flex text-primary text-[14px]">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline ml-1">(118)</span>
+</div>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors cursor-pointer" type="button">
+<span>Ver detalle</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: Nicolás Peralta -->
+<tr class="hover:bg-surface-container/60 transition-colors">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Small avatar of Nicolas Peralta beard specialist." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrFw2zJKqHYPCDiDg1QmiFPxGgLuyWFClI-2N4qULpmKhs_6v6dma6oTY0wiu146QwDzKeB5643ZvfUOI85j83THiw9DzqX-eRDvM9xJs-8gvO1M8lruH-frjGQFm4MEi9a5rEWqhNTPkiCb3U2yfHZhye6F6YVbSeCNvf2bIqqo5OQnEugI8Up6IkqeDvTHMvAUt-dfMtSkTtDBKx0MR9KHAVWdibfBlr2PFbNPVrxa7skJ4o_k7t-A"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-on-surface">Nicolás Peralta</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Beard Specialist • Ritual Spa</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">148 servicios</span>
+<span class="font-label-sm text-label-sm text-outline">Tratamiento de Ozono &amp; Barba</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">124 clientes</span>
+<span class="font-label-sm text-label-sm text-emerald-400 font-medium">65% recurrentes</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-primary font-serif">$1.042.800</span>
+<span class="font-label-sm text-label-sm text-outline">+5% vs mes previo</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-primary font-semibold">4.88</span>
+<div class="flex text-primary text-[14px]">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline ml-1">(95)</span>
+</div>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors cursor-pointer" type="button">
+<span>Ver detalle</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 5: Tomás Benítez -->
+<tr class="hover:bg-surface-container/60 transition-colors">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Small avatar of Tomas Benitez junior barber." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCaIlR2zqmidM3KmaulcrWcO9x_jXW0JZF0F_T7AdDCCakHPvcZSN8CYM_fiqhxdeBDvuKTbu3Ykq7AJDoFSsp5UGXsAtFRRvla51n7UWDmZdf9CggLYHCTbR9Mm-2HPSfjuwzgc0wTokEQoMo3n95mvazWkQsUfjpDit-3tBKEOw3-rGv_sL8I26iHBw0iGbRvlA1KyUVMRaWU1JAI4voHdiFe3ixNZEKOFSLt6mdmkWtj-zuArE4PZw"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-on-surface">Tomás Benítez</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Junior Barber • Tijera &amp; Estilo</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">112 servicios</span>
+<span class="font-label-sm text-label-sm text-outline">Corte Moderno Urbano</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">94 clientes</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">54% recurrentes</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-primary font-serif">$798.200</span>
+<span class="font-label-sm text-label-sm text-emerald-400">+22% vs mes previo</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-primary font-semibold">4.75</span>
+<div class="flex text-primary text-[14px]">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline ml-1">(64)</span>
+</div>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors cursor-pointer" type="button">
+<span>Ver detalle</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 6: Lucas Morales -->
+<tr class="hover:bg-surface-container/60 transition-colors">
+<td class="py-4 px-5">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Small avatar of Lucas Morales color and hair care stylist." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCI4FcN4eKW-L1_Kcnce1clRd-nfofSa2uv4n7KVM-XqYfNUrT0AjbNPDD0sZEqIfhmVxsrYosdJsixrRPJXdgCAzdkB_J8ycj7XYId8_gIDYeH6ZYukMIdVp_t0ulsG7ggPlPcZmfDpXvMLhUKYwNJzHK5KxFZ_l6xe3bGCq8gNEIVpjQ_bBo49QKZMdBe5Ob-zB4PPlBNYliAi8I7iGp529Kuo7O2DcEvKmwFydlGLM1eaPqdlbQg8Q"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-on-surface">Lucas Morales</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Color Specialist • Hair Care</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">98 servicios</span>
+<span class="font-label-sm text-label-sm text-outline">Coloración &amp; Matizado</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">81 clientes</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">59% recurrentes</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-primary font-serif">$924.000</span>
+<span class="font-label-sm text-label-sm text-outline">+11% vs mes previo</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-primary font-semibold">4.85</span>
+<div class="flex text-primary text-[14px]">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline ml-1">(78)</span>
+</div>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors cursor-pointer" type="button">
+<span>Ver detalle</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Summary stats -->
+<div class="px-5 py-4 bg-surface-container flex flex-col sm:flex-row items-center justify-between gap-3 text-outline font-label-md text-label-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">pie_chart</span>
+<span>Facturación total equipo (30d): <strong class="text-on-surface font-serif">$6.950.900</strong></span>
+</div>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-1 text-on-surface hover:text-primary transition-colors cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[17px]">download</span>
+<span>Exportar XLS / CSV</span>
+</button>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<button class="inline-flex items-center gap-1 text-on-surface hover:text-primary transition-colors cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[17px]">print</span>
+<span>Imprimir Folio</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Dynamic active state handler for BarberOS sidebar
+  (function() {
+    const navLinks = document.querySelectorAll('aside nav a');
+    navLinks.forEach(link => {
+      if (link.getAttribute('data-path') === 'equipo') {
+        link.classList.remove('text-on-surface-variant');
+        link.classList.add('bg-surface-container-high', 'text-primary', 'font-semibold', 'shadow-[0_0_16px_rgba(212,162,76,0.2)]');
+        const icon = link.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.style.fontVariationSettings = "'FILL' 1";
+        }
+      }
+    });
+  })();
+</script></main></div></body></html>

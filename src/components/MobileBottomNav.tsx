@@ -67,15 +67,13 @@ export function MobileBottomNav({
         </button>
 
         {/* Admin Dashboard */}
-        <button
-          onClick={() => setActiveTab(activeTab === "admin" ? "client" : "admin")}
-          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors ${
-            activeTab === "admin" ? "text-[#f4d171]" : "text-neutral-400 hover:text-white"
-          }`}
+        <a
+          href="/admin"
+          className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-[#f4d171] transition-colors"
         >
           <LayoutDashboard className="w-4 h-4" />
-          <span>{activeTab === "admin" ? "Tienda" : "Gestión"}</span>
-        </button>
+          <span>Gestión</span>
+        </a>
       </div>
     </div>
   );
