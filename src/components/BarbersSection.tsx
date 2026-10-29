@@ -96,4 +96,3 @@ export function BarbersSection({ barbers, onSelectBarber }: BarbersSectionProps)
     </section>
   );
 }
-

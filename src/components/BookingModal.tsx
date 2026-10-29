@@ -464,4 +464,3 @@ export function BookingModal({
     </div>
   );
 }
-

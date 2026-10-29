@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { ServicesSection } from "@/components/ServicesSection";
@@ -15,9 +15,36 @@ import { Coffee, Clock, Music, Wifi } from "lucide-react";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<"client" | "admin">("client");
-  const [services] = useState<Service[]>(MOCK_SERVICES);
-  const [barbers] = useState<Barber[]>(MOCK_BARBERS);
+  const [services, setServices] = useState<Service[]>(MOCK_SERVICES);
+  const [barbers, setBarbers] = useState<Barber[]>(MOCK_BARBERS);
   const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS);
+
+  // Load live data from Neon via API endpoints
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const [servRes, barbRes, aptRes] = await Promise.allSettled([
+          fetch("/api/services").then((r) => r.json()),
+          fetch("/api/barbers").then((r) => r.json()),
+          fetch("/api/appointments").then((r) => r.json()),
+        ]);
+
+        if (servRes.status === "fulfilled" && Array.isArray(servRes.value) && servRes.value.length > 0) {
+          setServices(servRes.value);
+        }
+        if (barbRes.status === "fulfilled" && Array.isArray(barbRes.value) && barbRes.value.length > 0) {
+          setBarbers(barbRes.value);
+        }
+        if (aptRes.status === "fulfilled" && Array.isArray(aptRes.value) && aptRes.value.length > 0) {
+          setAppointments(aptRes.value);
+        }
+      } catch (err) {
+        console.warn("Using fallback local data:", err);
+      }
+    }
+
+    loadData();
+  }, []);
 
   // Booking modal state
   const [isBookingOpen, setIsBookingOpen] = useState(false);
@@ -42,14 +69,36 @@ export default function Home() {
     setIsBookingOpen(true);
   };
 
-  const handleBookingConfirmed = (newApt: Appointment) => {
+  const handleBookingConfirmed = async (newApt: Appointment) => {
     setAppointments((prev) => [newApt, ...prev]);
+
+    // Persist to Neon Database
+    try {
+      await fetch("/api/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newApt),
+      });
+    } catch (err) {
+      console.error("Failed to persist appointment to Neon:", err);
+    }
   };
 
-  const handleUpdateStatus = (id: string, newStatus: Appointment["status"]) => {
+  const handleUpdateStatus = async (id: string, newStatus: Appointment["status"]) => {
     setAppointments((prev) =>
       prev.map((apt) => (apt.id === id ? { ...apt, status: newStatus } : apt))
     );
+
+    // Update in Neon Database
+    try {
+      await fetch("/api/appointments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status: newStatus }),
+      });
+    } catch (err) {
+      console.error("Failed to update status in Neon:", err);
+    }
   };
 
   return (

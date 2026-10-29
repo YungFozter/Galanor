@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: galanor
+    runtime: node
+    plan: free
+    region: ohio
+    buildCommand: pnpm install && pnpm build
+    startCommand: pnpm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        sync: false
+
