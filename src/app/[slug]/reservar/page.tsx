@@ -14,7 +14,6 @@ export default function TenantBookingPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
   const [tenantName, setTenantName] = useState("Galanor Studio");
-  const [loading, setLoading] = useState(true);
 
   // Stepper state
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
@@ -41,8 +40,6 @@ export default function TenantBookingPage() {
         if (setRes?.tenant?.name) setTenantName(setRes.tenant.name);
       } catch (err) {
         console.error("Failed to load tenant booking:", err);
-      } finally {
-        setLoading(false);
       }
     }
     loadTenantData();

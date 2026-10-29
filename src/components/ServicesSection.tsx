@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Service, ServiceCategory } from "@/types/barbershop";
 import { formatPrice } from "@/lib/utils";
-import { Clock, Check, Sparkles, ArrowRight } from "lucide-react";
+import { Clock, Sparkles, ArrowRight } from "lucide-react";
 
 interface ServicesSectionProps {
   services: Service[];

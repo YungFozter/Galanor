@@ -10,7 +10,6 @@ export default function AdminConfiguracionPage() {
   const [chairsCount, setChairsCount] = useState(5);
   const [hours, setHours] = useState<BusinessHour[]>([]);
   const [savedSuccess, setSavedSuccess] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadSettings() {
@@ -28,8 +27,6 @@ export default function AdminConfiguracionPage() {
         }
       } catch (err) {
         console.error("Error loading settings:", err);
-      } finally {
-        setLoading(false);
       }
     }
     loadSettings();

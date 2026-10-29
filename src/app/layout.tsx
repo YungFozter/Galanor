@@ -37,12 +37,6 @@ export default function RootLayout({
       lang="es"
       className={`${inter.variable} ${playfair.variable} dark`}
     >
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-        />
-      </head>
       <body className="min-h-screen bg-[#0e0e10] text-[#e5e1e4] antialiased selection:bg-[#d4a24c]/30 selection:text-[#f3be65]">
         {children}
       </body>

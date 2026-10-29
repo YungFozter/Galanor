@@ -5,12 +5,10 @@ import { Appointment, Barber } from "@/types/barbershop";
 import { formatPrice } from "@/lib/utils";
 import {
   Calendar,
-  Clock,
   TrendingUp,
   Users,
   CheckCircle,
   XCircle,
-  AlertCircle,
   Plus,
   Filter,
   Search,

@@ -4,17 +4,7 @@ import React, { useState } from "react";
 import { Service, Barber, Appointment } from "@/types/barbershop";
 import { TIME_SLOTS } from "@/data/mockData";
 import { formatPrice } from "@/lib/utils";
-import {
-  X,
-  CheckCircle2,
-  Calendar as CalendarIcon,
-  Clock,
-  User,
-  Scissors,
-  ChevronRight,
-  ChevronLeft,
-  Sparkles,
-} from "lucide-react";
+import { X, CheckCircle2, ChevronRight, ChevronLeft } from "lucide-react";
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -26,8 +16,12 @@ interface BookingModalProps {
   onBookingConfirmed: (newAppointment: Appointment) => void;
 }
 
-export function BookingModal({
-  isOpen,
+export function BookingModal(props: BookingModalProps) {
+  if (!props.isOpen) return null;
+  return <BookingModalContent {...props} />;
+}
+
+function BookingModalContent({
   onClose,
   services,
   barbers,
@@ -35,7 +29,8 @@ export function BookingModal({
   initialBarber,
   onBookingConfirmed,
 }: BookingModalProps) {
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const initialStep = initialService && initialBarber ? 3 : initialService ? 2 : 1;
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(initialStep);
   const [selectedService, setSelectedService] = useState<Service | null>(initialService || null);
   const [selectedBarber, setSelectedBarber] = useState<Barber | null>(initialBarber || null);
   const [selectedDate, setSelectedDate] = useState<string>("Hoy");
@@ -44,22 +39,6 @@ export function BookingModal({
   const [clientPhone, setClientPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [createdApt, setCreatedApt] = useState<Appointment | null>(null);
-
-  // Sync initial props
-  React.useEffect(() => {
-    if (initialService) {
-      setSelectedService(initialService);
-      setStep(2);
-    }
-    if (initialBarber) {
-      setSelectedBarber(initialBarber);
-      if (initialService) {
-        setStep(3);
-      }
-    }
-  }, [initialService, initialBarber]);
-
-  if (!isOpen) return null;
 
   const handleFinishBooking = () => {
     if (!selectedService || !selectedBarber || !selectedTime || !clientName || !clientPhone) {
@@ -379,7 +358,7 @@ export function BookingModal({
                   <input
                     type="tel"
                     required
-                    placeholder="+56 9 1234 5678"
+                    placeholder="+591 71234567"
                     value={clientPhone}
                     onChange={(e) => setClientPhone(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#0d0f16] border border-white/10 text-white text-sm focus:outline-none focus:border-[#d4af37]"
@@ -420,7 +399,7 @@ export function BookingModal({
               <div>
                 <h4 className="text-xl font-bold font-serif text-white">¡Reserva Exitosa!</h4>
                 <p className="text-xs text-neutral-400 mt-1">
-                  Hemos agendado tu turno y enviado los detalles a tu WhatsApp.
+                  Hemos agendado tu turno y registrado tu cita.
                 </p>
               </div>
 

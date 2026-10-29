@@ -8,7 +8,6 @@ import { formatPrice } from "@/lib/utils";
 export default function AdminDashboardPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
-  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"salon" | "metrics">("salon");
 
   useEffect(() => {
@@ -22,8 +21,6 @@ export default function AdminDashboardPage() {
         if (Array.isArray(barbsRes)) setBarbers(barbsRes);
       } catch (err) {
         console.error("Error loading dashboard data:", err);
-      } finally {
-        setLoading(false);
       }
     }
     fetchData();

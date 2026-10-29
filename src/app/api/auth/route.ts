@@ -88,4 +88,3 @@ export async function DELETE() {
   cookieStore.delete("galanor_tenant_id");
   return NextResponse.json({ success: true, message: "Sesión cerrada correctamente" });
 }
-

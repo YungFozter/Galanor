@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Scissors, MapPin, Phone, Mail, Clock, Globe } from "lucide-react";
+import { Scissors, MapPin, Phone, Clock, Globe } from "lucide-react";
 
 export function Footer() {
   return (
