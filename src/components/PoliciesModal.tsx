@@ -101,3 +101,4 @@ export function PoliciesModal({ isOpen, onClose }: PoliciesModalProps) {
     </div>
   );
 }
+
