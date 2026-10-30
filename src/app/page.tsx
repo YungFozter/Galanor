@@ -84,19 +84,19 @@ function SpotlightTiltCard({
     }
   };
 
+  const delay = isVisible ? `${index * 90}ms` : "0ms";
+
   return (
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{
-        transitionDelay: isVisible ? `${index * 90}ms` : "0ms",
         transform: isVisible
           ? "perspective(1000px) translate3d(0, 0px, 0) scale(1)"
           : "perspective(1000px) translate3d(0, 24px, 0) scale(0.96)",
         opacity: isVisible ? 1 : 0,
-        transition:
-          "transform 520ms cubic-bezier(0.23, 1, 0.32, 1), opacity 520ms cubic-bezier(0.23, 1, 0.32, 1), border-color 300ms ease",
+        transition: `transform 520ms cubic-bezier(0.23, 1, 0.32, 1) ${delay}, opacity 520ms cubic-bezier(0.23, 1, 0.32, 1) ${delay}, border-color 300ms ease`,
       }}
       className={`relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between will-change-transform ${
         dashed
