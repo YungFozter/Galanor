@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
-import { BarbersSection } from "@/components/BarbersSection";
+import { PlatformFeaturesCarousel } from "@/components/PlatformFeaturesCarousel";
 import { BarbershopSelectorModal } from "@/components/BarbershopSelectorModal";
 import { CheckAppointmentModal } from "@/components/CheckAppointmentModal";
 import { AdminDashboard } from "@/components/AdminDashboard";
@@ -175,10 +175,6 @@ export default function Home() {
   }, []);
 
   const handleOpenBooking = () => {
-    setIsSelectorOpen(true);
-  };
-
-  const handleSelectBarber = () => {
     setIsSelectorOpen(true);
   };
 
@@ -452,12 +448,9 @@ export default function Home() {
             {/* S2: Laser Scroll Beam Connector */}
             <ScrollBeamConnector />
 
-            {/* Barbers Section (5A + S4) */}
+            {/* Platform Features Interactive Carousel (Emil Kowalski Design Engineering) */}
             <PerspectiveScrollSection>
-              <BarbersSection
-                barbers={barbers}
-                onSelectBarber={handleSelectBarber}
-              />
+              <PlatformFeaturesCarousel />
             </PerspectiveScrollSection>
           </>
         ) : (

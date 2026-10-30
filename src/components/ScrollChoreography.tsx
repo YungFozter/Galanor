@@ -123,11 +123,11 @@ export function FloatingScrollTimeline() {
     { id: "inicio", label: "Inicio" },
     { id: "barberias", label: "Barberías" },
     { id: "experiencia", label: "Experiencia" },
-    { id: "barberos", label: "Maestros" },
+    { id: "funcionalidades", label: "Sistema" },
   ];
 
   useEffect(() => {
-    const ids = ["inicio", "barberias", "experiencia", "barberos"];
+    const ids = ["inicio", "barberias", "experiencia", "funcionalidades"];
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
