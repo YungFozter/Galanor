@@ -223,6 +223,77 @@ h3,
   animation: beamDrop 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
 }
 
+/* H1: Kinetic Word Flip Entrance */
+@keyframes wordFlipIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-word-flip {
+  display: inline-block;
+  animation:
+    wordFlipIn 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards,
+    liquidGoldShimmer 5s ease-in-out infinite;
+}
+
+/* H2: Floating Glass Pills */
+@keyframes floatBadgeSlow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.animate-float-badge {
+  animation: floatBadgeSlow 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* H3: Button Periodic Diagonal Shine Sweep */
+@keyframes buttonShineSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  28%, 100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.animate-shine-sweep {
+  animation: buttonShineSweep 3.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+/* H4: Floating Gold Embers */
+@keyframes emberRise {
+  0% {
+    transform: translate3d(0, 20px, 0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(12px, -95px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-gold-ember {
+  animation: emberRise 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 /* Modal & Fade Utilities */
 @keyframes fadeIn {
   from {
