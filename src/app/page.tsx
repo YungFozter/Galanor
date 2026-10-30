@@ -10,6 +10,12 @@ import { CheckAppointmentModal } from "@/components/CheckAppointmentModal";
 import { AdminDashboard } from "@/components/AdminDashboard";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Footer } from "@/components/Footer";
+import {
+  KineticVelocityMarquee,
+  PerspectiveScrollSection,
+  ScrollBeamConnector,
+  FloatingScrollTimeline,
+} from "@/components/ScrollChoreography";
 import { MOCK_BARBERS, INITIAL_APPOINTMENTS } from "@/data/mockData";
 import { Barber, Appointment } from "@/types/barbershop";
 import {
@@ -227,16 +233,22 @@ export default function Home() {
       <main className="flex-1">
         {activeTab === "client" ? (
           <>
-            {/* Hero Section (2A) */}
+            {/* S5: Floating Section Timeline Navigator */}
+            <FloatingScrollTimeline />
+
+            {/* Hero Section (2A + S1 Apple Depth Parallax) */}
             <Hero onOpenBooking={handleOpenBooking} />
 
-            {/* Barberías Afiliadas a Galanor Section (#barberias) - 3A + 3B Combined */}
+            {/* S3: Kinetic Scroll-Velocity Marquee */}
+            <KineticVelocityMarquee />
+
+            {/* Barberías Afiliadas a Galanor Section (#barberias) - 3A + 3B + S4 */}
             <section
               ref={barberiasSectionRef}
               id="barberias"
-              className="py-20 bg-[#0b0d14] border-t border-white/[0.06] relative"
+              className="py-20 bg-[#0b0d14] relative"
             >
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <PerspectiveScrollSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
                   <div>
                     <div className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-[#d4af37] font-semibold mb-2">
@@ -369,15 +381,18 @@ export default function Home() {
                     </div>
                   </SpotlightTiltCard>
                 </div>
-              </div>
+              </PerspectiveScrollSection>
             </section>
 
-            {/* Experiencia Galanor Section (#experiencia) - 4A Perpetual Floating & Rotating Icons */}
+            {/* S2: Laser Scroll Beam Connector */}
+            <ScrollBeamConnector />
+
+            {/* Experiencia Galanor Section (#experiencia) - 4A Perpetual Floating & Rotating Icons + S4 */}
             <section
               id="experiencia"
               className="py-20 bg-[#0a0c13] border-y border-white/[0.06]"
             >
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+              <PerspectiveScrollSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
                 <div className="text-center max-w-2xl mx-auto">
                   <span className="text-xs uppercase tracking-widest text-[#d4af37] font-semibold">
                     Experiencia Galanor
@@ -425,14 +440,19 @@ export default function Home() {
                     );
                   })}
                 </div>
-              </div>
+              </PerspectiveScrollSection>
             </section>
 
-            {/* Barbers Section (5A) */}
-            <BarbersSection
-              barbers={barbers}
-              onSelectBarber={handleSelectBarber}
-            />
+            {/* S2: Laser Scroll Beam Connector */}
+            <ScrollBeamConnector />
+
+            {/* Barbers Section (5A + S4) */}
+            <PerspectiveScrollSection>
+              <BarbersSection
+                barbers={barbers}
+                onSelectBarber={handleSelectBarber}
+              />
+            </PerspectiveScrollSection>
           </>
         ) : (
           /* Admin / Barber Team Management Dashboard */

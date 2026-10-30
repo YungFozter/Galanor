@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Star, ShieldCheck, Sparkles, ChevronRight, ArrowDown } from "lucide-react";
 
 interface HeroProps {
@@ -11,7 +11,10 @@ export function Hero({ onOpenBooking }: HeroProps) {
   const [ratingCount, setRatingCount] = useState(0);
   const [percentCount, setPercentCount] = useState(0);
   const [hoursCount, setHoursCount] = useState(0);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
 
+  // 2A: Count-up metrics on mount
   useEffect(() => {
     const duration = 1250;
     const startTime = performance.now();
@@ -20,7 +23,6 @@ export function Hero({ onOpenBooking }: HeroProps) {
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // easeOutCubic
       const eased = 1 - Math.pow(1 - progress, 3);
 
       setRatingCount(Number((4.98 * eased).toFixed(2)));
@@ -36,12 +38,63 @@ export function Hero({ onOpenBooking }: HeroProps) {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  return (
-    <section className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
-      {/* Background radial ambient warm glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[360px] bg-gradient-to-tr from-[#d4af37]/15 to-[#f59e0b]/5 rounded-full blur-[120px] pointer-events-none" />
+  // S1: Apple-Style Bidirectional Scroll Depth Parallax
+  useEffect(() => {
+    let rafId: number;
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    const updateParallax = () => {
+      const scrollY = window.scrollY;
+      const maxScroll = 600;
+      const progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
+
+      if (contentRef.current) {
+        const scale = 1 - progress * 0.085;
+        const translateY = scrollY * 0.22;
+        const opacity = 1 - progress * 0.65;
+        contentRef.current.style.transform = `translate3d(0, ${translateY.toFixed(
+          1
+        )}px, 0) scale(${scale.toFixed(3)})`;
+        contentRef.current.style.opacity = opacity.toFixed(2);
+      }
+
+      if (glowRef.current) {
+        const glowY = scrollY * 0.38;
+        const glowScale = 1 + progress * 0.25;
+        glowRef.current.style.transform = `translate3d(-50%, calc(-50% + ${glowY.toFixed(
+          1
+        )}px), 0) scale(${glowScale.toFixed(2)})`;
+      }
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  return (
+    <section
+      id="inicio"
+      className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden"
+    >
+      {/* Background radial ambient warm glow with deep parallax */}
+      <div
+        ref={glowRef}
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[360px] bg-gradient-to-tr from-[#d4af37]/15 to-[#f59e0b]/5 rounded-full blur-[120px] pointer-events-none will-change-transform"
+      />
+
+      <div
+        ref={contentRef}
+        style={{ transformOrigin: "center top" }}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 will-change-transform"
+      >
         <div className="text-center max-w-3xl mx-auto space-y-6">
           {/* Step 1: Subtle Tag / Badge */}
           <div

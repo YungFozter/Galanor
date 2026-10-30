@@ -6,6 +6,7 @@ import { Scissors, Calendar, Menu, X } from "lucide-react";
 import { BarbershopSelectorModal } from "@/components/BarbershopSelectorModal";
 import { CheckAppointmentModal } from "@/components/CheckAppointmentModal";
 import { PoliciesModal } from "@/components/PoliciesModal";
+import { ScrollLaserBar } from "@/components/ScrollChoreography";
 
 interface NavbarProps {
   onOpenBooking?: () => void;
@@ -364,6 +365,7 @@ export function Navbar({
             )}
           </div>
         )}
+        <ScrollLaserBar />
       </header>
 
       {/* Modals for Header Options */}
