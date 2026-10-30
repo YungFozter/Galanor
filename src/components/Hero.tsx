@@ -9,7 +9,7 @@ interface HeroProps {
 
 export function Hero({ onOpenBooking }: HeroProps) {
   return (
-    <section className="relative pt-12 pb-20 md:pt-20 md:pb-32 overflow-hidden">
+    <section className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
       {/* Background radial ambient warm glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-[#d4af37]/15 to-[#f59e0b]/5 rounded-full blur-[120px] pointer-events-none" />
 
@@ -18,7 +18,7 @@ export function Hero({ onOpenBooking }: HeroProps) {
           {/* Subtle Tag / Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 text-[#f4d171] text-xs font-medium tracking-wider uppercase animate-fade-in">
             <Sparkles className="w-3.5 h-3.5 text-[#f59e0b]" />
-            <span>Atención de Excelencia & Reservas Online</span>
+            <span>Plataforma Líder de Barberías & Reservas Online</span>
           </div>
 
           {/* Main Title */}
@@ -29,8 +29,8 @@ export function Hero({ onOpenBooking }: HeroProps) {
 
           {/* Subtitle */}
           <p className="text-base sm:text-lg text-neutral-400 font-light leading-relaxed max-w-2xl mx-auto">
-            Galanor redefine la experiencia de barbería tradicional en un ambiente
-            minimalista de lujo. Reserva con tu barbero de confianza en menos de un minuto.
+            Galanor conecta a los clientes más exigentes con las mejores barberías de autor.
+            Elige tu salón de confianza y reserva tu turno en menos de un minuto.
           </p>
 
           {/* CTA Buttons */}
@@ -45,11 +45,11 @@ export function Hero({ onOpenBooking }: HeroProps) {
 
             <button
               onClick={() => {
-                document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" });
+                document.getElementById("barberias")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="w-full sm:w-auto px-7 py-4 rounded-xl border border-white/10 hover:border-white/20 bg-white/[0.03] hover:bg-white/[0.06] text-neutral-200 font-medium text-base transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-7 py-4 rounded-xl border border-white/10 hover:border-white/20 bg-white/[0.03] hover:bg-white/[0.06] text-neutral-200 font-medium text-base transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Explorar Servicios</span>
+              <span>Explorar Barberías</span>
               <ArrowDown className="w-4 h-4 text-[#f4d171]" />
             </button>
           </div>
@@ -61,20 +61,20 @@ export function Hero({ onOpenBooking }: HeroProps) {
                 <span>4.98</span>
                 <Star className="w-4 h-4 fill-[#f4d171]" />
               </div>
-              <span className="text-xs text-neutral-400 mt-0.5">+500 reseñas</span>
+              <span className="text-xs text-neutral-400 mt-0.5">+500 reseñas reales</span>
             </div>
 
             <div className="flex flex-col items-center border-x border-white/[0.08]">
               <span className="font-bold text-xl sm:text-2xl text-white">100%</span>
-              <span className="text-xs text-neutral-400 mt-0.5">Puntualidad</span>
+              <span className="text-xs text-neutral-400 mt-0.5">Reserva sin filas</span>
             </div>
 
             <div className="flex flex-col items-center">
               <div className="flex items-center text-white gap-1 font-bold text-xl sm:text-2xl">
-                <span>10+</span>
+                <span>24/7</span>
                 <ShieldCheck className="w-4 h-4 text-[#d4af37]" />
               </div>
-              <span className="text-xs text-neutral-400 mt-0.5">Años de maestría</span>
+              <span className="text-xs text-neutral-400 mt-0.5">Agenda en tiempo real</span>
             </div>
           </div>
         </div>
@@ -82,4 +82,3 @@ export function Hero({ onOpenBooking }: HeroProps) {
     </section>
   );
 }
-

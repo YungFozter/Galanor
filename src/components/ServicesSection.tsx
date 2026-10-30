@@ -33,13 +33,13 @@ export function ServicesSection({ services, onSelectService }: ServicesSectionPr
         <div className="text-center max-w-2xl mx-auto mb-12">
           <div className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-[#d4af37] font-semibold mb-2">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Nuestra Carta</span>
+            <span>Catálogo & Tendencias</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
-            Servicios Diseñados al Milímetro
+            Servicios y Rituales de Autor
           </h2>
           <p className="text-neutral-400 text-sm sm:text-base mt-3">
-            Cada tratamiento combina técnicas clásicas y cosmética masculina de primer nivel.
+            Estándares de precisión y cosmética masculina disponibles en las barberías de la red Galanor.
           </p>
 
           {/* Filter Tabs */}

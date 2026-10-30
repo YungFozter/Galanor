@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Scissors, Calendar, LayoutDashboard, Menu, X } from "lucide-react";
+import { Scissors, Calendar, Menu, X } from "lucide-react";
 import { BarbershopSelectorModal } from "@/components/BarbershopSelectorModal";
 import { CheckAppointmentModal } from "@/components/CheckAppointmentModal";
 import { PoliciesModal } from "@/components/PoliciesModal";
@@ -19,7 +19,6 @@ interface NavbarProps {
 export function Navbar({
   onOpenBooking,
   setActiveTab,
-  showBackToHome = false,
   variant = "marketing",
   tenantName,
 }: NavbarProps) {
@@ -40,11 +39,19 @@ export function Navbar({
     }
   };
 
+  const handleTriggerBooking = () => {
+    if (onOpenBooking) {
+      onOpenBooking();
+    } else {
+      setDirectoryOpen(true);
+    }
+  };
+
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-white/[0.07] bg-[#090a0f]/85 backdrop-blur-md transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-          {/* Left: Brand Logo + Selected Barbershop Name (when in booking mode) */}
+          {/* Left: Brand Logo + Subtitle / Selected Barbershop */}
           <div className="flex items-center gap-3.5 min-w-0">
             <Link
               href="/"
@@ -61,8 +68,10 @@ export function Navbar({
                   GALANOR
                   <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37] inline-block animate-pulse"></span>
                 </span>
-                <span className="text-[10px] uppercase tracking-[0.25em] text-[#9ca3af] -mt-0.5">
-                  {variant === "booking" ? "Plataforma" : "Barber Studio"}
+                <span className="text-[9px] uppercase tracking-[0.22em] text-[#9ca3af] -mt-0.5">
+                  {variant === "booking"
+                    ? "Plataforma"
+                    : "Plataforma & Barber OS"}
                 </span>
               </div>
             </Link>
@@ -89,7 +98,7 @@ export function Navbar({
 
           {/* Center Navigation */}
           {variant === "booking" ? (
-            <nav className="hidden md:flex items-center gap-6">
+            <nav className="hidden lg:flex items-center gap-6">
               <button
                 onClick={() => setDirectoryOpen(true)}
                 className="flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f3be65] transition-colors cursor-pointer"
@@ -121,46 +130,40 @@ export function Navbar({
               </button>
             </nav>
           ) : (
-            <nav className="hidden md:flex items-center gap-8">
+            <nav className="hidden lg:flex items-center gap-7">
+              <button
+                onClick={() => handleNavClick("barberias")}
+                className="flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px] text-[#f4d171]/80">
+                  storefront
+                </span>
+                <span>Explorar Barberías</span>
+              </button>
+
+              <button
+                onClick={() => setCheckAppointmentOpen(true)}
+                className="flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px] text-[#f4d171]/80">
+                  event_available
+                </span>
+                <span>Consultar Mi Cita</span>
+              </button>
+
               <button
                 onClick={() => handleNavClick("servicios")}
-                className="text-sm font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
+                className="text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
               >
-                Servicios
+                Catálogo & Tendencias
               </button>
-              <button
-                onClick={() => handleNavClick("barberos")}
-                className="text-sm font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
-              >
-                Barberos
-              </button>
+
               <button
                 onClick={() => handleNavClick("experiencia")}
-                className="text-sm font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
+                className="text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
               >
-                Experiencia
+                Experiencia Galanor
               </button>
-
-              {/* Links to Admin / Login */}
-              <div className="h-5 w-px bg-white/10" />
-
-              <Link
-                href="/login"
-                className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-white/10 text-neutral-300 hover:text-[#f4d171] hover:border-[#d4af37]/40 transition-all flex items-center gap-1.5"
-              >
-                <span className="material-symbols-outlined text-[16px]">
-                  login
-                </span>
-                <span>Ingresar</span>
-              </Link>
-
-              <Link
-                href="/admin"
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#f4d171] hover:bg-[#d4af37]/25 transition-all"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>Panel BarberOS</span>
-              </Link>
             </nav>
           )}
 
@@ -177,41 +180,37 @@ export function Navbar({
                 </span>
                 <span>Acceso Profesionales</span>
               </Link>
-            ) : showBackToHome ? (
-              <Link
-                href="/"
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-neutral-200 hover:text-white transition-all"
-              >
-                <span className="material-symbols-outlined text-[17px]">
-                  arrow_back
-                </span>
-                <span>Volver a la Plataforma</span>
-              </Link>
             ) : (
-              <button
-                onClick={onOpenBooking}
-                className="relative group overflow-hidden rounded-xl p-[1px] font-medium text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#d4af37]/40 cursor-pointer"
-              >
-                <span className="absolute inset-0 bg-gradient-to-r from-[#d4af37] via-[#f59e0b] to-[#b48332] opacity-80 group-hover:opacity-100 transition-opacity"></span>
-                <span className="relative flex items-center gap-2 px-5 py-2.5 rounded-[11px] bg-[#11141c] text-neutral-100 group-hover:bg-[#11141c]/80 transition-colors">
-                  <Calendar className="w-4 h-4 text-[#f4d171]" />
-                  <span className="tracking-wide">Reservar Cita</span>
-                </span>
-              </button>
+              <>
+                <Link
+                  href="/login"
+                  className="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-neutral-300 hover:text-[#f4d171] hover:border-[#d4af37]/40 transition-all"
+                  title="Portal para dueños y administradores de barberías"
+                >
+                  <span className="material-symbols-outlined text-[16px] text-[#f4d171]">
+                    domain
+                  </span>
+                  <span>Acceso Barberías</span>
+                </Link>
+
+                <button
+                  onClick={handleTriggerBooking}
+                  className="relative group overflow-hidden rounded-xl p-[1px] font-medium text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#d4af37]/40 cursor-pointer"
+                >
+                  <span className="absolute inset-0 bg-gradient-to-r from-[#d4af37] via-[#f59e0b] to-[#b48332] opacity-85 group-hover:opacity-100 transition-opacity"></span>
+                  <span className="relative flex items-center gap-2 px-4 py-2 rounded-[11px] bg-[#11141c] text-neutral-100 group-hover:bg-[#11141c]/80 transition-colors">
+                    <Calendar className="w-4 h-4 text-[#f4d171]" />
+                    <span className="tracking-wide font-semibold">
+                      Reservar Turno
+                    </span>
+                  </span>
+                </button>
+              </>
             )}
           </div>
 
           {/* Mobile Hamburger Button */}
-          <div className="flex md:hidden items-center gap-2">
-            {variant !== "booking" && (
-              <Link
-                href="/admin"
-                className="p-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white"
-                title="Panel de Gestión"
-              >
-                <LayoutDashboard className="w-5 h-5 text-[#f4d171]" />
-              </Link>
-            )}
+          <div className="flex lg:hidden items-center gap-2">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white focus:outline-none"
@@ -227,7 +226,7 @@ export function Navbar({
 
         {/* Mobile Drawer Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-white/10 bg-[#0c0e15] px-5 py-4 space-y-3">
+          <div className="lg:hidden border-b border-white/10 bg-[#0c0e15] px-5 py-4 space-y-3">
             {variant === "booking" ? (
               <>
                 {tenantName && (
@@ -298,44 +297,76 @@ export function Navbar({
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    handleNavClick("servicios");
+                    handleNavClick("barberias");
                   }}
-                  className="block w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
+                  className="flex items-center gap-2.5 w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
                 >
-                  Nuestros Servicios
+                  <span className="material-symbols-outlined text-[18px] text-[#f4d171]">
+                    storefront
+                  </span>
+                  <span>Explorar Barberías</span>
                 </button>
+
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    handleNavClick("barberos");
+                    setCheckAppointmentOpen(true);
                   }}
-                  className="block w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
+                  className="flex items-center gap-2.5 w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
                 >
-                  Maestros Barberos
+                  <span className="material-symbols-outlined text-[18px] text-[#f4d171]">
+                    event_available
+                  </span>
+                  <span>Consultar Mi Cita</span>
                 </button>
+
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleNavClick("servicios");
+                  }}
+                  className="flex items-center gap-2.5 w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-[#f4d171]">
+                    content_cut
+                  </span>
+                  <span>Catálogo & Tendencias</span>
+                </button>
+
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
                     handleNavClick("experiencia");
                   }}
-                  className="block w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
+                  className="flex items-center gap-2.5 w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
                 >
-                  La Experiencia Galanor
+                  <span className="material-symbols-outlined text-[18px] text-[#f4d171]">
+                    workspace_premium
+                  </span>
+                  <span>Experiencia Galanor</span>
                 </button>
 
                 <div className="pt-2 border-t border-white/10 flex gap-2">
                   <Link
                     href="/login"
-                    className="flex-1 py-2 text-center text-xs font-semibold rounded-lg bg-white/5 border border-white/10 text-white"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 py-2.5 text-center text-xs font-semibold rounded-xl bg-white/5 border border-white/10 text-white flex items-center justify-center gap-1.5"
                   >
-                    Iniciar Sesión
+                    <span className="material-symbols-outlined text-[15px] text-[#f4d171]">
+                      domain
+                    </span>
+                    <span>Acceso Barberías</span>
                   </Link>
-                  <Link
-                    href="/admin"
-                    className="flex-1 py-2 text-center text-xs font-semibold rounded-lg bg-[#d4af37]/20 border border-[#d4af37]/40 text-[#f4d171]"
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleTriggerBooking();
+                    }}
+                    className="flex-1 py-2.5 text-center text-xs font-bold rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b48332] text-[#090a0f] flex items-center justify-center gap-1.5"
                   >
-                    Panel BarberOS
-                  </Link>
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Reservar Turno</span>
+                  </button>
                 </div>
               </>
             )}
@@ -343,7 +374,7 @@ export function Navbar({
         )}
       </header>
 
-      {/* Modals for Booking Header Options */}
+      {/* Modals for Header Options */}
       <BarbershopSelectorModal
         isOpen={directoryOpen}
         onClose={() => setDirectoryOpen(false)}

@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Home, Scissors, Calendar, Users, LayoutDashboard } from "lucide-react";
+import Link from "next/link";
+import { Home, Scissors, Calendar, Store, LayoutDashboard } from "lucide-react";
 
 interface MobileBottomNavProps {
   onOpenBooking: () => void;
@@ -31,16 +32,16 @@ export function MobileBottomNav({
           <span>Inicio</span>
         </button>
 
-        {/* Servicios */}
+        {/* Explorar Barberías */}
         <button
           onClick={() => {
             setActiveTab("client");
-            document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" });
+            document.getElementById("barberias")?.scrollIntoView({ behavior: "smooth" });
           }}
           className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-white transition-colors"
         >
-          <Scissors className="w-4 h-4" />
-          <span>Servicios</span>
+          <Store className="w-4 h-4" />
+          <span>Barberías</span>
         </button>
 
         {/* Big Central Booking Button */}
@@ -54,28 +55,27 @@ export function MobileBottomNav({
           <span className="text-[10px] font-bold text-[#f4d171] mt-1">Reservar</span>
         </button>
 
-        {/* Barberos */}
+        {/* Catálogo & Tendencias */}
         <button
           onClick={() => {
             setActiveTab("client");
-            document.getElementById("barberos")?.scrollIntoView({ behavior: "smooth" });
+            document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" });
           }}
           className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-white transition-colors"
         >
-          <Users className="w-4 h-4" />
-          <span>Barberos</span>
+          <Scissors className="w-4 h-4" />
+          <span>Catálogo</span>
         </button>
 
-        {/* Admin Dashboard */}
-        <a
-          href="/admin"
+        {/* Acceso Barberías */}
+        <Link
+          href="/login"
           className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-[#f4d171] transition-colors"
         >
           <LayoutDashboard className="w-4 h-4" />
-          <span>Gestión</span>
-        </a>
+          <span>BarberOS</span>
+        </Link>
       </div>
     </div>
   );
 }
-
