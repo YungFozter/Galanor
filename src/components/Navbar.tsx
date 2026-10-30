@@ -171,13 +171,27 @@ export function Navbar({
               <>
                 <Link
                   href="/login"
-                  className="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-neutral-300 hover:text-[#f4d171] hover:border-[#d4af37]/40 transition-all"
-                  title="Portal para dueños y administradores de barberías"
+                  className="flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-neutral-300 hover:text-[#f4d171] hover:border-[#d4af37]/40 transition-all"
+                  title="Portal para dueños y barberos"
                 >
-                  <span className="material-symbols-outlined text-[16px] text-[#f4d171]">
-                    domain
-                  </span>
-                  <span>Acceso Barberías</span>
+                  <svg
+                    className="w-4 h-4 text-[#f4d171] shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    {/* Barber Pole / Barber Icon */}
+                    <path d="M7 3h10" />
+                    <path d="M7 21h10" />
+                    <rect x="8" y="3" width="8" height="18" rx="4" />
+                    <path d="M8 8l8-3" />
+                    <path d="M8 13l8-3" />
+                    <path d="M8 18l8-3" />
+                  </svg>
+                  <span>Iniciar Sesión</span>
                 </Link>
 
                 <button
@@ -317,10 +331,23 @@ export function Navbar({
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex-1 py-2.5 text-center text-xs font-semibold rounded-xl bg-white/5 border border-white/10 text-white flex items-center justify-center gap-1.5"
                   >
-                    <span className="material-symbols-outlined text-[15px] text-[#f4d171]">
-                      domain
-                    </span>
-                    <span>Acceso Barberías</span>
+                    <svg
+                      className="w-3.5 h-3.5 text-[#f4d171] shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M7 3h10" />
+                      <path d="M7 21h10" />
+                      <rect x="8" y="3" width="8" height="18" rx="4" />
+                      <path d="M8 8l8-3" />
+                      <path d="M8 13l8-3" />
+                      <path d="M8 18l8-3" />
+                    </svg>
+                    <span>Iniciar Sesión</span>
                   </Link>
                   <button
                     onClick={() => {
