@@ -328,7 +328,7 @@ export default function LoginPage() {
               href="/registro"
               className="text-[#f3be65] hover:underline font-semibold ml-1"
             >
-              Crear cuenta de administrador
+              Crear cuenta
             </Link>
           </p>
         </div>
