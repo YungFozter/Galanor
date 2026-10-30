@@ -7,6 +7,7 @@ import { Appointment } from "@/types/models";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const tenantParam = searchParams.get("tenantId");
+  const allTenants = searchParams.get("all") === "true";
   const tenantId = tenantParam || (await getCurrentTenantId());
 
   if (!isDbConfigured) {
@@ -14,28 +15,50 @@ export async function GET(request: Request) {
   }
 
   try {
-    const rows = await sql`
-      SELECT 
-        a.id,
-        a.tenant_id as "tenantId",
-        a.client_name as "clientName",
-        a.client_phone as "clientPhone",
-        a.client_email as "clientEmail",
-        a.service_id as "serviceId",
-        s.name as "serviceName",
-        a.barber_id as "barberId",
-        b.name as "barberName",
-        a.date,
-        a.time,
-        a.price,
-        a.status,
-        a.notes
-      FROM appointments a
-      LEFT JOIN services s ON a.service_id = s.id
-      LEFT JOIN barbers b ON a.barber_id = b.id
-      WHERE a.tenant_id = ${tenantId} OR a.tenant_id = 'tenant-galanor'
-      ORDER BY a.created_at DESC
-    `;
+    const rows = allTenants
+      ? await sql`
+          SELECT 
+            a.id,
+            a.tenant_id as "tenantId",
+            a.client_name as "clientName",
+            a.client_phone as "clientPhone",
+            a.client_email as "clientEmail",
+            a.service_id as "serviceId",
+            s.name as "serviceName",
+            a.barber_id as "barberId",
+            b.name as "barberName",
+            a.date,
+            a.time,
+            a.price,
+            a.status,
+            a.notes
+          FROM appointments a
+          LEFT JOIN services s ON a.service_id = s.id
+          LEFT JOIN barbers b ON a.barber_id = b.id
+          ORDER BY a.created_at DESC
+        `
+      : await sql`
+          SELECT 
+            a.id,
+            a.tenant_id as "tenantId",
+            a.client_name as "clientName",
+            a.client_phone as "clientPhone",
+            a.client_email as "clientEmail",
+            a.service_id as "serviceId",
+            s.name as "serviceName",
+            a.barber_id as "barberId",
+            b.name as "barberName",
+            a.date,
+            a.time,
+            a.price,
+            a.status,
+            a.notes
+          FROM appointments a
+          LEFT JOIN services s ON a.service_id = s.id
+          LEFT JOIN barbers b ON a.barber_id = b.id
+          WHERE a.tenant_id = ${tenantId} OR a.tenant_id = 'tenant-galanor'
+          ORDER BY a.created_at DESC
+        `;
 
     if (!Array.isArray(rows)) {
       return NextResponse.json(INITIAL_APPOINTMENTS);

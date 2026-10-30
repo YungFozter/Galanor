@@ -91,7 +91,7 @@ export default function TenantBookingPage() {
       <div className="pointer-events-none fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-[radial-gradient(circle_at_center,rgba(212,162,76,0.12)_0%,transparent_70%)] blur-3xl -z-10" />
 
       {/* Main Platform Header */}
-      <Navbar variant="booking" />
+      <Navbar variant="booking" tenantName={tenantName} />
 
       <main className="flex-1 py-8 px-4 sm:px-6">
         <div className="max-w-2xl mx-auto space-y-6">
