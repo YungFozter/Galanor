@@ -130,32 +130,19 @@ export function Navbar({
               </button>
             </nav>
           ) : (
-            <nav className="hidden lg:flex items-center gap-7">
+            <nav className="hidden lg:flex items-center gap-8">
               <button
                 onClick={() => handleNavClick("barberias")}
-                className="flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
+                className="text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px] text-[#f4d171]/80">
-                  storefront
-                </span>
-                <span>Explorar Barberías</span>
+                Explorar Barberías
               </button>
 
               <button
                 onClick={() => setCheckAppointmentOpen(true)}
-                className="flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[16px] text-[#f4d171]/80">
-                  event_available
-                </span>
-                <span>Consultar Mi Cita</span>
-              </button>
-
-              <button
-                onClick={() => handleNavClick("servicios")}
                 className="text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
               >
-                Catálogo & Tendencias
+                Consultar Mi Cita
               </button>
 
               <button
@@ -299,12 +286,9 @@ export function Navbar({
                     setMobileMenuOpen(false);
                     handleNavClick("barberias");
                   }}
-                  className="flex items-center gap-2.5 w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
+                  className="block w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
                 >
-                  <span className="material-symbols-outlined text-[18px] text-[#f4d171]">
-                    storefront
-                  </span>
-                  <span>Explorar Barberías</span>
+                  Explorar Barberías
                 </button>
 
                 <button
@@ -312,25 +296,9 @@ export function Navbar({
                     setMobileMenuOpen(false);
                     setCheckAppointmentOpen(true);
                   }}
-                  className="flex items-center gap-2.5 w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
+                  className="block w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
                 >
-                  <span className="material-symbols-outlined text-[18px] text-[#f4d171]">
-                    event_available
-                  </span>
-                  <span>Consultar Mi Cita</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    handleNavClick("servicios");
-                  }}
-                  className="flex items-center gap-2.5 w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
-                >
-                  <span className="material-symbols-outlined text-[18px] text-[#f4d171]">
-                    content_cut
-                  </span>
-                  <span>Catálogo & Tendencias</span>
+                  Consultar Mi Cita
                 </button>
 
                 <button
@@ -338,12 +306,9 @@ export function Navbar({
                     setMobileMenuOpen(false);
                     handleNavClick("experiencia");
                   }}
-                  className="flex items-center gap-2.5 w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
+                  className="block w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
                 >
-                  <span className="material-symbols-outlined text-[18px] text-[#f4d171]">
-                    workspace_premium
-                  </span>
-                  <span>Experiencia Galanor</span>
+                  Experiencia Galanor
                 </button>
 
                 <div className="pt-2 border-t border-white/10 flex gap-2">

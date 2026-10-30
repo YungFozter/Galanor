@@ -4,15 +4,14 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
-import { ServicesSection } from "@/components/ServicesSection";
 import { BarbersSection } from "@/components/BarbersSection";
 import { BarbershopSelectorModal } from "@/components/BarbershopSelectorModal";
 import { CheckAppointmentModal } from "@/components/CheckAppointmentModal";
 import { AdminDashboard } from "@/components/AdminDashboard";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Footer } from "@/components/Footer";
-import { MOCK_SERVICES, MOCK_BARBERS, INITIAL_APPOINTMENTS } from "@/data/mockData";
-import { Service, Barber, Appointment } from "@/types/barbershop";
+import { MOCK_BARBERS, INITIAL_APPOINTMENTS } from "@/data/mockData";
+import { Barber, Appointment } from "@/types/barbershop";
 import { Tenant } from "@/types/models";
 import {
   Coffee,
@@ -42,7 +41,6 @@ const FALLBACK_TENANTS: Tenant[] = [
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<"client" | "admin">("client");
-  const [services, setServices] = useState<Service[]>(MOCK_SERVICES);
   const [barbers, setBarbers] = useState<Barber[]>(MOCK_BARBERS);
   const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS);
   const [tenants, setTenants] = useState<Tenant[]>(FALLBACK_TENANTS);
@@ -55,16 +53,12 @@ export default function Home() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [servRes, barbRes, aptRes, tenRes] = await Promise.allSettled([
-          fetch("/api/services").then((r) => r.json()),
+        const [barbRes, aptRes, tenRes] = await Promise.allSettled([
           fetch("/api/barbers").then((r) => r.json()),
           fetch("/api/appointments").then((r) => r.json()),
           fetch("/api/tenants").then((r) => r.json()),
         ]);
 
-        if (servRes.status === "fulfilled" && Array.isArray(servRes.value) && servRes.value.length > 0) {
-          setServices(servRes.value);
-        }
         if (barbRes.status === "fulfilled" && Array.isArray(barbRes.value) && barbRes.value.length > 0) {
           setBarbers(barbRes.value);
         }
@@ -83,10 +77,6 @@ export default function Home() {
   }, []);
 
   const handleOpenBooking = () => {
-    setIsSelectorOpen(true);
-  };
-
-  const handleSelectService = () => {
     setIsSelectorOpen(true);
   };
 
@@ -262,12 +252,6 @@ export default function Home() {
                 </div>
               </div>
             </section>
-
-            {/* Catálogo & Tendencias Section (#servicios) */}
-            <ServicesSection
-              services={services}
-              onSelectService={handleSelectService}
-            />
 
             {/* Experiencia Galanor Section (#experiencia) */}
             <section

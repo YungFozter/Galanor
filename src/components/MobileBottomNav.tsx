@@ -55,16 +55,16 @@ export function MobileBottomNav({
           <span className="text-[10px] font-bold text-[#f4d171] mt-1">Reservar</span>
         </button>
 
-        {/* Catálogo & Tendencias */}
+        {/* Experiencia Galanor */}
         <button
           onClick={() => {
             setActiveTab("client");
-            document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" });
+            document.getElementById("experiencia")?.scrollIntoView({ behavior: "smooth" });
           }}
           className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-white transition-colors"
         >
           <Scissors className="w-4 h-4" />
-          <span>Catálogo</span>
+          <span>Experiencia</span>
         </button>
 
         {/* Acceso Barberías */}
