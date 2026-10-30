@@ -373,7 +373,7 @@ export default function Home() {
 
                     <div className="pt-5 mt-6 border-t border-white/[0.06] flex items-center gap-2">
                       <Link
-                        href="/register"
+                        href="/registro"
                         className="flex-1 py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-[#d4af37] text-white hover:text-[#090a0f] font-semibold text-xs text-center active:scale-[0.97] transition-all duration-150"
                       >
                         Afiliar mi Barbería

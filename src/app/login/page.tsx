@@ -1,8 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
+const LOGIN_EMBERS = [
+  { left: "14%", top: "75%", size: "w-1.5 h-1.5", delay: "0s", duration: "6.8s" },
+  { left: "24%", top: "38%", size: "w-1 h-1", delay: "1.4s", duration: "7.5s" },
+  { left: "34%", top: "82%", size: "w-1 h-1", delay: "2.2s", duration: "6.4s" },
+  { left: "66%", top: "78%", size: "w-1.5 h-1.5", delay: "0.8s", duration: "7.2s" },
+  { left: "78%", top: "42%", size: "w-1 h-1", delay: "1.9s", duration: "8.1s" },
+  { left: "85%", top: "68%", size: "w-1.5 h-1.5", delay: "2.9s", duration: "6.9s" },
+  { left: "20%", top: "60%", size: "w-1 h-1", delay: "3.4s", duration: "7.7s" },
+  { left: "80%", top: "25%", size: "w-1.5 h-1.5", delay: "1.1s", duration: "6.6s" },
+];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,6 +22,15 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Zero-rerender cursor spotlight ref
+  const cursorSpotlightRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const spot = cursorSpotlightRef.current;
+    if (!spot) return;
+    spot.style.background = `radial-gradient(560px circle at ${e.clientX}px ${e.clientY}px, rgba(212, 162, 76, 0.11), transparent 70%)`;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,17 +58,134 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0e0e10] flex items-center justify-center p-4 relative overflow-hidden text-[#e5e1e4]">
-      {/* Subtle ambient radial warm gold glow behind card */}
-      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(212,162,76,0.14)_0%,rgba(212,162,76,0.03)_50%,transparent_75%)] blur-3xl -z-10" />
+    <div
+      onMouseMove={handleMouseMove}
+      className="min-h-screen bg-[#090a0f] flex items-center justify-center p-4 relative overflow-hidden text-[#e5e1e4] select-none"
+    >
+      {/* LAYER 1: Architectural Micro-Grid with Radial Vignette Mask */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `
+            linear-gradient(to right, rgba(212, 162, 76, 0.065) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(212, 162, 76, 0.065) 1px, transparent 1px)
+          `,
+          backgroundSize: "48px 48px",
+          maskImage:
+            "radial-gradient(ellipse 68% 62% at 50% 50%, #000 25%, transparent 82%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 68% 62% at 50% 50%, #000 25%, transparent 82%)",
+        }}
+      />
 
-      {/* Centered Login Card */}
-      <div className="w-full max-w-[440px] bg-[#1a1a1d] border border-[#2a2a2e] ring-1 ring-white/5 rounded-2xl p-7 sm:p-9 shadow-2xl shadow-black/90 relative backdrop-blur-sm">
+      {/* LAYER 2: Interactive Cursor Spotlight Aura (Zero React Re-renders) */}
+      <div
+        ref={cursorSpotlightRef}
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          background:
+            "radial-gradient(560px circle at 50% 50%, rgba(212, 162, 76, 0.10), transparent 70%)",
+        }}
+      />
+
+      {/* LAYER 3: Volumetric Top Light Cone & Ambient Core */}
+      <div
+        className="animate-pulse-ray pointer-events-none absolute -top-24 left-1/2 w-[760px] h-[420px]"
+        style={{
+          background:
+            "radial-gradient(ellipse at top, rgba(243, 190, 101, 0.16) 0%, rgba(212, 162, 76, 0.05) 45%, transparent 75%)",
+        }}
+      />
+
+      {/* LAYER 4: 3D Orbiting Atelier Filigree Rings Behind Card (Emil Kowalski 3D Transform Mastery) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Outer 3D Ring */}
+        <div className="animate-orbit-cw absolute top-1/2 left-1/2 w-[560px] h-[560px] sm:w-[680px] sm:h-[680px] rounded-full border border-[#d4a24c]/20">
+          <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#f3be65] shadow-[0_0_14px_#f3be65]" />
+          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#ffb77b]/80 shadow-[0_0_10px_#ffb77b]" />
+        </div>
+
+        {/* Inner Counter-Rotating 3D Ring */}
+        <div className="animate-orbit-ccw absolute top-1/2 left-1/2 w-[420px] h-[420px] sm:w-[510px] sm:h-[510px] rounded-full border border-dashed border-[#f3be65]/20">
+          <span className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#d4a24c] shadow-[0_0_12px_#d4a24c]" />
+        </div>
+      </div>
+
+      {/* LAYER 5: Floating Gold Embers */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {LOGIN_EMBERS.map((ember, i) => (
+          <span
+            key={i}
+            style={{
+              left: ember.left,
+              top: ember.top,
+              animationDelay: ember.delay,
+              animationDuration: ember.duration,
+            }}
+            className={`animate-gold-ember absolute rounded-full bg-[#f3be65] shadow-[0_0_8px_#f3be65] ${ember.size}`}
+          />
+        ))}
+      </div>
+
+      {/* LAYER 6: Floating Background Telemetry Pills (Desktop) */}
+      <div
+        style={{ animationDelay: "0s" }}
+        className="animate-float-badge pointer-events-none hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#13151e]/80 border border-white/[0.07] backdrop-blur-md shadow-xl absolute left-10 xl:left-20 top-1/3"
+      >
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+        </span>
+        <div>
+          <p className="text-[11px] font-semibold text-white leading-tight">
+            Sincronización Cloud Activa
+          </p>
+          <p className="text-[10px] text-[#9a9a9f]">Multi-Tenant Aislado</p>
+        </div>
+      </div>
+
+      <div
+        style={{ animationDelay: "1.6s" }}
+        className="animate-float-badge pointer-events-none hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#13151e]/80 border border-white/[0.07] backdrop-blur-md shadow-xl absolute right-10 xl:right-20 bottom-1/3"
+      >
+        <span className="material-symbols-outlined text-[#f3be65] text-[16px]">
+          verified_user
+        </span>
+        <div>
+          <p className="text-[11px] font-semibold text-white leading-tight">
+            Acceso Encriptado BarberOS
+          </p>
+          <p className="text-[10px] text-[#9a9a9f]">Gestión en Bolivianos (Bs.)</p>
+        </div>
+      </div>
+
+      {/* Top-Left Return to Platform Button */}
+      <div className="absolute top-6 left-6 z-20">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#14151a]/90 hover:bg-[#1c1d24] border border-white/[0.08] hover:border-[#d4a24c]/40 text-xs font-medium text-[#d3c4b2] hover:text-[#f3be65] active:scale-[0.97] transition-[transform,border-color,color,background-color] duration-150 group"
+        >
+          <span className="material-symbols-outlined text-[16px] group-hover:-translate-x-0.5 transition-transform duration-150">
+            arrow_back
+          </span>
+          <span>Volver a la Plataforma</span>
+        </Link>
+      </div>
+
+      {/* Centered Login Card with Staggered Reveal & Specular Hairline */}
+      <div className="animate-modal-pop w-full max-w-[440px] bg-[#14151a]/90 border border-white/[0.09] rounded-2xl p-7 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.85)] relative z-10 backdrop-blur-xl select-text overflow-hidden">
+        {/* Top Specular Gold Hairline */}
+        <div className="pointer-events-none absolute top-0 left-8 right-8 h-[1.5px] bg-gradient-to-r from-transparent via-[#f3be65]/70 to-transparent" />
+
         {/* Header & Branding */}
-        <header className="flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-[#131315] border border-[#2a2a2e]/80">
+        <header
+          style={{ animationDelay: "40ms" }}
+          className="animate-hero-reveal flex flex-col items-center text-center"
+        >
+          <div className="relative inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-[#0e0e10] border border-[#d4a24c]/35 overflow-hidden">
+            <span className="animate-shine-sweep pointer-events-none absolute inset-y-0 w-10 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
             <span
-              className="material-symbols-outlined text-[#d4a24c] text-[18px]"
+              className="material-symbols-outlined text-[#f3be65] text-[18px]"
               style={{ fontVariationSettings: "'FILL' 1" }}
             >
               content_cut
@@ -58,31 +195,35 @@ export default function LoginPage() {
             </span>
           </div>
 
-          <p className="text-[11px] uppercase tracking-[0.14em] text-[#9a9a9f] mt-2 font-medium">
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#9a9a9f] mt-2 font-medium">
             El sistema de tu barbería
           </p>
 
-          <h1 className="font-display text-2xl font-semibold text-[#f5f5f5] mt-5 tracking-tight">
+          <h1 className="font-display text-2xl sm:text-[26px] font-semibold text-[#f5f5f5] mt-5 tracking-tight">
             Bienvenido de nuevo
           </h1>
           <p className="text-xs text-[#9a9a9f] mt-1 max-w-[320px]">
-            Ingresá tus credenciales para acceder al sistema.
+            Ingresá tus credenciales para acceder al panel de tu barbería.
           </p>
         </header>
 
         {errorMsg && (
-          <div className="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs text-center">
+          <div className="animate-modal-pop mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs text-center">
             {errorMsg}
           </div>
         )}
 
         {/* Form Fields */}
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          style={{ animationDelay: "110ms" }}
+          className="animate-hero-reveal mt-6 space-y-4"
+        >
           <div>
             <label className="text-[11px] uppercase tracking-wider text-[#c7c7cc] mb-1.5 block font-medium">
               Correo electrónico
             </label>
-            <div className="relative h-11 bg-[#0e0e10] border border-[#2a2a2e] rounded-xl px-3.5 flex items-center transition-all focus-within:border-[#d4a24c] focus-within:shadow-[0_0_12px_rgba(212,162,76,0.18)]">
+            <div className="relative h-11 bg-[#0b0c10] border border-[#2a2a2e] rounded-xl px-3.5 flex items-center transition-[border-color,box-shadow] duration-200 focus-within:border-[#d4a24c] focus-within:shadow-[0_0_14px_rgba(212,162,76,0.2)]">
               <span className="material-symbols-outlined text-[#9a9a9f] text-[18px] mr-2.5">
                 mail
               </span>
@@ -101,7 +242,7 @@ export default function LoginPage() {
             <label className="text-[11px] uppercase tracking-wider text-[#c7c7cc] mb-1.5 block font-medium">
               Contraseña
             </label>
-            <div className="relative h-11 bg-[#0e0e10] border border-[#2a2a2e] rounded-xl px-3.5 flex items-center transition-all focus-within:border-[#d4a24c] focus-within:shadow-[0_0_12px_rgba(212,162,76,0.18)]">
+            <div className="relative h-11 bg-[#0b0c10] border border-[#2a2a2e] rounded-xl px-3.5 flex items-center transition-[border-color,box-shadow] duration-200 focus-within:border-[#d4a24c] focus-within:shadow-[0_0_14px_rgba(212,162,76,0.2)]">
               <span className="material-symbols-outlined text-[#9a9a9f] text-[18px] mr-2.5">
                 lock
               </span>
@@ -116,7 +257,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="text-[#9a9a9f] hover:text-[#d4a24c] ml-2 focus:outline-none flex items-center"
+                className="text-[#9a9a9f] hover:text-[#f3be65] active:scale-90 transition-[transform,color] duration-150 ml-2 focus:outline-none flex items-center cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px]">
                   {showPassword ? "visibility_off" : "visibility"}
@@ -134,7 +275,7 @@ export default function LoginPage() {
               />
               <span>Recordarme</span>
             </label>
-            <a href="#" className="text-[#d4a24c] hover:underline font-medium">
+            <a href="#" className="text-[#d4a24c] hover:text-[#f3be65] hover:underline font-medium transition-colors">
               ¿Olvidaste tu contraseña?
             </a>
           </div>
@@ -142,27 +283,38 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-xl bg-gradient-to-r from-[#d4a24c] to-[#b87333] hover:brightness-110 active:scale-[0.99] transition-all text-[#0e0e10] font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#d4a24c]/20 border border-[#d4a24c]/40 mt-5 cursor-pointer disabled:opacity-50"
+            className="relative overflow-hidden w-full h-12 rounded-xl bg-gradient-to-r from-[#f3be65] via-[#d4a24c] to-[#b87333] hover:brightness-110 active:scale-[0.97] transition-[transform,filter,box-shadow] duration-150 text-[#0e0e10] font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#d4a24c]/25 border border-[#f3be65]/40 mt-5 cursor-pointer disabled:opacity-50 group"
           >
-            <span>{loading ? "Accediendo..." : "Iniciar sesión"}</span>
-            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <span className="animate-shine-sweep pointer-events-none absolute inset-y-0 w-14 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+            <span className="relative z-10">
+              {loading ? "Accediendo..." : "Iniciar sesión"}
+            </span>
+            <span className="material-symbols-outlined text-[18px] relative z-10 group-hover:translate-x-0.5 transition-transform duration-150">
+              arrow_forward
+            </span>
           </button>
         </form>
 
         {/* Demo credentials hint */}
-        <div className="mt-4 p-2.5 rounded-lg bg-[#131315] border border-[#2a2a2e] text-center text-[11px] text-[#9a9a9f]">
+        <div
+          style={{ animationDelay: "180ms" }}
+          className="animate-hero-reveal mt-4 p-2.5 rounded-lg bg-[#0b0c10] border border-white/[0.06] text-center text-[11px] text-[#9a9a9f]"
+        >
           <span>Demo de acceso: </span>
           <strong className="text-[#f3be65]">admin@galanor.cl</strong> / clave:{" "}
           <strong className="text-[#f3be65]">admin123</strong>
         </div>
 
         {/* Register Link */}
-        <div className="text-center mt-6">
+        <div
+          style={{ animationDelay: "230ms" }}
+          className="animate-hero-reveal text-center mt-6"
+        >
           <p className="text-xs text-[#9a9a9f]">
             ¿No tenés cuenta?{" "}
             <Link
               href="/registro"
-              className="text-[#d4a24c] hover:underline font-medium ml-1"
+              className="text-[#f3be65] hover:underline font-semibold ml-1"
             >
               Crear cuenta de administrador
             </Link>
@@ -172,4 +324,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

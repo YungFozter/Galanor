@@ -294,6 +294,51 @@ h3,
   will-change: transform, opacity;
 }
 
+/* Login Screen: 3D Orbiting Atelier Rings & Light Beams (Emil Kowalski 3D Transform Mastery) */
+@keyframes orbitRingClockwise {
+  from {
+    transform: translate(-50%, -50%) perspective(900px) rotateX(64deg) rotateY(-12deg) rotateZ(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) perspective(900px) rotateX(64deg) rotateY(-12deg) rotateZ(360deg);
+  }
+}
+
+@keyframes orbitRingCounter {
+  from {
+    transform: translate(-50%, -50%) perspective(900px) rotateX(64deg) rotateY(14deg) rotateZ(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) perspective(900px) rotateX(64deg) rotateY(14deg) rotateZ(0deg);
+  }
+}
+
+@keyframes pulseRay {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateX(-50%) scaleX(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateX(-50%) scaleX(1.08);
+  }
+}
+
+.animate-orbit-cw {
+  animation: orbitRingClockwise 26s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-ccw {
+  animation: orbitRingCounter 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-pulse-ray {
+  animation: pulseRay 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 /* Modal & Fade Utilities */
 @keyframes fadeIn {
   from {
