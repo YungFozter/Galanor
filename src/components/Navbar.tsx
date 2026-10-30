@@ -101,7 +101,7 @@ export function Navbar({
             <nav className="hidden lg:flex items-center gap-6">
               <button
                 onClick={() => setDirectoryOpen(true)}
-                className="flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f3be65] transition-colors cursor-pointer"
+                className="nav-gold-link flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f3be65] active:scale-[0.97] transition-all duration-150 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[17px] text-[#f3be65]/80">
                   store
@@ -111,7 +111,7 @@ export function Navbar({
 
               <button
                 onClick={() => setCheckAppointmentOpen(true)}
-                className="flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f3be65] transition-colors cursor-pointer"
+                className="nav-gold-link flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f3be65] active:scale-[0.97] transition-all duration-150 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[17px] text-[#f3be65]/80">
                   event_available
@@ -121,7 +121,7 @@ export function Navbar({
 
               <button
                 onClick={() => setPoliciesOpen(true)}
-                className="flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f3be65] transition-colors cursor-pointer"
+                className="nav-gold-link flex items-center gap-1.5 text-xs font-medium text-neutral-300 hover:text-[#f3be65] active:scale-[0.97] transition-all duration-150 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[17px] text-[#f3be65]/80">
                   verified_user
@@ -133,21 +133,21 @@ export function Navbar({
             <nav className="hidden lg:flex items-center gap-8">
               <button
                 onClick={() => handleNavClick("barberias")}
-                className="text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
+                className="nav-gold-link text-xs font-medium text-neutral-300 hover:text-[#f4d171] active:scale-[0.97] transition-all duration-150 cursor-pointer"
               >
                 Explorar Barberías
               </button>
 
               <button
                 onClick={() => setCheckAppointmentOpen(true)}
-                className="text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
+                className="nav-gold-link text-xs font-medium text-neutral-300 hover:text-[#f4d171] active:scale-[0.97] transition-all duration-150 cursor-pointer"
               >
                 Consultar Mi Cita
               </button>
 
               <button
                 onClick={() => handleNavClick("experiencia")}
-                className="text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
+                className="nav-gold-link text-xs font-medium text-neutral-300 hover:text-[#f4d171] active:scale-[0.97] transition-all duration-150 cursor-pointer"
               >
                 Experiencia Galanor
               </button>
@@ -159,7 +159,7 @@ export function Navbar({
             {variant === "booking" ? (
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] hover:border-[#f3be65]/30 text-[11px] font-medium text-[#9c8f7e] hover:text-[#f3be65] transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] hover:border-[#f3be65]/30 text-[11px] font-medium text-[#9c8f7e] hover:text-[#f3be65] active:scale-[0.97] transition-all duration-150"
                 title="Acceso exclusivo para dueños y barberos"
               >
                 <span className="material-symbols-outlined text-[15px]">
@@ -171,7 +171,7 @@ export function Navbar({
               <>
                 <Link
                   href="/login"
-                  className="flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-neutral-300 hover:text-[#f4d171] hover:border-[#d4af37]/40 transition-all"
+                  className="flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-neutral-300 hover:text-[#f4d171] hover:border-[#d4af37]/40 active:scale-[0.97] transition-all duration-150"
                   title="Portal para dueños y barberos"
                 >
                   <svg
@@ -196,7 +196,7 @@ export function Navbar({
 
                 <button
                   onClick={handleTriggerBooking}
-                  className="relative group overflow-hidden rounded-xl p-[1px] font-medium text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#d4af37]/40 cursor-pointer"
+                  className="relative group overflow-hidden rounded-xl p-[1px] font-medium text-xs sm:text-sm active:scale-[0.97] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#d4af37]/40 cursor-pointer"
                 >
                   <span className="absolute inset-0 bg-gradient-to-r from-[#d4af37] via-[#f59e0b] to-[#b48332] opacity-85 group-hover:opacity-100 transition-opacity"></span>
                   <span className="relative flex items-center gap-2 px-4 py-2 rounded-[11px] bg-[#11141c] text-neutral-100 group-hover:bg-[#11141c]/80 transition-colors">

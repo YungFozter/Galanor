@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
@@ -24,6 +24,85 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+interface SpotlightTiltCardProps {
+  children: React.ReactNode;
+  index: number;
+  isVisible: boolean;
+  dashed?: boolean;
+}
+
+function SpotlightTiltCard({
+  children,
+  index,
+  isVisible,
+  dashed = false,
+}: SpotlightTiltCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setMousePos({ x, y });
+
+    // Calculate subtle 3D tilt (-3.5deg to +3.5deg)
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = ((y - centerY) / centerY) * -3.5;
+    const rotateY = ((x - centerX) / centerX) * 3.5;
+    setTilt({ rotateX, rotateY });
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setTilt({ rotateX: 0, rotateY: 0 });
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        transitionDelay: isVisible ? `${index * 100}ms` : "0ms",
+        transform: isVisible
+          ? `perspective(1000px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) translateY(${
+              isHovered ? "-4px" : "0px"
+            }) scale(1)`
+          : "perspective(1000px) translateY(26px) scale(0.96)",
+        opacity: isVisible ? 1 : 0,
+        transition: isHovered
+          ? "transform 120ms ease-out, opacity 550ms cubic-bezier(0.23, 1, 0.32, 1), border-color 300ms ease"
+          : "transform 480ms cubic-bezier(0.23, 1, 0.32, 1), opacity 550ms cubic-bezier(0.23, 1, 0.32, 1), border-color 300ms ease",
+      }}
+      className={`relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between ${
+        dashed
+          ? "bg-gradient-to-br from-[#141824] to-[#0e1017] border border-dashed border-[#d4af37]/35 hover:border-[#d4af37]/70"
+          : "bg-[#11141c] border border-white/[0.08] hover:border-[#d4af37]/50"
+      } shadow-lg hover:shadow-2xl hover:shadow-black/60`}
+    >
+      {/* 3A: Dynamic Cursor Spotlight Radial Glow */}
+      <div
+        className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-300"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          background: `radial-gradient(380px circle at ${mousePos.x}px ${mousePos.y}px, rgba(243, 190, 101, 0.14), transparent 70%)`,
+        }}
+      />
+
+      <div className="relative z-10 flex-1 flex flex-col justify-between">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [activeTab, setActiveTab] = useState<"client" | "admin">("client");
   const [barbers, setBarbers] = useState<Barber[]>(MOCK_BARBERS);
@@ -32,6 +111,30 @@ export default function Home() {
   // Modals state
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const [isCheckOpen, setIsCheckOpen] = useState(false);
+
+  // Scroll visibility for #barberias (3B)
+  const barberiasSectionRef = useRef<HTMLElement>(null);
+  const [barberiasVisible, setBarberiasVisible] = useState(false);
+
+  useEffect(() => {
+    const node = barberiasSectionRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setBarberiasVisible(true);
+            observer.disconnect();
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   // Load live data from Neon via API endpoints
   useEffect(() => {
@@ -80,6 +183,37 @@ export default function Home() {
     }
   };
 
+  const experienceItems = [
+    {
+      icon: Coffee,
+      title: "Café de Especialidad",
+      desc: "Bebidas y atención de cortesía en cada visita.",
+      delay: "0s",
+      haloDelay: "0s",
+    },
+    {
+      icon: Clock,
+      title: "Reserva Exacta",
+      desc: "Sin filas ni tiempos de espera innecesarios.",
+      delay: "0.65s",
+      haloDelay: "0.8s",
+    },
+    {
+      icon: Music,
+      title: "Ambiente Selecto",
+      desc: "Acústica cuidada y confort de primer nivel.",
+      delay: "1.3s",
+      haloDelay: "1.6s",
+    },
+    {
+      icon: Wifi,
+      title: "Pago Transparente (Bs.)",
+      desc: "Abona en el local por QR Simple o Efectivo.",
+      delay: "1.95s",
+      haloDelay: "2.4s",
+    },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-[#090a0f] text-neutral-100 selection:bg-[#d4af37]/30 selection:text-white">
       {/* Top Navbar */}
@@ -93,11 +227,12 @@ export default function Home() {
       <main className="flex-1">
         {activeTab === "client" ? (
           <>
-            {/* Hero Section */}
+            {/* Hero Section (2A) */}
             <Hero onOpenBooking={handleOpenBooking} />
 
-            {/* Barberías Afiliadas a Galanor Section (#barberias) */}
+            {/* Barberías Afiliadas a Galanor Section (#barberias) - 3A + 3B Combined */}
             <section
+              ref={barberiasSectionRef}
               id="barberias"
               className="py-20 bg-[#0b0d14] border-t border-white/[0.06] relative"
             >
@@ -119,14 +254,14 @@ export default function Home() {
                   <div className="flex flex-wrap items-center gap-3 shrink-0">
                     <button
                       onClick={() => setIsCheckOpen(true)}
-                      className="px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-neutral-200 transition-all flex items-center gap-2 cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-neutral-200 active:scale-[0.97] transition-all duration-150 flex items-center gap-2 cursor-pointer"
                     >
                       <span>Consultar Mi Cita</span>
                     </button>
 
                     <button
                       onClick={handleOpenBooking}
-                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b48332] text-[#090a0f] text-xs font-bold transition-all flex items-center gap-2 hover:brightness-110 shadow-lg shadow-[#d4af37]/15 cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b48332] text-[#090a0f] text-xs font-bold active:scale-[0.97] transition-all duration-150 flex items-center gap-2 hover:brightness-110 shadow-lg shadow-[#d4af37]/15 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Ver Barberías Disponibles</span>
@@ -134,10 +269,10 @@ export default function Home() {
                   </div>
                 </div>
 
-                {/* Network Highlights Grid (No hardcoded shop names) */}
+                {/* Network Highlights Grid with 3A (Cursor Spotlight) + 3B (Scroll Stagger & 3D Tilt) */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {/* Card 1: Red en Crecimiento */}
-                  <div className="rounded-2xl bg-[#11141c] border border-white/[0.08] hover:border-[#d4af37]/40 p-6 flex flex-col justify-between transition-all duration-300">
+                  <SpotlightTiltCard index={0} isVisible={barberiasVisible}>
                     <div>
                       <div className="flex items-center justify-between mb-4">
                         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#d4af37]/20 to-[#d4af37]/5 border border-[#d4af37]/30 flex items-center justify-center text-[#f4d171]">
@@ -161,10 +296,10 @@ export default function Home() {
                       <span>Estándar de calidad garantizado</span>
                       <span className="text-white font-bold">100% Digital</span>
                     </div>
-                  </div>
+                  </SpotlightTiltCard>
 
                   {/* Card 2: Experiencia para el Cliente */}
-                  <div className="rounded-2xl bg-[#11141c] border border-white/[0.08] hover:border-[#d4af37]/40 p-6 flex flex-col justify-between transition-all duration-300">
+                  <SpotlightTiltCard index={1} isVisible={barberiasVisible}>
                     <div>
                       <div className="flex items-center justify-between mb-4">
                         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#d4af37]/20 to-[#d4af37]/5 border border-[#d4af37]/30 flex items-center justify-center text-[#f4d171]">
@@ -191,16 +326,16 @@ export default function Home() {
 
                       <button
                         onClick={handleOpenBooking}
-                        className="text-xs font-bold text-[#f4d171] hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#f4d171] hover:underline flex items-center gap-1 cursor-pointer group/btn"
                       >
                         <span>Elegir Barbería</span>
-                        <ChevronRight className="w-4 h-4" />
+                        <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-0.5 transition-transform" />
                       </button>
                     </div>
-                  </div>
+                  </SpotlightTiltCard>
 
                   {/* Card 3: Para Dueños de Barbería */}
-                  <div className="rounded-2xl bg-gradient-to-br from-[#141824] to-[#0e1017] border border-dashed border-[#d4af37]/35 p-6 flex flex-col justify-between">
+                  <SpotlightTiltCard index={2} isVisible={barberiasVisible} dashed>
                     <div>
                       <div className="w-12 h-12 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/25 flex items-center justify-center text-[#f4d171] mb-4">
                         <span className="material-symbols-outlined text-[24px]">
@@ -221,23 +356,23 @@ export default function Home() {
                     <div className="pt-5 mt-6 border-t border-white/[0.06] flex items-center gap-2">
                       <Link
                         href="/register"
-                        className="flex-1 py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-[#d4af37] text-white hover:text-[#090a0f] font-semibold text-xs text-center transition-all"
+                        className="flex-1 py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-[#d4af37] text-white hover:text-[#090a0f] font-semibold text-xs text-center active:scale-[0.97] transition-all duration-150"
                       >
                         Afiliar mi Barbería
                       </Link>
                       <Link
                         href="/login"
-                        className="py-2.5 px-3 rounded-xl border border-white/10 hover:border-[#d4af37]/40 text-xs font-medium text-neutral-300 hover:text-[#f4d171] transition-all"
+                        className="py-2.5 px-3 rounded-xl border border-white/10 hover:border-[#d4af37]/40 text-xs font-medium text-neutral-300 hover:text-[#f4d171] active:scale-[0.97] transition-all duration-150"
                       >
                         Iniciar Sesión
                       </Link>
                     </div>
-                  </div>
+                  </SpotlightTiltCard>
                 </div>
               </div>
             </section>
 
-            {/* Experiencia Galanor Section (#experiencia) */}
+            {/* Experiencia Galanor Section (#experiencia) - 4A Perpetual Floating & Rotating Icons */}
             <section
               id="experiencia"
               className="py-20 bg-[#0a0c13] border-y border-white/[0.06]"
@@ -256,58 +391,44 @@ export default function Home() {
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-                  <div className="p-5 rounded-2xl bg-[#11141c] border border-white/[0.05] text-center space-y-2">
-                    <div className="w-10 h-10 rounded-xl bg-[#d4af37]/10 text-[#f4d171] flex items-center justify-center mx-auto">
-                      <Coffee className="w-5 h-5" />
-                    </div>
-                    <h4 className="font-semibold text-white text-sm">
-                      Café de Especialidad
-                    </h4>
-                    <p className="text-xs text-neutral-400">
-                      Bebidas y atención de cortesía en cada visita.
-                    </p>
-                  </div>
+                  {experienceItems.map((item, idx) => {
+                    const IconComponent = item.icon;
+                    return (
+                      <div
+                        key={idx}
+                        className="group relative overflow-hidden p-6 rounded-2xl bg-[#11141c] border border-white/[0.06] hover:border-[#d4af37]/40 text-center space-y-3 transition-all duration-300 hover:-translate-y-1"
+                      >
+                        {/* Top gold accent bar */}
+                        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#f3be65] to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
 
-                  <div className="p-5 rounded-2xl bg-[#11141c] border border-white/[0.05] text-center space-y-2">
-                    <div className="w-10 h-10 rounded-xl bg-[#d4af37]/10 text-[#f4d171] flex items-center justify-center mx-auto">
-                      <Clock className="w-5 h-5" />
-                    </div>
-                    <h4 className="font-semibold text-white text-sm">
-                      Reserva Exacta
-                    </h4>
-                    <p className="text-xs text-neutral-400">
-                      Sin filas ni tiempos de espera innecesarios.
-                    </p>
-                  </div>
+                        {/* Perpetual Floating & Rotating Icon with Concentric Halo */}
+                        <div className="relative w-12 h-12 mx-auto flex items-center justify-center">
+                          <div
+                            style={{ animationDelay: item.haloDelay }}
+                            className="animate-halo-ring absolute inset-0 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/30 pointer-events-none"
+                          />
+                          <div
+                            style={{ animationDelay: item.delay }}
+                            className="animate-float-rotate relative z-10 w-11 h-11 rounded-xl bg-[#161a26] border border-[#d4af37]/35 text-[#f4d171] flex items-center justify-center shadow-md shadow-[#d4af37]/15"
+                          >
+                            <IconComponent className="w-5 h-5" />
+                          </div>
+                        </div>
 
-                  <div className="p-5 rounded-2xl bg-[#11141c] border border-white/[0.05] text-center space-y-2">
-                    <div className="w-10 h-10 rounded-xl bg-[#d4af37]/10 text-[#f4d171] flex items-center justify-center mx-auto">
-                      <Music className="w-5 h-5" />
-                    </div>
-                    <h4 className="font-semibold text-white text-sm">
-                      Ambiente Selecto
-                    </h4>
-                    <p className="text-xs text-neutral-400">
-                      Acústica cuidada y confort de primer nivel.
-                    </p>
-                  </div>
-
-                  <div className="p-5 rounded-2xl bg-[#11141c] border border-white/[0.05] text-center space-y-2">
-                    <div className="w-10 h-10 rounded-xl bg-[#d4af37]/10 text-[#f4d171] flex items-center justify-center mx-auto">
-                      <Wifi className="w-5 h-5" />
-                    </div>
-                    <h4 className="font-semibold text-white text-sm">
-                      Pago Transparente (Bs.)
-                    </h4>
-                    <p className="text-xs text-neutral-400">
-                      Abona en el local por QR Simple o Efectivo.
-                    </p>
-                  </div>
+                        <h4 className="font-semibold text-white text-sm group-hover:text-[#f4d171] transition-colors">
+                          {item.title}
+                        </h4>
+                        <p className="text-xs text-neutral-400 leading-relaxed">
+                          {item.desc}
+                        </p>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </section>
 
-            {/* Barbers Section */}
+            {/* Barbers Section (5A) */}
             <BarbersSection
               barbers={barbers}
               onSelectBarber={handleSelectBarber}

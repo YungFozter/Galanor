@@ -51,7 +51,7 @@ export function BarbershopSelectorModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-[#11141c] border border-white/10 rounded-2xl shadow-2xl overflow-hidden my-8">
+      <div className="animate-modal-pop relative w-full max-w-2xl bg-[#11141c] border border-white/10 rounded-2xl shadow-2xl overflow-hidden my-8">
         {/* Header */}
         <div className="px-6 py-5 border-b border-white/[0.08] flex items-center justify-between bg-[#151924]">
           <div className="flex items-center gap-3">
