@@ -11,7 +11,6 @@ import { AdminDashboard } from "@/components/AdminDashboard";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Footer } from "@/components/Footer";
 import {
-  KineticVelocityMarquee,
   PerspectiveScrollSection,
   ScrollBeamConnector,
   FloatingScrollTimeline,
@@ -44,62 +43,72 @@ function SpotlightTiltCard({
   dashed = false,
 }: SpotlightTiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
-  const [isHovered, setIsHovered] = useState(false);
+  const spotlightRef = useRef<HTMLDivElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = cardRef.current;
-    if (!el) return;
+    const spot = spotlightRef.current;
+    if (!el || !spot) return;
+
     const rect = el.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    setMousePos({ x, y });
 
-    // Calculate subtle 3D tilt (-3.5deg to +3.5deg)
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    const rotateX = ((y - centerY) / centerY) * -3.5;
-    const rotateY = ((x - centerX) / centerX) * 3.5;
-    setTilt({ rotateX, rotateY });
+    const rotateX = ((y - centerY) / centerY) * -3;
+    const rotateY = ((x - centerX) / centerX) * 3;
+
+    el.style.transition = "transform 100ms ease-out, border-color 300ms ease";
+    el.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(
+      2
+    )}deg) rotateY(${rotateY.toFixed(2)}deg) translate3d(0, -4px, 0) scale(1)`;
+
+    spot.style.opacity = "1";
+    spot.style.background = `radial-gradient(360px circle at ${x.toFixed(
+      0
+    )}px ${y.toFixed(0)}px, rgba(243, 190, 101, 0.14), transparent 70%)`;
   };
 
   const handleMouseLeave = () => {
-    setIsHovered(false);
-    setTilt({ rotateX: 0, rotateY: 0 });
+    const el = cardRef.current;
+    const spot = spotlightRef.current;
+    if (el) {
+      el.style.transition =
+        "transform 450ms cubic-bezier(0.23, 1, 0.32, 1), border-color 300ms ease";
+      el.style.transform =
+        "perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0px, 0) scale(1)";
+    }
+    if (spot) {
+      spot.style.opacity = "0";
+    }
   };
 
   return (
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
       style={{
-        transitionDelay: isVisible ? `${index * 100}ms` : "0ms",
+        transitionDelay: isVisible ? `${index * 90}ms` : "0ms",
         transform: isVisible
-          ? `perspective(1000px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) translateY(${
-              isHovered ? "-4px" : "0px"
-            }) scale(1)`
-          : "perspective(1000px) translateY(26px) scale(0.96)",
+          ? "perspective(1000px) translate3d(0, 0px, 0) scale(1)"
+          : "perspective(1000px) translate3d(0, 24px, 0) scale(0.96)",
         opacity: isVisible ? 1 : 0,
-        transition: isHovered
-          ? "transform 120ms ease-out, opacity 550ms cubic-bezier(0.23, 1, 0.32, 1), border-color 300ms ease"
-          : "transform 480ms cubic-bezier(0.23, 1, 0.32, 1), opacity 550ms cubic-bezier(0.23, 1, 0.32, 1), border-color 300ms ease",
+        transition:
+          "transform 520ms cubic-bezier(0.23, 1, 0.32, 1), opacity 520ms cubic-bezier(0.23, 1, 0.32, 1), border-color 300ms ease",
       }}
-      className={`relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between ${
+      className={`relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between will-change-transform ${
         dashed
           ? "bg-gradient-to-br from-[#141824] to-[#0e1017] border border-dashed border-[#d4af37]/35 hover:border-[#d4af37]/70"
           : "bg-[#11141c] border border-white/[0.08] hover:border-[#d4af37]/50"
       } shadow-lg hover:shadow-2xl hover:shadow-black/60`}
     >
-      {/* 3A: Dynamic Cursor Spotlight Radial Glow */}
+      {/* 3A: Dynamic Cursor Spotlight Radial Glow (Zero React Re-renders) */}
       <div
+        ref={spotlightRef}
+        style={{ opacity: 0 }}
         className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-300"
-        style={{
-          opacity: isHovered ? 1 : 0,
-          background: `radial-gradient(380px circle at ${mousePos.x}px ${mousePos.y}px, rgba(243, 190, 101, 0.14), transparent 70%)`,
-        }}
       />
 
       <div className="relative z-10 flex-1 flex flex-col justify-between">
@@ -239,14 +248,11 @@ export default function Home() {
             {/* Hero Section (2A + S1 Apple Depth Parallax) */}
             <Hero onOpenBooking={handleOpenBooking} />
 
-            {/* S3: Kinetic Scroll-Velocity Marquee */}
-            <KineticVelocityMarquee />
-
             {/* Barberías Afiliadas a Galanor Section (#barberias) - 3A + 3B + S4 */}
             <section
               ref={barberiasSectionRef}
               id="barberias"
-              className="py-20 bg-[#0b0d14] relative"
+              className="py-20 bg-[#0b0d14] border-t border-white/[0.06] relative"
             >
               <PerspectiveScrollSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">

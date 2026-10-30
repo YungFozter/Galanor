@@ -12,7 +12,6 @@ export function Hero({ onOpenBooking }: HeroProps) {
   const [percentCount, setPercentCount] = useState(0);
   const [hoursCount, setHoursCount] = useState(0);
   const contentRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
 
   // 2A: Count-up metrics on mount
   useEffect(() => {
@@ -38,45 +37,34 @@ export function Hero({ onOpenBooking }: HeroProps) {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // S1: Apple-Style Bidirectional Scroll Depth Parallax
+  // S1: Lightweight Apple-Style Scroll Depth Parallax (Composite-only, gated at 650px)
   useEffect(() => {
-    let rafId: number;
+    let ticking = false;
 
     const updateParallax = () => {
       const scrollY = window.scrollY;
-      const maxScroll = 600;
-      const progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
-
-      if (contentRef.current) {
-        const scale = 1 - progress * 0.085;
-        const translateY = scrollY * 0.22;
-        const opacity = 1 - progress * 0.65;
+      if (scrollY <= 650 && contentRef.current) {
+        const progress = Math.min(Math.max(scrollY / 600, 0), 1);
+        const scale = 1 - progress * 0.065;
+        const translateY = scrollY * 0.16;
+        const opacity = 1 - progress * 0.55;
         contentRef.current.style.transform = `translate3d(0, ${translateY.toFixed(
           1
         )}px, 0) scale(${scale.toFixed(3)})`;
         contentRef.current.style.opacity = opacity.toFixed(2);
       }
-
-      if (glowRef.current) {
-        const glowY = scrollY * 0.38;
-        const glowScale = 1 + progress * 0.25;
-        glowRef.current.style.transform = `translate3d(-50%, calc(-50% + ${glowY.toFixed(
-          1
-        )}px), 0) scale(${glowScale.toFixed(2)})`;
-      }
+      ticking = false;
     };
 
     const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateParallax);
+      if (!ticking && window.scrollY <= 700) {
+        ticking = true;
+        requestAnimationFrame(updateParallax);
+      }
     };
 
-    updateParallax();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
@@ -84,16 +72,19 @@ export function Hero({ onOpenBooking }: HeroProps) {
       id="inicio"
       className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden"
     >
-      {/* Background radial ambient warm glow with deep parallax */}
+      {/* Zero-cost radial gradient glow (replaces expensive blur-[120px] filter) */}
       <div
-        ref={glowRef}
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[360px] bg-gradient-to-tr from-[#d4af37]/15 to-[#f59e0b]/5 rounded-full blur-[120px] pointer-events-none will-change-transform"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[440px]"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(212, 175, 55, 0.14) 0%, rgba(245, 158, 11, 0.04) 45%, transparent 72%)",
+        }}
       />
 
       <div
         ref={contentRef}
         style={{ transformOrigin: "center top" }}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 will-change-transform"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 will-change-[transform,opacity]"
       >
         <div className="text-center max-w-3xl mx-auto space-y-6">
           {/* Step 1: Subtle Tag / Badge */}
