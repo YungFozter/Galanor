@@ -5,7 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { ServicesSection } from "@/components/ServicesSection";
 import { BarbersSection } from "@/components/BarbersSection";
-import { BookingModal } from "@/components/BookingModal";
+import { BarbershopSelectorModal } from "@/components/BarbershopSelectorModal";
 import { AdminDashboard } from "@/components/AdminDashboard";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Footer } from "@/components/Footer";
@@ -18,6 +18,9 @@ export default function Home() {
   const [services, setServices] = useState<Service[]>(MOCK_SERVICES);
   const [barbers, setBarbers] = useState<Barber[]>(MOCK_BARBERS);
   const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS);
+
+  // Barbershop selector modal state
+  const [isSelectorOpen, setIsSelectorOpen] = useState(false);
 
   // Load live data from Neon via API endpoints
   useEffect(() => {
@@ -46,42 +49,16 @@ export default function Home() {
     loadData();
   }, []);
 
-  // Booking modal state
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
-  const [selectedBarber, setSelectedBarber] = useState<Barber | null>(null);
-
   const handleOpenBooking = () => {
-    setSelectedService(null);
-    setSelectedBarber(null);
-    setIsBookingOpen(true);
+    setIsSelectorOpen(true);
   };
 
-  const handleSelectService = (service: Service) => {
-    setSelectedService(service);
-    setSelectedBarber(null);
-    setIsBookingOpen(true);
+  const handleSelectService = () => {
+    setIsSelectorOpen(true);
   };
 
-  const handleSelectBarber = (barber: Barber) => {
-    setSelectedBarber(barber);
-    setSelectedService(null);
-    setIsBookingOpen(true);
-  };
-
-  const handleBookingConfirmed = async (newApt: Appointment) => {
-    setAppointments((prev) => [newApt, ...prev]);
-
-    // Persist to Neon Database
-    try {
-      await fetch("/api/appointments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newApt),
-      });
-    } catch (err) {
-      console.error("Failed to persist appointment to Neon:", err);
-    }
+  const handleSelectBarber = () => {
+    setIsSelectorOpen(true);
   };
 
   const handleUpdateStatus = async (id: string, newStatus: Appointment["status"]) => {
@@ -198,15 +175,10 @@ export default function Home() {
         setActiveTab={setActiveTab}
       />
 
-      {/* Booking Modal / Flow */}
-      <BookingModal
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-        services={services}
-        barbers={barbers}
-        initialService={selectedService}
-        initialBarber={selectedBarber}
-        onBookingConfirmed={handleBookingConfirmed}
+      {/* Barbershop Selector Modal */}
+      <BarbershopSelectorModal
+        isOpen={isSelectorOpen}
+        onClose={() => setIsSelectorOpen(false)}
       />
     </div>
   );
