@@ -5,14 +5,26 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 const LOGIN_EMBERS = [
+  { left: "8%", top: "82%", size: "w-1 h-1", delay: "0.2s", duration: "7.1s" },
   { left: "14%", top: "75%", size: "w-1.5 h-1.5", delay: "0s", duration: "6.8s" },
-  { left: "24%", top: "38%", size: "w-1 h-1", delay: "1.4s", duration: "7.5s" },
-  { left: "34%", top: "82%", size: "w-1 h-1", delay: "2.2s", duration: "6.4s" },
-  { left: "66%", top: "78%", size: "w-1.5 h-1.5", delay: "0.8s", duration: "7.2s" },
-  { left: "78%", top: "42%", size: "w-1 h-1", delay: "1.9s", duration: "8.1s" },
-  { left: "85%", top: "68%", size: "w-1.5 h-1.5", delay: "2.9s", duration: "6.9s" },
+  { left: "18%", top: "28%", size: "w-1 h-1", delay: "2.6s", duration: "7.4s" },
   { left: "20%", top: "60%", size: "w-1 h-1", delay: "3.4s", duration: "7.7s" },
+  { left: "24%", top: "38%", size: "w-1.5 h-1.5", delay: "1.4s", duration: "7.5s" },
+  { left: "29%", top: "88%", size: "w-1 h-1", delay: "0.9s", duration: "6.2s" },
+  { left: "34%", top: "82%", size: "w-1.5 h-1.5", delay: "2.2s", duration: "6.4s" },
+  { left: "39%", top: "22%", size: "w-1 h-1", delay: "1.7s", duration: "8.0s" },
+  { left: "44%", top: "90%", size: "w-1 h-1", delay: "3.1s", duration: "6.7s" },
+  { left: "56%", top: "86%", size: "w-1.5 h-1.5", delay: "0.5s", duration: "7.3s" },
+  { left: "61%", top: "24%", size: "w-1 h-1", delay: "2.4s", duration: "7.9s" },
+  { left: "66%", top: "78%", size: "w-1.5 h-1.5", delay: "0.8s", duration: "7.2s" },
+  { left: "71%", top: "52%", size: "w-1 h-1", delay: "3.8s", duration: "6.5s" },
+  { left: "75%", top: "85%", size: "w-1 h-1", delay: "1.3s", duration: "7.6s" },
+  { left: "78%", top: "42%", size: "w-1.5 h-1.5", delay: "1.9s", duration: "8.1s" },
   { left: "80%", top: "25%", size: "w-1.5 h-1.5", delay: "1.1s", duration: "6.6s" },
+  { left: "85%", top: "68%", size: "w-1.5 h-1.5", delay: "2.9s", duration: "6.9s" },
+  { left: "89%", top: "48%", size: "w-1 h-1", delay: "0.4s", duration: "7.8s" },
+  { left: "92%", top: "76%", size: "w-1.5 h-1.5", delay: "2.1s", duration: "6.3s" },
+  { left: "11%", top: "46%", size: "w-1.5 h-1.5", delay: "1.6s", duration: "7.0s" },
 ];
 
 export default function LoginPage() {
