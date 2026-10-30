@@ -1,23 +1,43 @@
 "use client";
 
 import React, { useState } from "react";
-import { Scissors, Calendar, LayoutDashboard, Menu, X, Clock, MapPin } from "lucide-react";
+import Link from "next/link";
+import { Scissors, Calendar, LayoutDashboard, Menu, X } from "lucide-react";
 
 interface NavbarProps {
-  onOpenBooking: () => void;
-  activeTab: "client" | "admin";
-  setActiveTab: (tab: "client" | "admin") => void;
+  onOpenBooking?: () => void;
+  activeTab?: "client" | "admin";
+  setActiveTab?: (tab: "client" | "admin") => void;
+  showBackToHome?: boolean;
 }
 
-export function Navbar({ onOpenBooking, activeTab, setActiveTab }: NavbarProps) {
+export function Navbar({
+  onOpenBooking,
+  activeTab = "client",
+  setActiveTab,
+  showBackToHome = false,
+}: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleNavClick = (sectionId: string) => {
+    if (setActiveTab) {
+      setActiveTab("client");
+    }
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.location.href = `/#${sectionId}`;
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/[0.07] bg-[#090a0f]/80 backdrop-blur-md transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         {/* Brand Logo */}
-        <div 
-          onClick={() => setActiveTab("client")} 
+        <Link
+          href="/"
+          onClick={() => setActiveTab && setActiveTab("client")}
           className="flex items-center gap-3 cursor-pointer group"
         >
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#d4af37] via-[#b88d22] to-[#78590c] p-[1px] shadow-lg shadow-[#d4af37]/10 group-hover:shadow-[#d4af37]/25 transition-all">
@@ -34,37 +54,25 @@ export function Navbar({ onOpenBooking, activeTab, setActiveTab }: NavbarProps) 
               Barber Studio
             </span>
           </div>
-        </div>
+        </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8">
           <button
-            onClick={() => {
-              setActiveTab("client");
-              const el = document.getElementById("servicios");
-              el?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="text-sm font-medium text-neutral-300 hover:text-[#f4d171] transition-colors"
+            onClick={() => handleNavClick("servicios")}
+            className="text-sm font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
           >
             Servicios
           </button>
           <button
-            onClick={() => {
-              setActiveTab("client");
-              const el = document.getElementById("barberos");
-              el?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="text-sm font-medium text-neutral-300 hover:text-[#f4d171] transition-colors"
+            onClick={() => handleNavClick("barberos")}
+            className="text-sm font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
           >
             Barberos
           </button>
           <button
-            onClick={() => {
-              setActiveTab("client");
-              const el = document.getElementById("experiencia");
-              el?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="text-sm font-medium text-neutral-300 hover:text-[#f4d171] transition-colors"
+            onClick={() => handleNavClick("experiencia")}
+            className="text-sm font-medium text-neutral-300 hover:text-[#f4d171] transition-colors cursor-pointer"
           >
             Experiencia
           </button>
@@ -72,46 +80,56 @@ export function Navbar({ onOpenBooking, activeTab, setActiveTab }: NavbarProps) 
           {/* Links to Admin / Login */}
           <div className="h-5 w-px bg-white/10" />
 
-          <a
+          <Link
             href="/login"
             className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-white/10 text-neutral-300 hover:text-[#f4d171] hover:border-[#d4af37]/40 transition-all flex items-center gap-1.5"
           >
             <span className="material-symbols-outlined text-[16px]">login</span>
             <span>Ingresar</span>
-          </a>
+          </Link>
 
-          <a
+          <Link
             href="/admin"
             className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#f4d171] hover:bg-[#d4af37]/25 transition-all"
           >
             <LayoutDashboard className="w-3.5 h-3.5" />
             <span>Panel BarberOS</span>
-          </a>
+          </Link>
         </nav>
 
         {/* Action Button */}
         <div className="hidden sm:flex items-center gap-4">
-          <button
-            onClick={onOpenBooking}
-            className="relative group overflow-hidden rounded-xl p-[1px] font-medium text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#d4af37]/40"
-          >
-            <span className="absolute inset-0 bg-gradient-to-r from-[#d4af37] via-[#f59e0b] to-[#b48332] opacity-80 group-hover:opacity-100 transition-opacity"></span>
-            <span className="relative flex items-center gap-2 px-5 py-2.5 rounded-[11px] bg-[#11141c] text-neutral-100 group-hover:bg-[#11141c]/80 transition-colors">
-              <Calendar className="w-4 h-4 text-[#f4d171]" />
-              <span className="tracking-wide">Reservar Cita</span>
-            </span>
-          </button>
+          {showBackToHome ? (
+            <Link
+              href="/"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-neutral-200 hover:text-white transition-all"
+            >
+              <span className="material-symbols-outlined text-[17px]">arrow_back</span>
+              <span>Volver a la Plataforma</span>
+            </Link>
+          ) : (
+            <button
+              onClick={onOpenBooking}
+              className="relative group overflow-hidden rounded-xl p-[1px] font-medium text-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#d4af37]/40 cursor-pointer"
+            >
+              <span className="absolute inset-0 bg-gradient-to-r from-[#d4af37] via-[#f59e0b] to-[#b48332] opacity-80 group-hover:opacity-100 transition-opacity"></span>
+              <span className="relative flex items-center gap-2 px-5 py-2.5 rounded-[11px] bg-[#11141c] text-neutral-100 group-hover:bg-[#11141c]/80 transition-colors">
+                <Calendar className="w-4 h-4 text-[#f4d171]" />
+                <span className="tracking-wide">Reservar Cita</span>
+              </span>
+            </button>
+          )}
         </div>
 
         {/* Mobile Hamburger Button */}
         <div className="flex md:hidden items-center gap-2">
-          <button
-            onClick={() => setActiveTab(activeTab === "client" ? "admin" : "client")}
+          <Link
+            href="/admin"
             className="p-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white"
             title="Panel de Gestión"
           >
             <LayoutDashboard className="w-5 h-5 text-[#f4d171]" />
-          </button>
+          </Link>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white focus:outline-none"
@@ -124,19 +142,10 @@ export function Navbar({ onOpenBooking, activeTab, setActiveTab }: NavbarProps) 
       {/* Mobile Drawer Dropdown */}
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-white/10 bg-[#0c0e15] px-5 py-4 space-y-3">
-          <div className="flex items-center gap-2 text-xs text-neutral-400 pb-2 border-b border-white/5">
-            <Clock className="w-3.5 h-3.5 text-[#f4d171]" />
-            <span>Lun a Sáb: 09:30 - 20:00</span>
-            <span className="mx-1">•</span>
-            <MapPin className="w-3.5 h-3.5 text-[#f4d171]" />
-            <span>Las Condes</span>
-          </div>
-
           <button
             onClick={() => {
-              setActiveTab("client");
               setMobileMenuOpen(false);
-              document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" });
+              handleNavClick("servicios");
             }}
             className="block w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
           >
@@ -144,9 +153,8 @@ export function Navbar({ onOpenBooking, activeTab, setActiveTab }: NavbarProps) 
           </button>
           <button
             onClick={() => {
-              setActiveTab("client");
               setMobileMenuOpen(false);
-              document.getElementById("barberos")?.scrollIntoView({ behavior: "smooth" });
+              handleNavClick("barberos");
             }}
             className="block w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
           >
@@ -154,9 +162,8 @@ export function Navbar({ onOpenBooking, activeTab, setActiveTab }: NavbarProps) 
           </button>
           <button
             onClick={() => {
-              setActiveTab("client");
               setMobileMenuOpen(false);
-              document.getElementById("experiencia")?.scrollIntoView({ behavior: "smooth" });
+              handleNavClick("experiencia");
             }}
             className="block w-full text-left py-2 text-sm text-neutral-200 hover:text-[#f4d171]"
           >
@@ -164,33 +171,32 @@ export function Navbar({ onOpenBooking, activeTab, setActiveTab }: NavbarProps) 
           </button>
 
           <div className="pt-2 border-t border-white/10 flex gap-2">
-            <a
+            <Link
               href="/login"
               className="flex-1 py-2 text-center text-xs font-semibold rounded-lg bg-white/5 border border-white/10 text-white"
             >
               Iniciar Sesión
-            </a>
-            <a
+            </Link>
+            <Link
               href="/admin"
               className="flex-1 py-2 text-center text-xs font-semibold rounded-lg bg-[#d4af37]/20 border border-[#d4af37]/40 text-[#f4d171]"
             >
               Panel BarberOS
-            </a>
+            </Link>
           </div>
 
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onOpenBooking();
-            }}
-            className="w-full mt-2 py-3 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#f59e0b] text-[#090a0f] font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#d4af37]/20"
-          >
-            <Calendar className="w-4 h-4" />
-            Reservar Cita Ahora
-          </button>
+          <div className="pt-2">
+            <Link
+              href="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full py-2.5 rounded-xl bg-white/[0.06] text-center text-xs font-medium text-neutral-300 flex items-center justify-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-[17px]">arrow_back</span>
+              <span>Volver a la Plataforma Principal</span>
+            </Link>
+          </div>
         </div>
       )}
     </header>
   );
 }
-

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Service, Barber, Appointment } from "@/types/models";
 import { TIME_SLOTS } from "@/data/mockData";
 import { formatPrice } from "@/lib/utils";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 
 export default function TenantBookingPage() {
   const params = useParams();
@@ -84,24 +86,46 @@ export default function TenantBookingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0e0e10] text-[#e5e1e4] py-8 px-4 sm:px-6 relative overflow-hidden">
+    <div className="min-h-screen bg-[#0e0e10] text-[#e5e1e4] flex flex-col relative overflow-hidden">
       {/* Background radial glow */}
       <div className="pointer-events-none fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-[radial-gradient(circle_at_center,rgba(212,162,76,0.12)_0%,transparent_70%)] blur-3xl -z-10" />
 
-      <div className="max-w-2xl mx-auto space-y-6">
-        {/* Header Branding */}
-        <header className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1b1b1d] border border-[#4f4537]/40 text-[#f3be65] text-xs font-semibold">
-            <span className="material-symbols-outlined text-[17px]">content_cut</span>
-            <span>{tenantName}</span>
+      {/* Main Platform Header */}
+      <Navbar showBackToHome={true} />
+
+      <main className="flex-1 py-8 px-4 sm:px-6">
+        <div className="max-w-2xl mx-auto space-y-6">
+          {/* Back Action Bar */}
+          <div className="flex items-center justify-between">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/30 text-xs font-semibold text-[#d3c4b2] hover:text-[#f3be65] hover:border-[#f3be65]/40 transition-all shadow-sm group"
+            >
+              <span className="material-symbols-outlined text-[17px] group-hover:-translate-x-0.5 transition-transform">
+                arrow_back
+              </span>
+              <span>Volver a la Plataforma</span>
+            </Link>
+
+            <span className="text-xs text-[#9c8f7e] flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#22c55e]"></span>
+              <span>Portal de Reserva</span>
+            </span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#f5f5f5] tracking-tight">
-            Reserva tu Experiencia
-          </h1>
-          <p className="text-xs sm:text-sm text-[#9c8f7e] max-w-md mx-auto">
-            Atención personalizada de excelencia. Selecciona tus preferencias paso a paso.
-          </p>
-        </header>
+
+          {/* Header Branding */}
+          <header className="text-center space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1b1b1d] border border-[#4f4537]/40 text-[#f3be65] text-xs font-semibold">
+              <span className="material-symbols-outlined text-[17px]">content_cut</span>
+              <span>{tenantName}</span>
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#f5f5f5] tracking-tight">
+              Reserva tu Experiencia
+            </h1>
+            <p className="text-xs sm:text-sm text-[#9c8f7e] max-w-md mx-auto">
+              Atención personalizada de excelencia. Selecciona tus preferencias paso a paso.
+            </p>
+          </header>
 
         {/* Card Container */}
         <div className="bg-[#1b1b1d] border border-[#4f4537]/40 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
@@ -449,7 +473,11 @@ export default function TenantBookingPage() {
           )}
         </div>
       </div>
-    </div>
-  );
+    </main>
+
+    {/* Footer */}
+    <Footer />
+  </div>
+);
 }
 
