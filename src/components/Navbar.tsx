@@ -9,6 +9,7 @@ interface NavbarProps {
   activeTab?: "client" | "admin";
   setActiveTab?: (tab: "client" | "admin") => void;
   showBackToHome?: boolean;
+  variant?: "marketing" | "booking";
 }
 
 export function Navbar({
@@ -16,6 +17,7 @@ export function Navbar({
   activeTab = "client",
   setActiveTab,
   showBackToHome = false,
+  variant = "marketing",
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -99,7 +101,17 @@ export function Navbar({
 
         {/* Action Button */}
         <div className="hidden sm:flex items-center gap-4">
-          {showBackToHome ? (
+          {variant === "booking" ? (
+            <a
+              href="https://wa.me/59172125280"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1b1b1d] hover:bg-[#252528] border border-[#4f4537]/40 text-xs font-semibold text-[#f3be65] transition-all"
+            >
+              <span className="material-symbols-outlined text-[16px]">support_agent</span>
+              <span>Soporte Galanor</span>
+            </a>
+          ) : showBackToHome ? (
             <Link
               href="/"
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-neutral-200 hover:text-white transition-all"
