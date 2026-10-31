@@ -104,6 +104,16 @@ export default function LiveStations({
   const [filter, setFilter] = useState<"all" | StationStatus>("all");
   const [statusOverrides, setStatusOverrides] = useState<Record<string, StationStatus>>({});
   const [activeMenuBarberId, setActiveMenuBarberId] = useState<string | null>(null);
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({
+    off_duty: true,
+  });
+
+  const toggleSectionCollapse = (groupId: string) => {
+    setCollapsedSections((prev) => ({
+      ...prev,
+      [groupId]: !prev[groupId],
+    }));
+  };
 
   // Compute status for each barber
   const computeBarberState = (barber: Barber) => {
@@ -284,7 +294,10 @@ export default function LiveStations({
           </button>
 
           <button
-            onClick={() => setFilter("off_duty")}
+            onClick={() => {
+              setFilter("off_duty");
+              setCollapsedSections((prev) => ({ ...prev, off_duty: false }));
+            }}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
               filter === "off_duty"
                 ? "bg-[#353437] text-[#e5e1e4] font-semibold border border-[#4f4537]/60"
@@ -319,36 +332,82 @@ export default function LiveStations({
             return null;
           }
 
+          const isCollapsible = group.id === "off_duty";
+          const isCollapsed = isCollapsible && !!collapsedSections[group.id];
+
           return (
             <div
               key={group.id}
-              className={`rounded-2xl border ${group.accentBorder} bg-[#171719]/60 p-4 sm:p-5 space-y-4 transition-all duration-300`}
+              className={`rounded-2xl border ${group.accentBorder} bg-[#171719]/60 p-4 sm:p-5 transition-all duration-300 ${
+                isCollapsed ? "space-y-0" : "space-y-4"
+              }`}
             >
               {/* Group Header */}
-              <div className="flex items-center justify-between flex-wrap gap-2">
+              <div
+                onClick={() => {
+                  if (isCollapsible) toggleSectionCollapse(group.id);
+                }}
+                className={`flex items-center justify-between flex-wrap gap-2 ${
+                  isCollapsible ? "cursor-pointer select-none group/hdr" : ""
+                }`}
+              >
                 <div className="flex items-center gap-2.5">
-                  <span className={`w-3 h-3 rounded-full ${group.dotColor} ${group.id === "busy" ? "animate-pulse" : ""}`}></span>
-                  <h3 className="font-display text-base font-semibold text-[#e5e1e4]">
+                  <span
+                    className={`w-3 h-3 rounded-full ${group.dotColor} ${
+                      group.id === "busy" ? "animate-pulse" : ""
+                    }`}
+                  ></span>
+                  <h3 className="font-display text-base font-semibold text-[#e5e1e4] group-hover/hdr:text-[#f3be65] transition-colors">
                     {group.title}
                   </h3>
+                  {isCollapsible && isCollapsed && (
+                    <span className="text-[11px] text-[#9c8f7e] italic hidden sm:inline">
+                      (Colapsado • Clic para ver {groupBarbers.length}{" "}
+                      {groupBarbers.length === 1 ? "sillón" : "sillones"})
+                    </span>
+                  )}
                 </div>
 
-                <span
-                  className={`text-xs px-2.5 py-0.5 rounded-full font-medium border ${group.badgeBg} ${group.badgeText} ${group.badgeBorder}`}
-                >
-                  {groupBarbers.length === 1
-                    ? `1 sillón`
-                    : `${groupBarbers.length} sillones`}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-xs px-2.5 py-0.5 rounded-full font-medium border ${group.badgeBg} ${group.badgeText} ${group.badgeBorder}`}
+                  >
+                    {groupBarbers.length === 1
+                      ? `1 sillón`
+                      : `${groupBarbers.length} sillones`}
+                  </span>
+
+                  {isCollapsible && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSectionCollapse(group.id);
+                      }}
+                      className="w-7 h-7 rounded-lg bg-[#201f21] hover:bg-[#2a2a2c] flex items-center justify-center text-[#9c8f7e] hover:text-[#e5e1e4] transition-all border border-[#4f4537]/20"
+                      title={isCollapsed ? "Expandir sección" : "Colapsar sección"}
+                      aria-expanded={!isCollapsed}
+                    >
+                      <span
+                        className={`material-symbols-outlined text-[19px] transition-transform duration-300 ${
+                          isCollapsed ? "rotate-0" : "rotate-180"
+                        }`}
+                      >
+                        expand_more
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Group Grid or Empty */}
-              {groupBarbers.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#9c8f7e] italic bg-[#131315]/50 rounded-xl border border-[#4f4537]/20">
-                  {group.emptyMessage}
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {!isCollapsed && (
+                groupBarbers.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-[#9c8f7e] italic bg-[#131315]/50 rounded-xl border border-[#4f4537]/20">
+                    {group.emptyMessage}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
                   {groupBarbers.map((barber) => {
                     const isMenuOpen = activeMenuBarberId === barber.id;
                     const hasOverride = !!statusOverrides[barber.id];
@@ -554,7 +613,7 @@ export default function LiveStations({
                     );
                   })}
                 </div>
-              )}
+              ))}
             </div>
           );
         })}
