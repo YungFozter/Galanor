@@ -603,11 +603,11 @@ h3,
   will-change: transform;
 }
 
-/* Smooth Fade & Rise Transition for Dynamic Dashboard Area (Opción 1) */
+/* Smooth Fade & Rise Transition for Dynamic Dashboard Area (Opción 1 - Calibrada y Notoria) */
 @keyframes smoothFadeRise {
   0% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(18px);
   }
   100% {
     opacity: 1;
@@ -616,7 +616,9 @@ h3,
 }
 
 .animate-tab-fade-rise {
-  animation: smoothFadeRise 250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: smoothFadeRise 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: top center;
+  backface-visibility: hidden;
   will-change: opacity, transform;
 }
 
