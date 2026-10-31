@@ -173,40 +173,63 @@ function LoaderContent() {
       </div>
 
       {/* =========================================================================
-          2. DYNAMIC ISLAND FLOATING CAPSULE (Raycast / Arc Atelier Style)
-          - Emerges after 280ms threshold (zero flash on fast loads)
-          - Centered beneath navbar, dark obsidian frosted glass
+          2. 85-90% BLURRED BACKDROP & PERFECTLY CENTERED SPLASH (Emil Kowalski)
+          - Emerges after 280ms threshold
+          - Background blurs/dims by 85-90% to put total focus on the splash
+          - Mathematically centered horizontally and vertically
           ========================================================================= */}
       {state.showCapsule && (
         <div
-          className={`fixed top-5 left-1/2 -translate-x-1/2 z-[9998] pointer-events-none select-none ${
-            state.isFinishing ? "animate-island-exit" : "animate-island-enter"
+          className={`fixed inset-0 z-[9998] flex items-center justify-center p-4 pointer-events-none select-none transition-opacity duration-300 ${
+            state.isFinishing ? "opacity-0" : "opacity-100"
           }`}
         >
-          <div className="relative overflow-hidden flex items-center gap-3 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#14151a]/95 border border-[#f3be65]/35 shadow-[0_16px_40px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
-            {/* Top Specular Hairline */}
-            <div className="pointer-events-none absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-[#f3be65]/60 to-transparent" />
+          {/* 85-90% Blur & Dimming Backdrop Layer */}
+          <div
+            className="absolute inset-0 bg-[#090a0f]/85 transition-opacity duration-300"
+            style={{
+              backdropFilter: "blur(18px)",
+              WebkitBackdropFilter: "blur(18px)",
+            }}
+          />
 
-            {/* Micro Barber Icon with Halo */}
-            <div className="relative flex items-center justify-center w-6 h-6 rounded-full bg-[#0e0e10] border border-[#d4a24c]/40 shrink-0">
-              <span className="material-symbols-outlined text-[#f3be65] text-[14px] animate-scissors-pulse">
-                content_cut
-              </span>
+          {/* Perfectly Centered Splash Atelier Island */}
+          <div
+            className={`relative z-10 ${
+              state.isFinishing ? "animate-island-exit" : "animate-island-enter"
+            }`}
+          >
+            <div className="relative overflow-hidden flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-6 py-4 sm:px-7 sm:py-4.5 rounded-2xl bg-[#14151a]/95 border border-[#f3be65]/40 shadow-[0_24px_70px_rgba(0,0,0,0.95)] backdrop-blur-2xl text-center sm:text-left">
+              {/* Top Specular Hairline */}
+              <div className="pointer-events-none absolute top-0 left-6 right-6 h-[1.5px] bg-gradient-to-r from-transparent via-[#f3be65]/70 to-transparent" />
+
+              {/* Barber Scissors Icon with Halo Ring */}
+              <div className="relative flex items-center justify-center w-11 h-11 rounded-xl bg-[#0e0e10] border border-[#d4a24c]/40 shrink-0 shadow-lg shadow-[#d4a24c]/15">
+                <span className="material-symbols-outlined text-[#f3be65] text-[20px] animate-scissors-pulse">
+                  content_cut
+                </span>
+                <span className="animate-ping absolute inset-0 rounded-xl bg-[#f3be65]/20 pointer-events-none" />
+              </div>
+
+              {/* Text content & Live pulse indicator */}
+              <div>
+                <div className="flex items-center justify-center sm:justify-start gap-2">
+                  <span className="text-[10px] uppercase tracking-widest text-[#d4af37] font-mono font-bold">
+                    BarberOS
+                  </span>
+                  <span className="flex h-1.5 w-1.5 relative shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f3be65] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#f3be65]" />
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-white tracking-tight mt-0.5 whitespace-nowrap">
+                  {state.message}
+                </p>
+              </div>
+
+              {/* Subtle Diagonal Shine Sweep */}
+              <span className="animate-shine-sweep pointer-events-none absolute inset-y-0 w-12 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
             </div>
-
-            {/* Contextual Text */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-neutral-200 tracking-tight whitespace-nowrap">
-                {state.message}
-              </span>
-              <span className="flex h-1.5 w-1.5 relative shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f3be65] opacity-75" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#f3be65]" />
-              </span>
-            </div>
-
-            {/* Subtle Diagonal Shine Sweep */}
-            <span className="animate-shine-sweep pointer-events-none absolute inset-y-0 w-8 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
           </div>
         </div>
       )}

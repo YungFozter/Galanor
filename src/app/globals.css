@@ -543,18 +543,18 @@ h3,
 }
 
 /* =========================================================================
-   DYNAMIC ISLAND CAPSULE (Raycast / Arc Atelier Style)
+   DYNAMIC ISLAND CAPSULE (Raycast / Arc Atelier Style - Centered)
    ========================================================================= */
 
 @keyframes islandCapsuleEnter {
   from {
     opacity: 0;
-    transform: translate(-50%, -18px) scale(0.92);
+    transform: translateY(16px) scale(0.94);
     filter: blur(4px);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0px) scale(1);
+    transform: translateY(0px) scale(1);
     filter: blur(0px);
   }
 }
@@ -562,12 +562,12 @@ h3,
 @keyframes islandCapsuleExit {
   from {
     opacity: 1;
-    transform: translate(-50%, 0px) scale(1);
+    transform: translateY(0px) scale(1);
     filter: blur(0px);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -12px) scale(0.96);
+    transform: translateY(-12px) scale(0.96);
     filter: blur(3px);
   }
 }
