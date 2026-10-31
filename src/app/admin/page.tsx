@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Appointment, Barber } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
+import LiveStations from "@/components/admin/LiveStations";
 
 export default function AdminDashboardPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -224,73 +225,12 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Salón Chairs & Live Stations Grid */}
-      <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[#f3be65] text-[20px]">
-              chair
-            </span>
-            <h2 className="font-display text-lg font-semibold text-[#e5e1e4]">
-              Estaciones de Barbería en Tiempo Real
-            </h2>
-          </div>
-          <span className="text-xs text-[#9c8f7e]">Sincronizado con Neon Tech</span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {barbers.map((barber, index) => {
-            const currentApt = appointments.find(
-              (a) => a.barberId === barber.id && a.status === "confirmed"
-            );
-
-            return (
-              <div
-                key={barber.id}
-                className="p-4 rounded-xl bg-[#201f21] border border-[#4f4537]/20 flex flex-col justify-between space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <img
-                      src={barber.avatar}
-                      alt={barber.name}
-                      className="w-10 h-10 rounded-full object-cover border border-[#4f4537]/40"
-                    />
-                    <div>
-                      <h4 className="text-sm font-semibold text-[#e5e1e4]">{barber.name}</h4>
-                      <span className="text-[11px] text-[#f3be65]">Silla #{index + 1} • {barber.role}</span>
-                    </div>
-                  </div>
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full ${
-                      currentApt ? "bg-[#22c55e] animate-pulse" : "bg-[#9c8f7e]"
-                    }`}
-                    title={currentApt ? "En atención" : "Disponible"}
-                  />
-                </div>
-
-                <div className="p-2.5 rounded-lg bg-[#131315] border border-[#4f4537]/20 text-xs">
-                  {currentApt ? (
-                    <div>
-                      <span className="text-[#9c8f7e] block text-[10px] uppercase">
-                        En atención:
-                      </span>
-                      <span className="font-medium text-[#e5e1e4]">{currentApt.clientName}</span>
-                      <span className="text-[#f3be65] block text-[11px] mt-0.5">
-                        {currentApt.serviceName} ({currentApt.time} hrs)
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="text-[#9c8f7e] italic">
-                      Estación libre para asignación
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* Salón Chairs & Live Stations Grouped */}
+      <LiveStations
+        barbers={barbers}
+        appointments={todayAppointments}
+        onUpdateAppointmentStatus={handleUpdateStatus}
+      />
 
       {/* Appointments List of the Day */}
       <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 overflow-hidden">
