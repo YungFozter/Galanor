@@ -195,14 +195,14 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        {/* KPI 4: Cortes agendados pendientes del día */}
+        {/* KPI 4: Agendados Pendientes */}
         <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#f3be65]/40 transition-all duration-300 group">
           <div className="flex items-center justify-between mb-3">
             <span
               className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium truncate"
-              title="Cortes agendados pendientes del día"
+              title="Agendados Pendientes"
             >
-              Cortes agendados pendientes del día
+              Agendados Pendientes
             </span>
             <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#f3be65] shadow-[0_0_12px_rgba(212,162,76,0.15)] flex-shrink-0">
               <span className="material-symbols-outlined text-[19px]">pending_actions</span>
