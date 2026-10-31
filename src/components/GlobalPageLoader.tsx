@@ -173,33 +173,52 @@ function LoaderContent() {
       </div>
 
       {/* =========================================================================
-          2. 85-90% BLURRED BACKDROP & PERFECTLY CENTERED SPLASH (Emil Kowalski)
-          - Emerges after 280ms threshold
-          - Background blurs/dims by 85-90% to put total focus on the splash
-          - Mathematically centered horizontally and vertically
+          2. 85-90% BLURRED BACKDROP & MATHEMATICALLY CENTERED SPLASH
           ========================================================================= */}
       {state.showCapsule && (
         <div
           className={`fixed inset-0 z-[9998] flex items-center justify-center p-4 pointer-events-none select-none transition-opacity duration-300 ${
             state.isFinishing ? "opacity-0" : "opacity-100"
           }`}
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: "100vw",
+            height: "100vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         >
-          {/* 85-90% Blur & Dimming Backdrop Layer */}
+          {/* 85-90% Blur & Dark Dimming Backdrop Layer */}
           <div
-            className="absolute inset-0 bg-[#090a0f]/85 transition-opacity duration-300"
+            className="absolute inset-0 bg-[#090a0f]/88 transition-opacity duration-300"
             style={{
-              backdropFilter: "blur(18px)",
-              WebkitBackdropFilter: "blur(18px)",
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              width: "100%",
+              height: "100%",
+              backdropFilter: "blur(20px)",
+              WebkitBackdropFilter: "blur(20px)",
             }}
           />
 
-          {/* Perfectly Centered Splash Atelier Island */}
+          {/* Centered Splash Card */}
           <div
             className={`relative z-10 ${
-              state.isFinishing ? "animate-island-exit" : "animate-island-enter"
+              state.isFinishing ? "animate-splash-exit" : "animate-splash-enter"
             }`}
+            style={{
+              margin: "0 auto",
+            }}
           >
-            <div className="relative overflow-hidden flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-6 py-4 sm:px-7 sm:py-4.5 rounded-2xl bg-[#14151a]/95 border border-[#f3be65]/40 shadow-[0_24px_70px_rgba(0,0,0,0.95)] backdrop-blur-2xl text-center sm:text-left">
+            <div className="relative overflow-hidden flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 px-6 py-4.5 sm:px-8 sm:py-5 rounded-2xl bg-[#14151a]/95 border border-[#f3be65]/40 shadow-[0_24px_70px_rgba(0,0,0,0.95)] backdrop-blur-2xl text-center sm:text-left">
               {/* Top Specular Hairline */}
               <div className="pointer-events-none absolute top-0 left-6 right-6 h-[1.5px] bg-gradient-to-r from-transparent via-[#f3be65]/70 to-transparent" />
 
