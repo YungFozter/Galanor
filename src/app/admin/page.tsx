@@ -159,10 +159,10 @@ export default function AdminDashboardPage() {
           <div
             key={`blade-${activeTab}-${transitionDirection}`}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-40 overflow-hidden"
+            className="pointer-events-none absolute top-0 left-0 right-0 h-[min(100dvh,850px)] sm:h-full z-40 overflow-hidden"
           >
             <div
-              className={`absolute w-[250%] h-[3px] -left-[75%] -top-[50%] bg-gradient-to-r from-transparent via-[#f3be65] to-transparent shadow-[0_0_24px_4px_rgba(243,190,101,0.95),0_0_48px_8px_rgba(255,183,123,0.5)] ${
+              className={`absolute w-[300%] min-w-[1400px] h-[3.5px] sm:h-[3px] -left-[100%] -top-[50%] bg-gradient-to-r from-transparent via-[#f3be65] to-transparent shadow-[0_0_24px_5px_rgba(243,190,101,1),0_0_48px_10px_rgba(255,183,123,0.7)] ${
                 transitionDirection === "tl-to-br"
                   ? "-rotate-45 animate-razor-tl-to-br"
                   : "rotate-45 animate-razor-tr-to-bl"

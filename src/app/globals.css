@@ -610,11 +610,11 @@ h3,
 /* Direction 1: Top-Left to Bottom-Right (Vista Salón -> Métricas) */
 @keyframes razorBladeSweepTLtoBR {
   0% {
-    top: -100%;
-    left: -100%;
+    top: -80%;
+    left: -80%;
     opacity: 0;
   }
-  12% {
+  15% {
     opacity: 1;
   }
   85% {
@@ -622,7 +622,7 @@ h3,
   }
   100% {
     top: 100%;
-    left: 100%;
+    left: 80%;
     opacity: 0;
   }
 }
@@ -656,11 +656,11 @@ h3,
 /* Direction 2: Top-Right to Bottom-Left (Métricas -> Vista Salón) */
 @keyframes razorBladeSweepTRtoBL {
   0% {
-    top: -100%;
-    left: 100%;
+    top: -80%;
+    left: 80%;
     opacity: 0;
   }
-  12% {
+  15% {
     opacity: 1;
   }
   85% {
@@ -668,7 +668,7 @@ h3,
   }
   100% {
     top: 100%;
-    left: -100%;
+    left: -80%;
     opacity: 0;
   }
 }
