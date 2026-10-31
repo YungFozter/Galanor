@@ -6,6 +6,7 @@ import { Appointment, Barber } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
 import LiveStations from "@/components/admin/LiveStations";
 import DayAppointments from "@/components/admin/DayAppointments";
+import DashboardMetrics from "@/components/admin/DashboardMetrics";
 
 export default function AdminDashboardPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -224,18 +225,28 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Salón Chairs & Live Stations Grouped */}
-      <LiveStations
-        barbers={barbers}
-        appointments={todayAppointments}
-        onUpdateAppointmentStatus={handleUpdateStatus}
-      />
+      {/* Dynamic Tab Switcher Content */}
+      {activeTab === "salon" ? (
+        <div className="space-y-6 animate-fade-in">
+          {/* Salón Chairs & Live Stations Grouped */}
+          <LiveStations
+            barbers={barbers}
+            appointments={todayAppointments}
+            onUpdateAppointmentStatus={handleUpdateStatus}
+          />
 
-      {/* Appointments List of the Day with filters and quick actions */}
-      <DayAppointments
-        appointments={todayAppointments}
-        onUpdateStatus={handleUpdateStatus}
-      />
+          {/* Appointments List of the Day with filters and quick actions */}
+          <DayAppointments
+            appointments={todayAppointments}
+            onUpdateStatus={handleUpdateStatus}
+          />
+        </div>
+      ) : (
+        <DashboardMetrics
+          barbers={barbers}
+          appointments={todayAppointments}
+        />
+      )}
     </div>
   );
 }
