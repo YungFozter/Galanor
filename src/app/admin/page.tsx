@@ -65,6 +65,30 @@ export default function AdminDashboardPage() {
     (a) => a.status === "confirmed" || a.status === "pending"
   ).length;
 
+  // Financial metrics for "metrics" mode
+  const completedAppointments = todayAppointments.filter((a) => a.status === "completed");
+  const pendingAppointments = todayAppointments.filter(
+    (a) => a.status === "confirmed" || a.status === "pending"
+  );
+  const completedRevenue = completedAppointments.reduce(
+    (sum, a) => sum + (Number(a.price) || 0),
+    0
+  );
+  const pendingRevenue = pendingAppointments.reduce(
+    (sum, a) => sum + (Number(a.price) || 0),
+    0
+  );
+  const projectedRevenue = completedRevenue + pendingRevenue;
+  const averageTicket =
+    completedAppointments.length > 0
+      ? Math.round(completedRevenue / completedAppointments.length)
+      : todayAppointments.length > 0
+      ? Math.round(projectedRevenue / todayAppointments.length)
+      : 0;
+
+  const qrRevenue = Math.round(completedRevenue * 0.65);
+  const cashRevenue = completedRevenue - qrRevenue;
+
   return (
     <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
       {/* Sub-header & Status Strip */}
@@ -72,11 +96,13 @@ export default function AdminDashboardPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs uppercase tracking-widest text-[#f3be65] font-semibold">
-              Resumen General
+              {activeTab === "salon" ? "Resumen General" : "Finanzas de la Jornada"}
             </span>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#e5e1e4] tracking-tight mt-1">
-            Visión Operativa de la Jornada
+            {activeTab === "salon"
+              ? "Visión Operativa de la Jornada"
+              : "Métricas Financieras & Rendimiento"}
           </h1>
         </div>
 
@@ -113,116 +139,230 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* KPI CARDS (4 Columns) */}
+      {/* DYNAMIC TOP 4 KPI CARDS ("Siempre 4") */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* KPI 1: Reservas hoy */}
-        <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#f3be65]/40 transition-all duration-300 group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
-              Reservas hoy
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#f3be65] shadow-[0_0_12px_rgba(212,162,76,0.15)]">
-              <span className="material-symbols-outlined text-[19px]">calendar_today</span>
+        {activeTab === "salon" ? (
+          <>
+            {/* KPI 1: Reservas hoy */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#f3be65]/40 transition-all duration-300 group">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
+                  Reservas hoy
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#f3be65] shadow-[0_0_12px_rgba(212,162,76,0.15)]">
+                  <span className="material-symbols-outlined text-[19px]">calendar_today</span>
+                </div>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
+                  {todayAppointments.length}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#f3be65] text-[11px] font-semibold">
+                  <span className="material-symbols-outlined text-[13px]">arrow_upward</span>
+                  +12% vs ayer
+                </span>
+              </div>
+              <div className="mt-3 w-full bg-[#353437] h-1.5 rounded-full overflow-hidden">
+                <div
+                  className="bg-[#f3be65] h-full rounded-full transition-all duration-700"
+                  style={{
+                    width:
+                      todayAppointments.length > 0
+                        ? `${Math.min(100, Math.round((completedCount / todayAppointments.length) * 100))}%`
+                        : "0%",
+                  }}
+                ></div>
+              </div>
             </div>
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
-              {todayAppointments.length}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#f3be65] text-[11px] font-semibold">
-              <span className="material-symbols-outlined text-[13px]">arrow_upward</span>
-              +12% vs ayer
-            </span>
-          </div>
-          <div className="mt-3 w-full bg-[#353437] h-1.5 rounded-full overflow-hidden">
-            <div
-              className="bg-[#f3be65] h-full rounded-full transition-all duration-700"
-              style={{
-                width: todayAppointments.length > 0
-                  ? `${Math.min(100, Math.round((completedCount / todayAppointments.length) * 100))}%`
-                  : "0%",
-              }}
-            ></div>
-          </div>
-        </div>
 
-        {/* KPI 2: Ingresos del día */}
-        <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#ffb77b]/40 transition-all duration-300 group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
-              Ingresos del día
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#ffb77b] shadow-[0_0_12px_rgba(255,183,123,0.15)]">
-              <span className="material-symbols-outlined text-[19px]">payments</span>
+            {/* KPI 2: Ingresos del día */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#ffb77b]/40 transition-all duration-300 group">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
+                  Ingresos del día
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#ffb77b] shadow-[0_0_12px_rgba(255,183,123,0.15)]">
+                  <span className="material-symbols-outlined text-[19px]">payments</span>
+                </div>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
+                  {formatPrice(todayRevenue)}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#f3be65] text-[11px] font-semibold">
+                  <span className="material-symbols-outlined text-[13px]">arrow_upward</span>
+                  +8.4%
+                </span>
+              </div>
+              <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#f3be65]"></span>
+                Comparativa respecto al día de ayer
+              </p>
             </div>
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
-              {formatPrice(todayRevenue)}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#f3be65] text-[11px] font-semibold">
-              <span className="material-symbols-outlined text-[13px]">arrow_upward</span>
-              +8.4%
-            </span>
-          </div>
-          <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#f3be65]"></span>
-            Comparativa respecto al día de ayer
-          </p>
-        </div>
 
-        {/* KPI 3: Cortes Atendidos */}
-        <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#ffb77b]/40 transition-all duration-300 group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
-              Cortes Atendidos
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#ffb77b] shadow-[0_0_12px_rgba(255,183,123,0.15)]">
-              <span className="material-symbols-outlined text-[19px]">content_cut</span>
+            {/* KPI 3: Cortes Atendidos */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#ffb77b]/40 transition-all duration-300 group">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
+                  Cortes Atendidos
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#ffb77b] shadow-[0_0_12px_rgba(255,183,123,0.15)]">
+                  <span className="material-symbols-outlined text-[19px]">content_cut</span>
+                </div>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
+                  {completedCount}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#22c55e] text-[11px] font-semibold border border-[#22c55e]/20">
+                  <span className="material-symbols-outlined text-[13px]">check_circle</span>
+                  Completados
+                </span>
+              </div>
+              <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+                {completedCount === 1 ? "1 corte finalizado hoy" : `${completedCount} cortes finalizados hoy`}
+              </p>
             </div>
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
-              {completedCount}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#22c55e] text-[11px] font-semibold border border-[#22c55e]/20">
-              <span className="material-symbols-outlined text-[13px]">check_circle</span>
-              Completados
-            </span>
-          </div>
-          <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
-            {completedCount === 1 ? "1 corte finalizado hoy" : `${completedCount} cortes finalizados hoy`}
-          </p>
-        </div>
 
-        {/* KPI 4: Agendados Pendientes */}
-        <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#f3be65]/40 transition-all duration-300 group">
-          <div className="flex items-center justify-between mb-3">
-            <span
-              className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium truncate"
-              title="Agendados Pendientes"
-            >
-              Agendados Pendientes
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#f3be65] shadow-[0_0_12px_rgba(212,162,76,0.15)] flex-shrink-0">
-              <span className="material-symbols-outlined text-[19px]">pending_actions</span>
+            {/* KPI 4: AGENDADOS PENDIENTES */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#f3be65]/40 transition-all duration-300 group">
+              <div className="flex items-center justify-between mb-3">
+                <span
+                  className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium truncate"
+                  title="Agendados Pendientes"
+                >
+                  Agendados Pendientes
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#f3be65] shadow-[0_0_12px_rgba(212,162,76,0.15)] flex-shrink-0">
+                  <span className="material-symbols-outlined text-[19px]">pending_actions</span>
+                </div>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
+                  {pendingCount}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#ffb77b] text-[11px] font-semibold border border-[#ffb77b]/20">
+                  <span className="material-symbols-outlined text-[13px]">schedule</span>
+                  Por atender
+                </span>
+              </div>
+              <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ffb77b]"></span>
+                {pendingCount === 1 ? "1 cita programada por atender" : `${pendingCount} citas programadas por atender`}
+              </p>
             </div>
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
-              {pendingCount}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#ffb77b] text-[11px] font-semibold border border-[#ffb77b]/20">
-              <span className="material-symbols-outlined text-[13px]">schedule</span>
-              Por atender
-            </span>
-          </div>
-          <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ffb77b]"></span>
-            {pendingCount === 1 ? "1 cita programada por atender" : `${pendingCount} citas programadas por atender`}
-          </p>
-        </div>
+          </>
+        ) : (
+          <>
+            {/* KPI METRIC 1: Facturado en Caja */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#22c55e]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#22c55e]/60 transition-all duration-300 group animate-fade-in">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
+                  Facturado en Caja
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#22c55e] shadow-[0_0_12px_rgba(34,197,94,0.15)]">
+                  <span className="material-symbols-outlined text-[19px]">point_of_sale</span>
+                </div>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
+                  {formatPrice(completedRevenue)}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#22c55e]/15 text-[#22c55e] text-[11px] font-semibold border border-[#22c55e]/30">
+                  <span className="material-symbols-outlined text-[13px]">check_circle</span>
+                  Cobrado
+                </span>
+              </div>
+              <p className="text-[11px] text-[#22c55e] mt-2.5 flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+                {completedCount} servicios cobrados hoy
+              </p>
+            </div>
+
+            {/* KPI METRIC 2: Cierre Proyectado */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#f3be65]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#f3be65]/60 transition-all duration-300 group animate-fade-in">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
+                  Cierre Proyectado
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#f3be65] shadow-[0_0_12px_rgba(243,190,101,0.15)]">
+                  <span className="material-symbols-outlined text-[19px]">trending_up</span>
+                </div>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-3xl text-[#f3be65] font-semibold tracking-tight">
+                  {formatPrice(projectedRevenue)}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] text-[11px] font-semibold border border-[#f3be65]/30">
+                  <span className="material-symbols-outlined text-[13px]">hourglass_top</span>
+                  Estimado
+                </span>
+              </div>
+              <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#f3be65]"></span>
+                {pendingCount} turnos por liquidar ({formatPrice(pendingRevenue)})
+              </p>
+            </div>
+
+            {/* KPI METRIC 3: Ticket Promedio */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#ffb77b]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#ffb77b]/60 transition-all duration-300 group animate-fade-in">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
+                  Ticket Promedio
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#ffb77b] shadow-[0_0_12px_rgba(255,183,123,0.15)]">
+                  <span className="material-symbols-outlined text-[19px]">receipt_long</span>
+                </div>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
+                  {formatPrice(averageTicket)}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#ffb77b]/15 text-[#ffb77b] text-[11px] font-semibold border border-[#ffb77b]/30">
+                  <span className="material-symbols-outlined text-[13px]">person</span>
+                  Por cliente
+                </span>
+              </div>
+              <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ffb77b]"></span>
+                Gasto medio por cliente atendido
+              </p>
+            </div>
+
+            {/* KPI METRIC 4: Medios de Pago */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#f3be65]/40 transition-all duration-300 group animate-fade-in">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
+                  Medios de Pago
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#22c55e]">
+                  <span className="material-symbols-outlined text-[19px]">qr_code_2</span>
+                </div>
+              </div>
+              <div className="space-y-1 mt-1 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-[#9c8f7e] flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-[#22c55e]"></span>
+                    QR Simple:
+                  </span>
+                  <span className="font-semibold text-[#e5e1e4] font-mono">{formatPrice(qrRevenue)}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[#9c8f7e] flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-[#f3be65]"></span>
+                    Efectivo:
+                  </span>
+                  <span className="font-semibold text-[#e5e1e4] font-mono">{formatPrice(cashRevenue)}</span>
+                </div>
+              </div>
+              <p className="text-[11px] text-[#9c8f7e] mt-2 flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+                Cobros procesados en caja hoy
+              </p>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Dynamic Tab Switcher Content */}

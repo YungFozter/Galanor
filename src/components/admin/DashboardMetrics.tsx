@@ -98,98 +98,10 @@ export default function DashboardMetrics({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* SECTION 1: Financial Balance & Cash Register Projection */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Facturado en Caja */}
-        <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 p-5 shadow-lg relative overflow-hidden group">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
-              Facturado en Caja
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#22c55e] shadow-[0_0_12px_rgba(34,197,94,0.15)]">
-              <span className="material-symbols-outlined text-[19px]">point_of_sale</span>
-            </div>
-          </div>
-          <div className="font-display text-2xl sm:text-3xl font-bold text-[#e5e1e4] tracking-tight">
-            {formatPrice(completedRevenue)}
-          </div>
-          <p className="text-[11px] text-[#22c55e] mt-2 flex items-center gap-1">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
-            {completedAppointments.length} servicios cobrados hoy
-          </p>
-        </div>
-
-        {/* Card 2: Cierre Proyectado */}
-        <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 p-5 shadow-lg relative overflow-hidden group">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
-              Cierre Proyectado
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#f3be65] shadow-[0_0_12px_rgba(243,190,101,0.15)]">
-              <span className="material-symbols-outlined text-[19px]">trending_up</span>
-            </div>
-          </div>
-          <div className="font-display text-2xl sm:text-3xl font-bold text-[#f3be65] tracking-tight">
-            {formatPrice(projectedRevenue)}
-          </div>
-          <p className="text-[11px] text-[#9c8f7e] mt-2 flex items-center gap-1">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#f3be65]"></span>
-            {pendingAppointments.length} turnos por liquidar ({formatPrice(pendingRevenue)})
-          </p>
-        </div>
-
-        {/* Card 3: Ticket Promedio */}
-        <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 p-5 shadow-lg relative overflow-hidden group">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
-              Ticket Promedio
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#ffb77b] shadow-[0_0_12px_rgba(255,183,123,0.15)]">
-              <span className="material-symbols-outlined text-[19px]">receipt_long</span>
-            </div>
-          </div>
-          <div className="font-display text-2xl sm:text-3xl font-bold text-[#e5e1e4] tracking-tight">
-            {formatPrice(averageTicket)}
-          </div>
-          <p className="text-[11px] text-[#9c8f7e] mt-2 flex items-center gap-1">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ffb77b]"></span>
-            Gasto medio por cliente atendido
-          </p>
-        </div>
-
-        {/* Card 4: Desglose Métodos de Pago */}
-        <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 p-5 shadow-lg relative overflow-hidden group">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
-              Medios de Pago
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#22c55e]">
-              <span className="material-symbols-outlined text-[19px]">qr_code_2</span>
-            </div>
-          </div>
-          <div className="space-y-1 mt-1 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-[#9c8f7e] flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#22c55e]"></span>
-                QR Simple:
-              </span>
-              <span className="font-semibold text-[#e5e1e4] font-mono">{formatPrice(qrRevenue)}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[#9c8f7e] flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#f3be65]"></span>
-                Efectivo:
-              </span>
-              <span className="font-semibold text-[#e5e1e4] font-mono">{formatPrice(cashRevenue)}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 2: 24h & Workday Timeline Grid (The polished user idea) */}
+      {/* SECTION 1: 24h & Workday Timeline Grid (The polished user idea) */}
       <BarberTimeline barbers={barbers} appointments={appointments} />
 
-      {/* SECTION 3 & 4: Barber Commissions + Services Mix */}
+      {/* SECTION 2 & 3: Barber Commissions + Services Mix */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Module 3: Barber Performance & Commissions Table */}
         <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 p-5 sm:p-6 space-y-4">
@@ -325,3 +237,4 @@ export default function DashboardMetrics({
     </div>
   );
 }
+

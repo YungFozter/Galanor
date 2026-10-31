@@ -336,3 +336,4 @@ export default function BarberTimeline({ barbers, appointments }: BarberTimeline
     </div>
   );
 }
+
