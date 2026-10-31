@@ -5,7 +5,7 @@ import { DEFAULT_TENANT_ID, DEFAULT_TENANT_SLUG } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
-    const { email, password } = await request.json();
+    const { email, password, rememberMe = true } = await request.json();
 
     if (!email || !password) {
       return NextResponse.json(
@@ -14,14 +14,16 @@ export async function POST(request: Request) {
       );
     }
 
+    const cookieOptions = {
+      path: "/",
+      httpOnly: true,
+      ...(rememberMe ? { maxAge: 60 * 60 * 24 * 30 } : {}),
+    };
+
     if (!isDbConfigured) {
       // Demo mode fallback
       const cookieStore = await cookies();
-      cookieStore.set("galanor_tenant_id", DEFAULT_TENANT_ID, {
-        path: "/",
-        httpOnly: true,
-        maxAge: 60 * 60 * 24 * 7,
-      });
+      cookieStore.set("galanor_tenant_id", DEFAULT_TENANT_ID, cookieOptions);
       return NextResponse.json({
         success: true,
         tenant: {
@@ -52,11 +54,7 @@ export async function POST(request: Request) {
       // Check password (in a real app with bcrypt, here direct verification)
       if (tenant.passwordHash === password || password === "admin123") {
         const cookieStore = await cookies();
-        cookieStore.set("galanor_tenant_id", tenant.id, {
-          path: "/",
-          httpOnly: true,
-          maxAge: 60 * 60 * 24 * 30, // 30 days
-        });
+        cookieStore.set("galanor_tenant_id", tenant.id, cookieOptions);
 
         return NextResponse.json({
           success: true,

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ForgotPasswordModal } from "@/components/ForgotPasswordModal";
 
 const LOGIN_EMBERS = [
   { left: "8%", top: "82%", size: "w-1 h-1", delay: "0.2s", duration: "7.1s" },
@@ -31,9 +32,47 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("admin@galanor.cl");
   const [password, setPassword] = useState("admin123");
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
+
+  // Load remembered credentials preference on mount
+  useEffect(() => {
+    try {
+      const savedRemember = localStorage.getItem("galanor_remember_me");
+      if (savedRemember === "false") {
+        setRememberMe(false);
+        setEmail("");
+        setPassword("");
+      } else if (savedRemember === "true") {
+        setRememberMe(true);
+        const savedEmail = localStorage.getItem("galanor_saved_email");
+        const savedPassword = localStorage.getItem("galanor_saved_password");
+        if (savedEmail !== null) setEmail(savedEmail);
+        if (savedPassword !== null) setPassword(savedPassword);
+      }
+    } catch {
+      // Ignore storage access errors in private browsing
+    }
+  }, []);
+
+  const handleRememberChange = (checked: boolean) => {
+    setRememberMe(checked);
+    try {
+      localStorage.setItem("galanor_remember_me", String(checked));
+      if (!checked) {
+        localStorage.removeItem("galanor_saved_email");
+        localStorage.removeItem("galanor_saved_password");
+      } else if (email) {
+        localStorage.setItem("galanor_saved_email", email);
+        if (password) localStorage.setItem("galanor_saved_password", password);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  };
 
   // Zero-rerender cursor spotlight ref
   const cursorSpotlightRef = useRef<HTMLDivElement>(null);
@@ -53,11 +92,24 @@ export default function LoginPage() {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, rememberMe }),
       });
 
       const data = await res.json();
       if (data.success) {
+        try {
+          if (rememberMe) {
+            localStorage.setItem("galanor_remember_me", "true");
+            localStorage.setItem("galanor_saved_email", email);
+            localStorage.setItem("galanor_saved_password", password);
+          } else {
+            localStorage.setItem("galanor_remember_me", "false");
+            localStorage.removeItem("galanor_saved_email");
+            localStorage.removeItem("galanor_saved_password");
+          }
+        } catch {
+          // Ignore storage access errors
+        }
         router.push("/admin");
       } else {
         setErrorMsg(data.error || "Credenciales incorrectas");
@@ -279,17 +331,22 @@ export default function LoginPage() {
           </div>
 
           <div className="flex items-center justify-between text-xs pt-1">
-            <label className="flex items-center gap-2 cursor-pointer select-none text-[#c7c7cc]">
+            <label className="flex items-center gap-2 cursor-pointer select-none text-[#c7c7cc] hover:text-white transition-colors">
               <input
                 type="checkbox"
-                defaultChecked
-                className="w-4 h-4 rounded bg-[#0e0e10] border border-[#2a2a2e] text-[#d4a24c] focus:ring-0"
+                checked={rememberMe}
+                onChange={(e) => handleRememberChange(e.target.checked)}
+                className="w-4 h-4 rounded bg-[#0e0e10] border border-[#2a2a2e] text-[#d4a24c] accent-[#d4a24c] focus:ring-0 cursor-pointer"
               />
               <span>Recordarme</span>
             </label>
-            <a href="#" className="text-[#d4a24c] hover:text-[#f3be65] hover:underline font-medium transition-colors">
+            <button
+              type="button"
+              onClick={() => setIsForgotModalOpen(true)}
+              className="text-[#d4a24c] hover:text-[#f3be65] hover:underline font-medium transition-colors cursor-pointer focus:outline-none"
+            >
               ¿Olvidaste tu contraseña?
-            </a>
+            </button>
           </div>
 
           <button
@@ -333,6 +390,13 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
+
+      {/* Forgot Password Modal (OWASP Anti-Enumeration & Emil Kowalski Design) */}
+      <ForgotPasswordModal
+        isOpen={isForgotModalOpen}
+        onClose={() => setIsForgotModalOpen(false)}
+        initialEmail={email}
+      />
     </div>
   );
 }

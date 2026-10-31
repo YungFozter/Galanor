@@ -40,7 +40,7 @@ const FEATURE_SLIDES: FeatureSlide[] = [
     description:
       "Tus clientes eligen servicio, barbero y horario desde su celular en menos de 60 segundos. El sistema bloquea automáticamente el horario y evita cruces de turnos.",
     highlights: [
-      "Portal web propio para cada barbería (/[tu-barberia]/reservar)",
+      "Portal web propio para cada barbería",
       "Consulta y cancelación de citas por celular sin crear contraseñas",
       "Asignación inteligente por sillón y maestro barbero",
     ],
@@ -51,11 +51,11 @@ const FEATURE_SLIDES: FeatureSlide[] = [
   {
     id: "pos",
     step: "02",
-    tabLabel: "Caja & POS (Bs.)",
+    tabLabel: "Caja & Cobros",
     badge: "Módulo 02 • Control Financiero en Bolivianos",
     title: "Punto de Venta, Cierre de Caja y Comisiones Automáticas",
     description:
-      "Registra cada servicio cobrado en Efectivo (Bs.), QR Simple Bolivia o transferencia. Calcula al instante cuánto corresponde a cada barbero y cuánto queda neto para el salón.",
+      "Registra cada servicio cobrado en Efectivo, QR o tarjeta. Calcula al instante cuánto corresponde a cada barbero y cuánto queda neto para tu barbería.",
     highlights: [
       "Soporte nativo para pagos con QR Simple y Efectivo en Bs.",
       "Cálculo automático de comisiones por porcentaje configurable",
@@ -106,7 +106,7 @@ const FEATURE_SLIDES: FeatureSlide[] = [
     badge: "Módulo 05 • Decisiones con Datos Reales",
     title: "Reportes de Ingresos, Horas Pico y Servicios Estrella",
     description:
-      "Visualiza en tiempo real qué horarios tienen mayor demanda, cuáles son tus rituales más rentables y cómo evolucionan tus ingresos semana a semana en Bolivianos.",
+      "Visualiza en tiempo real qué horarios tienen mayor demanda, cuáles son tus horarios más rentables y cómo evolucionan tus ingresos semana a semana.",
     highlights: [
       "Mapa de calor de horas pico y demanda por día",
       "Ranking de servicios más solicitados y ticket promedio en Bs.",
@@ -235,16 +235,15 @@ export function PlatformFeaturesCarousel() {
               <button
                 key={slide.id}
                 onClick={() => changeSlide(idx)}
-                className={`relative overflow-hidden shrink-0 sm:shrink px-4 py-3 rounded-xl border text-left active:scale-[0.97] transition-[transform,border-color,background-color] duration-200 cursor-pointer group ${
-                  isActive
-                    ? "bg-[#171923] border-[#d4af37]/50 shadow-lg shadow-black/40"
-                    : "bg-[#101219]/80 border-white/[0.06] hover:border-white/15 hover:bg-[#141720]"
-                }`}
+                className={`relative overflow-hidden shrink-0 sm:shrink px-4 py-3 rounded-xl border text-left active:scale-[0.97] transition-[transform,border-color,background-color] duration-200 cursor-pointer group ${isActive
+                  ? "bg-[#171923] border-[#d4af37]/50 shadow-lg shadow-black/40"
+                  : "bg-[#101219]/80 border-white/[0.06] hover:border-white/15 hover:bg-[#141720]"
+                  }`}
               >
                 {/* Bottom progress bar on active tab */}
                 {isActive && (
                   <span
-                    key={`${slide.id}-${ isPaused ? "paused" : "playing" }`}
+                    key={`${slide.id}-${isPaused ? "paused" : "playing"}`}
                     style={{
                       animation: isPaused
                         ? "none"
@@ -256,26 +255,23 @@ export function PlatformFeaturesCarousel() {
 
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span
-                    className={`text-[10px] font-mono font-bold tracking-wider ${
-                      isActive ? "text-[#f3be65]" : "text-neutral-500"
-                    }`}
+                    className={`text-[10px] font-mono font-bold tracking-wider ${isActive ? "text-[#f3be65]" : "text-neutral-500"
+                      }`}
                   >
                     {slide.step}
                   </span>
                   <Icon
-                    className={`w-4 h-4 transition-colors duration-200 ${
-                      isActive
-                        ? "text-[#f3be65]"
-                        : "text-neutral-500 group-hover:text-neutral-300"
-                    }`}
+                    className={`w-4 h-4 transition-colors duration-200 ${isActive
+                      ? "text-[#f3be65]"
+                      : "text-neutral-500 group-hover:text-neutral-300"
+                      }`}
                   />
                 </div>
                 <p
-                  className={`text-xs font-semibold truncate transition-colors duration-200 ${
-                    isActive
-                      ? "text-white"
-                      : "text-neutral-400 group-hover:text-neutral-200"
-                  }`}
+                  className={`text-xs font-semibold truncate transition-colors duration-200 ${isActive
+                    ? "text-white"
+                    : "text-neutral-400 group-hover:text-neutral-200"
+                    }`}
                 >
                   {slide.tabLabel}
                 </p>
@@ -431,7 +427,7 @@ export function PlatformFeaturesCarousel() {
                     </div>
                     <div className="grid grid-cols-2 gap-2.5">
                       <div className="p-3 rounded-xl bg-[#131620] border border-white/[0.05]">
-                        <span className="text-[10px] text-neutral-400">QR Simple Bolivia</span>
+                        <span className="text-[10px] text-neutral-400">QR</span>
                         <p className="text-sm font-bold text-[#f3be65] mt-0.5">Bs. 1.020,00</p>
                       </div>
                       <div className="p-3 rounded-xl bg-[#131620] border border-white/[0.05]">
@@ -520,11 +516,10 @@ export function PlatformFeaturesCarousel() {
                         <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
                           <div
                             style={{ height: `${h}%` }}
-                            className={`w-full rounded-t-md transition-all duration-500 ${
-                              h >= 90
-                                ? "bg-gradient-to-t from-[#d4af37] to-[#f3be65] shadow-[0_0_10px_rgba(243,190,101,0.4)]"
-                                : "bg-white/15"
-                            }`}
+                            className={`w-full rounded-t-md transition-all duration-500 ${h >= 90
+                              ? "bg-gradient-to-t from-[#d4af37] to-[#f3be65] shadow-[0_0_10px_rgba(243,190,101,0.4)]"
+                              : "bg-white/15"
+                              }`}
                           />
                         </div>
                       ))}
@@ -551,11 +546,10 @@ export function PlatformFeaturesCarousel() {
                   key={s.id}
                   onClick={() => changeSlide(idx)}
                   aria-label={`Ir a ${s.tabLabel}`}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === activeIndex
-                      ? "w-7 bg-[#f3be65]"
-                      : "w-2 bg-white/20 hover:bg-white/40"
-                  }`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${idx === activeIndex
+                    ? "w-7 bg-[#f3be65]"
+                    : "w-2 bg-white/20 hover:bg-white/40"
+                    }`}
                 />
               ))}
             </div>
@@ -583,3 +577,4 @@ export function PlatformFeaturesCarousel() {
     </section>
   );
 }
+
