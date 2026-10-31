@@ -644,12 +644,12 @@ h3,
 }
 
 .animate-razor-tl-to-br {
-  animation: razorBladeSweepTLtoBR 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: razorBladeSweepTLtoBR 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: top, left, opacity;
 }
 
 .animate-content-tl-to-br {
-  animation: contentRevealTLtoBR 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: contentRevealTLtoBR 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity, filter;
 }
 
@@ -690,12 +690,12 @@ h3,
 }
 
 .animate-razor-tr-to-bl {
-  animation: razorBladeSweepTRtoBL 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: razorBladeSweepTRtoBL 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: top, left, opacity;
 }
 
 .animate-content-tr-to-bl {
-  animation: contentRevealTRtoBL 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: contentRevealTRtoBL 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity, filter;
 }
 
