@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { startGlobalLoader } from "@/components/GlobalPageLoader";
 
 interface AdminHeaderProps {
   onToggleSidebar?: () => void;
@@ -24,7 +26,12 @@ export function AdminHeader({
   adminName = "Carlos M.",
   salonName = "Galanor Studio",
 }: AdminHeaderProps) {
+  const router = useRouter();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
   const [notifications, setNotifications] = useState<NotificationItem[]>([
     {
       id: "notif-1",
@@ -61,18 +68,31 @@ export function AdminHeader({
     },
   ]);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Close dropdown on outside click
+  // Close popovers on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (dropdownRef.current && !dropdownRef.current.contains(target)) {
         setNotificationsOpen(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
+        setUserMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const handleLogout = async () => {
+    setUserMenuOpen(false);
+    startGlobalLoader("Cerrando sesión de forma segura...");
+    try {
+      await fetch("/api/auth", { method: "DELETE" });
+    } catch {
+      // Ignore network errors on logout
+    }
+    router.push("/login");
+  };
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
@@ -244,20 +264,82 @@ export function AdminHeader({
 
         <div className="h-6 w-[1px] bg-[#4f4537]/30 hidden sm:block"></div>
 
-        {/* User Profile */}
-        <div className="flex items-center gap-2 sm:pl-1">
-          <div className="w-8 h-8 rounded-full bg-[#f3be65] flex items-center justify-center text-[#432c00] font-bold text-xs shadow-md shadow-[#f3be65]/20">
-            <span className="material-symbols-outlined text-[18px]">person</span>
-          </div>
-          <div className="hidden sm:flex flex-col text-left">
-            <span className="text-xs font-semibold text-[#e5e1e4] leading-tight">
-              {adminName}
+        {/* User Profile Menu */}
+        <div ref={userMenuRef} className="relative">
+          <button
+            onClick={() => setUserMenuOpen(!userMenuOpen)}
+            className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl transition-all cursor-pointer select-none active:scale-95 ${
+              userMenuOpen
+                ? "bg-[#201f21] border border-[#f3be65]/40"
+                : "hover:bg-white/[0.04] border border-transparent"
+            }`}
+          >
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#d4a24c] to-[#f3be65] flex items-center justify-center text-[#432c00] font-bold text-xs shadow-md shadow-[#f3be65]/20 shrink-0">
+              <span className="material-symbols-outlined text-[18px]">person</span>
+            </div>
+            <div className="hidden sm:flex flex-col text-left">
+              <span className="text-xs font-semibold text-[#e5e1e4] leading-tight">
+                {adminName}
+              </span>
+              <span className="text-[10px] text-[#f3be65] flex items-center gap-1 leading-tight font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65]"></span>
+                Dueño
+              </span>
+            </div>
+            <span
+              className={`material-symbols-outlined text-[16px] text-neutral-400 transition-transform duration-200 hidden sm:block ${
+                userMenuOpen ? "rotate-180 text-[#f3be65]" : ""
+              }`}
+            >
+              expand_more
             </span>
-            <span className="text-[10px] text-[#f3be65] flex items-center gap-1 leading-tight font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65]"></span>
-              Owner
-            </span>
-          </div>
+          </button>
+
+          {/* User Dropdown Popover */}
+          {userMenuOpen && (
+            <div className="animate-modal-pop absolute right-0 mt-3 w-64 rounded-2xl bg-[#14151a]/98 border border-[#d4a24c]/35 shadow-[0_20px_50px_rgba(0,0,0,0.95)] backdrop-blur-2xl z-50 p-2 overflow-hidden">
+              {/* Top Gold Specular Line */}
+              <div className="pointer-events-none absolute top-0 left-6 right-6 h-[1.5px] bg-gradient-to-r from-transparent via-[#f3be65]/70 to-transparent" />
+
+              {/* Header: Only Dueño & Barbershop Name (NO email) */}
+              <div className="p-3 pb-2.5">
+                <p className="text-xs font-bold text-white tracking-tight truncate">
+                  {adminName}
+                </p>
+                <div className="flex items-center gap-1.5 text-[11px] text-[#f3be65] font-medium mt-0.5 truncate">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] shrink-0" />
+                  <span className="truncate">Dueño • {salonName}</span>
+                </div>
+              </div>
+
+              <div className="h-px bg-white/[0.06] my-1" />
+
+              {/* Option 1: Ajustes */}
+              <Link
+                href="/admin/configuracion"
+                onClick={() => setUserMenuOpen(false)}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-200 hover:text-white hover:bg-white/[0.05] transition-colors group cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px] text-neutral-400 group-hover:text-[#f3be65] transition-colors">
+                  settings
+                </span>
+                <span>Ajustes</span>
+              </Link>
+
+              <div className="h-px bg-white/[0.06] my-1" />
+
+              {/* Option 2: Cerrar Sesión */}
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors group cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px] text-red-400/80 group-hover:text-red-300 transition-colors">
+                  logout
+                </span>
+                <span>Cerrar Sesión</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>
