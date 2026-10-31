@@ -169,9 +169,17 @@ export function AdminHeader({
             </span>
           )}
 
-          {/* Notifications Dropdown Card */}
+          {/* Mobile Dimming Backdrop Overlay */}
           {notificationsOpen && (
-            <div className="animate-modal-pop absolute right-0 mt-3 w-80 sm:w-96 rounded-2xl bg-[#14151a]/98 border border-[#d4a24c]/35 shadow-[0_20px_50px_rgba(0,0,0,0.95)] backdrop-blur-2xl z-50 overflow-hidden">
+            <div
+              onClick={() => setNotificationsOpen(false)}
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 sm:hidden animate-fade-in"
+            />
+          )}
+
+          {/* Notifications Dropdown Card (Responsive Mobile Top Drawer + Desktop Popover) */}
+          {notificationsOpen && (
+            <div className="animate-modal-pop fixed top-[68px] left-3 right-3 sm:left-auto sm:right-0 sm:top-full sm:mt-3 sm:w-96 rounded-2xl bg-[#14151a]/98 border border-[#d4a24c]/35 shadow-[0_20px_50px_rgba(0,0,0,0.95)] backdrop-blur-2xl z-50 overflow-hidden">
               {/* Top Gold Hairline */}
               <div className="pointer-events-none absolute top-0 left-6 right-6 h-[1.5px] bg-gradient-to-r from-transparent via-[#f3be65]/70 to-transparent" />
 
@@ -295,9 +303,17 @@ export function AdminHeader({
             </span>
           </button>
 
+          {/* Mobile Dimming Backdrop Overlay */}
+          {userMenuOpen && (
+            <div
+              onClick={() => setUserMenuOpen(false)}
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 sm:hidden animate-fade-in"
+            />
+          )}
+
           {/* User Dropdown Popover */}
           {userMenuOpen && (
-            <div className="animate-modal-pop absolute right-0 mt-3 w-64 rounded-2xl bg-[#14151a]/98 border border-[#d4a24c]/35 shadow-[0_20px_50px_rgba(0,0,0,0.95)] backdrop-blur-2xl z-50 p-2 overflow-hidden">
+            <div className="animate-modal-pop fixed top-[68px] right-3 w-[calc(100vw-24px)] max-w-[280px] sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-64 rounded-2xl bg-[#14151a]/98 border border-[#d4a24c]/35 shadow-[0_20px_50px_rgba(0,0,0,0.95)] backdrop-blur-2xl z-50 p-2 overflow-hidden">
               {/* Top Gold Specular Line */}
               <div className="pointer-events-none absolute top-0 left-6 right-6 h-[1.5px] bg-gradient-to-r from-transparent via-[#f3be65]/70 to-transparent" />
 
