@@ -41,12 +41,26 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const todayRevenue = appointments
-    .filter((a) => a.status === "confirmed" || a.status === "completed")
-    .reduce((acc, curr) => acc + curr.price, 0);
+  const isToday = (dateStr?: string) => {
+    if (!dateStr) return true;
+    const lower = dateStr.trim().toLowerCase();
+    if (lower === "hoy" || lower === "today") return true;
+    const now = new Date();
+    const localIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const utcIso = now.toISOString().slice(0, 10);
+    return dateStr.startsWith(localIso) || dateStr.startsWith(utcIso);
+  };
 
-  const completedCount = appointments.filter((a) => a.status === "completed").length;
-  const activeCount = appointments.filter((a) => a.status === "confirmed").length;
+  const todayAppointments = appointments.filter((a) => isToday(a.date));
+
+  const todayRevenue = todayAppointments
+    .filter((a) => a.status === "confirmed" || a.status === "completed")
+    .reduce((acc, curr) => acc + (Number(curr.price) || 0), 0);
+
+  const completedCount = todayAppointments.filter((a) => a.status === "completed").length;
+  const pendingCount = todayAppointments.filter(
+    (a) => a.status === "confirmed" || a.status === "pending"
+  ).length;
 
   return (
     <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
@@ -56,10 +70,6 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-2">
             <span className="text-xs uppercase tracking-widest text-[#f3be65] font-semibold">
               Resumen General
-            </span>
-            <span className="text-[#9c8f7e] text-xs">•</span>
-            <span className="text-xs text-[#9c8f7e] uppercase tracking-wider">
-              Caja Principal #01
             </span>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#e5e1e4] tracking-tight mt-1">
@@ -116,7 +126,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
-              {appointments.length}
+              {todayAppointments.length}
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#f3be65] text-[11px] font-semibold">
               <span className="material-symbols-outlined text-[13px]">arrow_upward</span>
@@ -124,7 +134,14 @@ export default function AdminDashboardPage() {
             </span>
           </div>
           <div className="mt-3 w-full bg-[#353437] h-1.5 rounded-full overflow-hidden">
-            <div className="bg-[#f3be65] h-full rounded-full transition-all duration-700" style={{ width: "78%" }}></div>
+            <div
+              className="bg-[#f3be65] h-full rounded-full transition-all duration-700"
+              style={{
+                width: todayAppointments.length > 0
+                  ? `${Math.min(100, Math.round((completedCount / todayAppointments.length) * 100))}%`
+                  : "0%",
+              }}
+            ></div>
           </div>
         </div>
 
@@ -149,55 +166,61 @@ export default function AdminDashboardPage() {
           </div>
           <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#f3be65]"></span>
-            Meta estimada alcanzada al 92%
+            Comparativa respecto al día de ayer
           </p>
         </div>
 
-        {/* KPI 3: Clientes atendidos */}
+        {/* KPI 3: Cortes Atendidos */}
         <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#ffb77b]/40 transition-all duration-300 group">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
               Cortes Atendidos
             </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#ffb77b]">
-              <span className="material-symbols-outlined text-[19px]">group</span>
+            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#ffb77b] shadow-[0_0_12px_rgba(255,183,123,0.15)]">
+              <span className="material-symbols-outlined text-[19px]">content_cut</span>
             </div>
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
               {completedCount}
             </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#201f21] text-[#d3c4b2] text-[11px] font-medium">
-              {activeCount} en espera
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#22c55e] text-[11px] font-semibold border border-[#22c55e]/20">
+              <span className="material-symbols-outlined text-[13px]">check_circle</span>
+              Completados
             </span>
           </div>
           <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ffb77b]"></span>
-            Turno tarde con alta demanda
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+            {completedCount === 1 ? "1 corte finalizado hoy" : `${completedCount} cortes finalizados hoy`}
           </p>
         </div>
 
-        {/* KPI 4: Tasa de ocupación */}
+        {/* KPI 4: Cortes agendados pendientes del día */}
         <div className="relative overflow-hidden rounded-2xl bg-[#1b1b1d] p-5 border border-[#4f4537]/30 shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:border-[#f3be65]/40 transition-all duration-300 group">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium">
-              Tasa de ocupación
+            <span
+              className="text-xs uppercase tracking-wider text-[#9c8f7e] font-medium truncate"
+              title="Cortes agendados pendientes del día"
+            >
+              Cortes agendados pendientes del día
             </span>
-            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#f3be65]">
-              <span className="material-symbols-outlined text-[19px]">pie_chart</span>
+            <div className="w-9 h-9 rounded-xl bg-[#201f21] flex items-center justify-center text-[#f3be65] shadow-[0_0_12px_rgba(212,162,76,0.15)] flex-shrink-0">
+              <span className="material-symbols-outlined text-[19px]">pending_actions</span>
             </div>
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-display text-3xl text-[#e5e1e4] font-semibold tracking-tight">
-              84%
+              {pendingCount}
             </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#201f21] text-[#f3be65] text-[11px] font-semibold">
-              4/5 Puestos
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201f21] text-[#ffb77b] text-[11px] font-semibold border border-[#ffb77b]/20">
+              <span className="material-symbols-outlined text-[13px]">schedule</span>
+              Por atender
             </span>
           </div>
-          <div className="mt-3 w-full bg-[#353437] h-1.5 rounded-full overflow-hidden">
-            <div className="bg-[#ffb77b] h-full rounded-full transition-all duration-700" style={{ width: "84%" }}></div>
-          </div>
+          <p className="text-[11px] text-[#9c8f7e] mt-2.5 flex items-center gap-1.5">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ffb77b]"></span>
+            {pendingCount === 1 ? "1 cita programada por atender" : `${pendingCount} citas programadas por atender`}
+          </p>
         </div>
       </div>
 
@@ -273,7 +296,7 @@ export default function AdminDashboardPage() {
       <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-[#4f4537]/20 flex items-center justify-between">
           <h3 className="font-display text-base font-semibold text-[#e5e1e4]">
-            Turnos del Día ({appointments.length})
+            Turnos del Día ({todayAppointments.length})
           </h3>
           <Link
             href="/admin/agenda"
@@ -284,7 +307,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="divide-y divide-[#4f4537]/20">
-          {appointments.slice(0, 6).map((apt) => (
+          {todayAppointments.slice(0, 6).map((apt) => (
             <div
               key={apt.id}
               className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#201f21]/50 transition-colors"
