@@ -157,15 +157,15 @@ export default function AdminDashboardPage() {
         {/* Golden Razor Shimmer Blade (Leading Edge Line) */}
         {transitionDirection && (
           <div
-            key={`blade-${activeTab}`}
+            key={`blade-${activeTab}-${transitionDirection}`}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+            className="pointer-events-none absolute inset-0 z-40 overflow-hidden"
           >
             <div
-              className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350%] h-[2px] bg-gradient-to-r from-transparent via-[#f3be65] to-transparent shadow-[0_0_18px_3px_rgba(243,190,101,0.8),0_0_36px_6px_rgba(255,183,123,0.35)] ${
+              className={`absolute w-[250%] h-[3px] -left-[75%] -top-[50%] bg-gradient-to-r from-transparent via-[#f3be65] to-transparent shadow-[0_0_24px_4px_rgba(243,190,101,0.95),0_0_48px_8px_rgba(255,183,123,0.5)] ${
                 transitionDirection === "tl-to-br"
-                  ? "animate-razor-tl-to-br"
-                  : "animate-razor-tr-to-bl"
+                  ? "-rotate-45 animate-razor-tl-to-br"
+                  : "rotate-45 animate-razor-tr-to-bl"
               }`}
             />
           </div>
@@ -175,9 +175,9 @@ export default function AdminDashboardPage() {
           key={`${activeTab}-${transitionDirection || "initial"}`}
           className={`space-y-6 ${
             transitionDirection === "tl-to-br"
-              ? "animate-diagonal-tl-to-br"
+              ? "animate-content-tl-to-br"
               : transitionDirection === "tr-to-bl"
-              ? "animate-diagonal-tr-to-bl"
+              ? "animate-content-tr-to-bl"
               : "animate-fade-in"
           }`}
         >
