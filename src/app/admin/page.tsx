@@ -108,22 +108,28 @@ export default function AdminDashboardPage() {
 
         {/* Quick action shortcuts */}
         <div className="flex items-center gap-3 self-start md:self-auto">
-          <div className="inline-flex p-1 bg-[#201f21] rounded-xl border border-[#4f4537]/20">
+          <div className="inline-flex p-1 bg-[#201f21] rounded-xl border border-[#4f4537]/25 shadow-inner" role="tablist" aria-label="Modo de visualización del dashboard">
             <button
+              role="tab"
+              aria-selected={activeTab === "salon"}
               onClick={() => setActiveTab("salon")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${activeTab === "salon"
-                  ? "bg-[#2a2a2c] text-[#f3be65] shadow-sm font-semibold"
-                  : "text-[#d3c4b2] hover:text-[#e5e1e4]"
-                }`}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+                activeTab === "salon"
+                  ? "bg-[#2a2a2c] text-[#f3be65] shadow-sm font-semibold border border-[#f3be65]/20"
+                  : "text-[#d3c4b2] hover:text-[#e5e1e4] hover:bg-[#252426]"
+              }`}
             >
               Vista Salón
             </button>
             <button
+              role="tab"
+              aria-selected={activeTab === "metrics"}
               onClick={() => setActiveTab("metrics")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${activeTab === "metrics"
-                  ? "bg-[#2a2a2c] text-[#f3be65] shadow-sm font-semibold"
-                  : "text-[#d3c4b2] hover:text-[#e5e1e4]"
-                }`}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+                activeTab === "metrics"
+                  ? "bg-[#2a2a2c] text-[#f3be65] shadow-sm font-semibold border border-[#f3be65]/20"
+                  : "text-[#d3c4b2] hover:text-[#e5e1e4] hover:bg-[#252426]"
+              }`}
             >
               Métricas
             </button>
@@ -131,7 +137,7 @@ export default function AdminDashboardPage() {
 
           <Link
             href="/admin/agenda?nueva=1"
-            className="flex items-center gap-2 h-10 px-4 rounded-xl bg-[#d4a24c] hover:bg-[#f3be65] text-[#432c00] text-xs sm:text-sm font-semibold transition-all duration-300 shadow-[0_0_20px_-4px_rgba(212,162,76,0.35)]"
+            className="flex items-center gap-2 h-10 px-4 rounded-xl bg-[#d4a24c] hover:bg-[#f3be65] text-[#432c00] text-xs sm:text-sm font-semibold transition-all duration-300 active:scale-[0.98] shadow-[0_0_20px_-4px_rgba(212,162,76,0.35)]"
           >
             <span className="material-symbols-outlined text-[19px]">add</span>
             <span>Nueva Cita</span>
@@ -139,8 +145,10 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* DYNAMIC TOP 4 KPI CARDS ("Siempre 4") */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Dynamic Content Area (Atelier Luxury Lens Blur-Fade Transition) */}
+      <div key={activeTab} className="space-y-6 animate-tab-blur-fade">
+        {/* DYNAMIC TOP 4 KPI CARDS ("Siempre 4") */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {activeTab === "salon" ? (
           <>
             {/* KPI 1: Reservas hoy */}
@@ -365,28 +373,29 @@ export default function AdminDashboardPage() {
         )}
       </div>
 
-      {/* Dynamic Tab Switcher Content */}
-      {activeTab === "salon" ? (
-        <div className="space-y-6 animate-fade-in">
-          {/* Salón Chairs & Live Stations Grouped */}
-          <LiveStations
+        {/* Dynamic Tab Switcher Content */}
+        {activeTab === "salon" ? (
+          <div className="space-y-6">
+            {/* Salón Chairs & Live Stations Grouped */}
+            <LiveStations
+              barbers={barbers}
+              appointments={todayAppointments}
+              onUpdateAppointmentStatus={handleUpdateStatus}
+            />
+
+            {/* Appointments List of the Day with filters and quick actions */}
+            <DayAppointments
+              appointments={todayAppointments}
+              onUpdateStatus={handleUpdateStatus}
+            />
+          </div>
+        ) : (
+          <DashboardMetrics
             barbers={barbers}
             appointments={todayAppointments}
-            onUpdateAppointmentStatus={handleUpdateStatus}
           />
-
-          {/* Appointments List of the Day with filters and quick actions */}
-          <DayAppointments
-            appointments={todayAppointments}
-            onUpdateStatus={handleUpdateStatus}
-          />
-        </div>
-      ) : (
-        <DashboardMetrics
-          barbers={barbers}
-          appointments={todayAppointments}
-        />
-      )}
+        )}
+      </div>
     </div>
   );
 }

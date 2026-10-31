@@ -97,7 +97,7 @@ export default function DashboardMetrics({
   );
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       {/* SECTION 1: 24h & Workday Timeline Grid (The polished user idea) */}
       <BarberTimeline barbers={barbers} appointments={appointments} />
 
