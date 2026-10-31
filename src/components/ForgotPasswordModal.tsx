@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { startGlobalLoader, stopGlobalLoader } from "@/components/GlobalPageLoader";
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -266,6 +267,7 @@ export function ForgotPasswordModal({
       const data = await res.json();
       if (data.success) {
         setStep("SUCCESS");
+        startGlobalLoader("Iniciando sesión segura en tu barbería...");
         // Automatically redirect to the admin panel after celebration
         setTimeout(() => {
           onClose();
@@ -273,6 +275,7 @@ export function ForgotPasswordModal({
         }, 1600);
       } else {
         setErrorMsg(data.error || "No se pudo actualizar la contraseña.");
+        stopGlobalLoader();
       }
     } catch {
       setErrorMsg("Error al conectar con el servidor.");
@@ -660,3 +663,4 @@ export function ForgotPasswordModal({
     </div>
   );
 }
+

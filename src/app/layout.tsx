@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import { GlobalPageLoader } from "@/components/GlobalPageLoader";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -44,6 +45,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#0e0e10] text-[#e5e1e4] antialiased selection:bg-[#d4a24c]/30 selection:text-[#f3be65]">
+        <GlobalPageLoader />
         {children}
       </body>
     </html>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { startGlobalLoader, stopGlobalLoader } from "@/components/GlobalPageLoader";
 
 export default function RegistroPage() {
   const router = useRouter();
@@ -19,6 +20,7 @@ export default function RegistroPage() {
     e.preventDefault();
     setErrorMsg("");
     setLoading(true);
+    startGlobalLoader("Creando entorno multi-tenant para tu barbería...");
 
     try {
       const res = await fetch("/api/auth/register", {
@@ -39,9 +41,11 @@ export default function RegistroPage() {
         router.push("/admin");
       } else {
         setErrorMsg(data.error || "Error al crear la cuenta");
+        stopGlobalLoader();
       }
     } catch {
       setErrorMsg("Error de red. Intenta nuevamente.");
+      stopGlobalLoader();
     } finally {
       setLoading(false);
     }

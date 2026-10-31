@@ -407,6 +407,202 @@ h3,
   animation: stepSlideIn 280ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
+/* =========================================================================
+   KINETIC LASER BAR CHOREOGRAPHY (Emil Kowalski 60fps GPU Pipeline)
+   Multi-Phase Convergence:
+   1. Center micro-line emerges
+   2. Left & Right wings slide in from edges
+   3. Center line expands with elastic pulse
+   4. Side wings expand to meet center
+   5. Full 100% neon confluence & fusion
+   ========================================================================= */
+
+@keyframes laserCenterPhase {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.4);
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+  30% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+  48% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(2.2);
+  }
+  68% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(2.6);
+  }
+  86% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(4.8);
+  }
+  96%, 100% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(5.6);
+  }
+}
+
+@keyframes laserLeftWingPhase {
+  0%, 14% {
+    opacity: 0;
+    transform: translateX(-120%) scaleX(0.6);
+  }
+  18% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+  }
+  48% {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+  }
+  68% {
+    opacity: 1;
+    transform: translateX(0) scaleX(2.4);
+  }
+  86% {
+    opacity: 1;
+    transform: translateX(0) scaleX(4.2);
+  }
+  96%, 100% {
+    opacity: 1;
+    transform: translateX(0) scaleX(5.2);
+  }
+}
+
+@keyframes laserRightWingPhase {
+  0%, 14% {
+    opacity: 0;
+    transform: translateX(120%) scaleX(0.6);
+  }
+  18% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+  }
+  48% {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+  }
+  68% {
+    opacity: 1;
+    transform: translateX(0) scaleX(2.4);
+  }
+  86% {
+    opacity: 1;
+    transform: translateX(0) scaleX(4.2);
+  }
+  96%, 100% {
+    opacity: 1;
+    transform: translateX(0) scaleX(5.2);
+  }
+}
+
+@keyframes laserFusionGlow {
+  0%, 75% {
+    opacity: 0;
+  }
+  84% {
+    opacity: 0.6;
+  }
+  94%, 100% {
+    opacity: 1;
+  }
+}
+
+.animate-laser-center {
+  animation: laserCenterPhase 2.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-laser-left {
+  animation: laserLeftWingPhase 2.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.animate-laser-right {
+  animation: laserRightWingPhase 2.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  transform-origin: right center;
+  will-change: transform, opacity;
+}
+
+.animate-laser-glow {
+  animation: laserFusionGlow 2.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* =========================================================================
+   DYNAMIC ISLAND CAPSULE (Raycast / Arc Atelier Style)
+   ========================================================================= */
+
+@keyframes islandCapsuleEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.92);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0px) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes islandCapsuleExit {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0px) scale(1);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.96);
+    filter: blur(3px);
+  }
+}
+
+@keyframes barberScissorsPulse {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-12deg) scale(1.08);
+  }
+  50% {
+    transform: rotate(0deg) scale(1.12);
+  }
+  75% {
+    transform: rotate(12deg) scale(1.08);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-island-enter {
+  animation: islandCapsuleEnter 320ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-island-exit {
+  animation: islandCapsuleExit 220ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.animate-scissors-pulse {
+  animation: barberScissorsPulse 2s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .animate-hero-reveal,

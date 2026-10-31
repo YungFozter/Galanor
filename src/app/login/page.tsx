@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ForgotPasswordModal } from "@/components/ForgotPasswordModal";
+import { startGlobalLoader, stopGlobalLoader } from "@/components/GlobalPageLoader";
 
 const LOGIN_EMBERS = [
   { left: "8%", top: "82%", size: "w-1 h-1", delay: "0.2s", duration: "7.1s" },
@@ -87,6 +88,7 @@ export default function LoginPage() {
     e.preventDefault();
     setErrorMsg("");
     setLoading(true);
+    startGlobalLoader("Accediendo al panel de tu barbería...");
 
     try {
       const res = await fetch("/api/auth", {
@@ -113,9 +115,11 @@ export default function LoginPage() {
         router.push("/admin");
       } else {
         setErrorMsg(data.error || "Credenciales incorrectas");
+        stopGlobalLoader();
       }
     } catch {
       setErrorMsg("Error de red. Intenta nuevamente.");
+      stopGlobalLoader();
     } finally {
       setLoading(false);
     }
