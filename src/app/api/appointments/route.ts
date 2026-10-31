@@ -56,7 +56,7 @@ export async function GET(request: Request) {
           FROM appointments a
           LEFT JOIN services s ON a.service_id = s.id
           LEFT JOIN barbers b ON a.barber_id = b.id
-          WHERE a.tenant_id = ${tenantId} OR a.tenant_id = 'tenant-galanor'
+          WHERE a.tenant_id = ${tenantId}
           ORDER BY a.created_at DESC
         `;
 
@@ -160,7 +160,7 @@ export async function PATCH(request: Request) {
       await sql`
         UPDATE appointments
         SET status = ${status}
-        WHERE id = ${id} AND (tenant_id = ${tenantId} OR tenant_id = 'tenant-galanor')
+        WHERE id = ${id} AND tenant_id = ${tenantId}
       `;
     }
 

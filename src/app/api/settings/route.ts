@@ -22,7 +22,7 @@ export async function GET() {
     const tenantRows = await sql`
       SELECT id, slug, name, phone, address, city, chairs_count as "chairsCount"
       FROM tenants
-      WHERE id = ${tenantId} OR id = 'tenant-galanor'
+      WHERE id = ${tenantId}
       LIMIT 1
     `;
 
@@ -35,7 +35,7 @@ export async function GET() {
         close_time as "closeTime", 
         is_closed as "isClosed"
       FROM business_hours
-      WHERE tenant_id = ${tenantId} OR tenant_id = 'tenant-galanor'
+      WHERE tenant_id = ${tenantId}
       ORDER BY 
         CASE WHEN day_of_week = 0 THEN 7 ELSE day_of_week END ASC
     `;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Appointment, Barber } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
 import LiveStations from "@/components/admin/LiveStations";
+import DayAppointments from "@/components/admin/DayAppointments";
 
 export default function AdminDashboardPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -83,21 +84,19 @@ export default function AdminDashboardPage() {
           <div className="inline-flex p-1 bg-[#201f21] rounded-xl border border-[#4f4537]/20">
             <button
               onClick={() => setActiveTab("salon")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                activeTab === "salon"
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${activeTab === "salon"
                   ? "bg-[#2a2a2c] text-[#f3be65] shadow-sm font-semibold"
                   : "text-[#d3c4b2] hover:text-[#e5e1e4]"
-              }`}
+                }`}
             >
               Vista Salón
             </button>
             <button
               onClick={() => setActiveTab("metrics")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                activeTab === "metrics"
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${activeTab === "metrics"
                   ? "bg-[#2a2a2c] text-[#f3be65] shadow-sm font-semibold"
                   : "text-[#d3c4b2] hover:text-[#e5e1e4]"
-              }`}
+                }`}
             >
               Métricas
             </button>
@@ -232,74 +231,11 @@ export default function AdminDashboardPage() {
         onUpdateAppointmentStatus={handleUpdateStatus}
       />
 
-      {/* Appointments List of the Day */}
-      <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-[#4f4537]/20 flex items-center justify-between">
-          <h3 className="font-display text-base font-semibold text-[#e5e1e4]">
-            Turnos del Día ({todayAppointments.length})
-          </h3>
-          <Link
-            href="/admin/agenda"
-            className="text-xs text-[#f3be65] hover:underline flex items-center gap-1"
-          >
-            Ver calendario completo →
-          </Link>
-        </div>
-
-        <div className="divide-y divide-[#4f4537]/20">
-          {todayAppointments.slice(0, 6).map((apt) => (
-            <div
-              key={apt.id}
-              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#201f21]/50 transition-colors"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-14 text-center font-mono font-bold text-sm text-[#f3be65] bg-[#131315] py-2 rounded-lg border border-[#4f4537]/20">
-                  {apt.time}
-                </div>
-                <div>
-                  <div className="font-semibold text-[#e5e1e4] text-sm">{apt.clientName}</div>
-                  <div className="text-xs text-[#9c8f7e] flex items-center gap-2 mt-0.5">
-                    <span>{apt.serviceName}</span>
-                    <span>•</span>
-                    <span className="text-[#d3c4b2]">{apt.barberName}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between sm:justify-end gap-3">
-                <span className="font-bold text-[#e5e1e4] text-sm">
-                  {formatPrice(apt.price)}
-                </span>
-
-                <span
-                  className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium ${
-                    apt.status === "confirmed"
-                      ? "bg-[#22c55e]/15 text-[#22c55e] border border-[#22c55e]/30"
-                      : apt.status === "completed"
-                      ? "bg-[#3b82f6]/15 text-[#60a5fa] border border-[#3b82f6]/30"
-                      : "bg-[#ef4444]/15 text-[#f87171] border border-[#ef4444]/30"
-                  }`}
-                >
-                  {apt.status === "confirmed"
-                    ? "Confirmada"
-                    : apt.status === "completed"
-                    ? "Atendida"
-                    : "Cancelada"}
-                </span>
-
-                {apt.status === "confirmed" && (
-                  <button
-                    onClick={() => handleUpdateStatus(apt.id, "completed")}
-                    className="px-2.5 py-1 rounded-lg bg-[#22c55e]/15 text-[#22c55e] hover:bg-[#22c55e]/25 text-xs font-semibold transition-colors"
-                  >
-                    Atender
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Appointments List of the Day with filters and quick actions */}
+      <DayAppointments
+        appointments={todayAppointments}
+        onUpdateStatus={handleUpdateStatus}
+      />
     </div>
   );
 }

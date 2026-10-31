@@ -25,7 +25,7 @@ export async function GET() {
         last_visit as "lastVisit", 
         notes 
       FROM clients 
-      WHERE tenant_id = ${tenantId} OR tenant_id = 'tenant-galanor'
+      WHERE tenant_id = ${tenantId}
       ORDER BY total_visits DESC
     `;
 

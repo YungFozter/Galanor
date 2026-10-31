@@ -28,11 +28,15 @@ export async function GET(request: Request) {
         bio,
         commission_rate as "commissionRate"
       FROM barbers 
-      WHERE tenant_id = ${tenantId} OR tenant_id = 'tenant-galanor'
+      WHERE tenant_id = ${tenantId}
       ORDER BY rating DESC
     `;
 
-    if (!Array.isArray(rows) || rows.length === 0) {
+    if (!Array.isArray(rows)) {
+      return NextResponse.json(tenantId === "tenant-galanor" ? MOCK_BARBERS : []);
+    }
+
+    if (rows.length === 0 && tenantId === "tenant-galanor") {
       return NextResponse.json(MOCK_BARBERS);
     }
 

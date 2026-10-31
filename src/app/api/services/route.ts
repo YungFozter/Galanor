@@ -25,11 +25,15 @@ export async function GET(request: Request) {
         category, 
         popular 
       FROM services 
-      WHERE tenant_id = ${tenantId} OR tenant_id = 'tenant-galanor'
+      WHERE tenant_id = ${tenantId}
       ORDER BY price ASC
     `;
 
-    if (!Array.isArray(rows) || rows.length === 0) {
+    if (!Array.isArray(rows)) {
+      return NextResponse.json(tenantId === "tenant-galanor" ? MOCK_SERVICES : []);
+    }
+
+    if (rows.length === 0 && tenantId === "tenant-galanor") {
       return NextResponse.json(MOCK_SERVICES);
     }
 
