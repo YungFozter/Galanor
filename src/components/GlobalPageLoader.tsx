@@ -39,18 +39,23 @@ function LoaderContent() {
       finishTimerRef.current = null;
     }
 
-    setState({
-      isLoading: true,
-      isFinishing: false,
-      showCapsule: false,
-      message: customMessage || "Cargando Galanor BarberOS...",
+    setState((prev) => {
+      const isAlreadyLoading = prev.isLoading;
+      return {
+        isLoading: true,
+        isFinishing: false,
+        showCapsule: isAlreadyLoading ? prev.showCapsule : false,
+        message: customMessage || "Cargando Galanor BarberOS...",
+      };
     });
 
-    // Threshold timer: only show capsule if operation takes > 280ms
-    if (thresholdTimerRef.current) clearTimeout(thresholdTimerRef.current);
-    thresholdTimerRef.current = setTimeout(() => {
-      setState((prev) => (prev.isLoading ? { ...prev, showCapsule: true } : prev));
-    }, 280);
+    // Threshold timer: only start countdown if capsule isn't already visible
+    if (!state.showCapsule) {
+      if (thresholdTimerRef.current) clearTimeout(thresholdTimerRef.current);
+      thresholdTimerRef.current = setTimeout(() => {
+        setState((prev) => (prev.isLoading ? { ...prev, showCapsule: true } : prev));
+      }, 280);
+    }
   };
 
   // Complete / stop loader
@@ -238,3 +243,4 @@ export function GlobalPageLoader() {
     </Suspense>
   );
 }
+

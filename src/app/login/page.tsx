@@ -99,6 +99,11 @@ export default function LoginPage() {
 
       const data = await res.json();
       if (data.success) {
+        // Pausa deliberada para apreciar la Línea Láser Dorada y la Cápsula Flotante (Emil Kowalski Design)
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        startGlobalLoader("Credenciales verificadas · Sincronizando barbería...");
+        await new Promise((resolve) => setTimeout(resolve, 1400));
+
         try {
           if (rememberMe) {
             localStorage.setItem("galanor_remember_me", "true");
