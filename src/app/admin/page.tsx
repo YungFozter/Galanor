@@ -12,6 +12,19 @@ export default function AdminDashboardPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
   const [activeTab, setActiveTab] = useState<"salon" | "metrics">("salon");
+  const [transitionDirection, setTransitionDirection] = useState<"tl-to-br" | "tr-to-bl" | null>(null);
+
+  const handleSwitchToSalon = () => {
+    if (activeTab === "salon") return;
+    setTransitionDirection("tr-to-bl");
+    setActiveTab("salon");
+  };
+
+  const handleSwitchToMetrics = () => {
+    if (activeTab === "metrics") return;
+    setTransitionDirection("tl-to-br");
+    setActiveTab("metrics");
+  };
 
   useEffect(() => {
     async function fetchData() {
@@ -110,8 +123,8 @@ export default function AdminDashboardPage() {
         <div className="flex items-center gap-3 self-start md:self-auto">
           <div className="inline-flex p-1 bg-[#201f21] rounded-xl border border-[#4f4537]/20">
             <button
-              onClick={() => setActiveTab("salon")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${activeTab === "salon"
+              onClick={handleSwitchToSalon}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${activeTab === "salon"
                   ? "bg-[#2a2a2c] text-[#f3be65] shadow-sm font-semibold"
                   : "text-[#d3c4b2] hover:text-[#e5e1e4]"
                 }`}
@@ -119,8 +132,8 @@ export default function AdminDashboardPage() {
               Vista Salón
             </button>
             <button
-              onClick={() => setActiveTab("metrics")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${activeTab === "metrics"
+              onClick={handleSwitchToMetrics}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${activeTab === "metrics"
                   ? "bg-[#2a2a2c] text-[#f3be65] shadow-sm font-semibold"
                   : "text-[#d3c4b2] hover:text-[#e5e1e4]"
                 }`}
@@ -139,8 +152,35 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Dynamic Content Area (Smooth Fade & Rise Transition - Opción 1) */}
-      <div key={activeTab} className="space-y-6 animate-tab-fade-rise">
+      {/* Dynamic Content Area with Directional Diagonal Razor Sweep */}
+      <div className="relative">
+        {/* Golden Razor Shimmer Blade (Leading Edge Line) */}
+        {transitionDirection && (
+          <div
+            key={`blade-${activeTab}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+          >
+            <div
+              className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350%] h-[2px] bg-gradient-to-r from-transparent via-[#f3be65] to-transparent shadow-[0_0_18px_3px_rgba(243,190,101,0.8),0_0_36px_6px_rgba(255,183,123,0.35)] ${
+                transitionDirection === "tl-to-br"
+                  ? "animate-razor-tl-to-br"
+                  : "animate-razor-tr-to-bl"
+              }`}
+            />
+          </div>
+        )}
+
+        <div
+          key={`${activeTab}-${transitionDirection || "initial"}`}
+          className={`space-y-6 ${
+            transitionDirection === "tl-to-br"
+              ? "animate-diagonal-tl-to-br"
+              : transitionDirection === "tr-to-bl"
+              ? "animate-diagonal-tr-to-bl"
+              : "animate-fade-in"
+          }`}
+        >
         {/* DYNAMIC TOP 4 KPI CARDS ("Siempre 4") */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {activeTab === "salon" ? (
@@ -389,6 +429,7 @@ export default function AdminDashboardPage() {
             appointments={todayAppointments}
           />
         )}
+        </div>
       </div>
     </div>
   );
