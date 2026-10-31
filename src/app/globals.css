@@ -603,29 +603,25 @@ h3,
   will-change: transform;
 }
 
-/* Luxury Lens Blur-Fade Transition for Tab Content */
-@keyframes atelierBlurFade {
+/* Smooth Fade & Rise Transition for Dynamic Dashboard Area (Opción 1) */
+@keyframes smoothFadeRise {
   0% {
     opacity: 0;
-    filter: blur(4px);
-    transform: translateY(5px) scale(0.996);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-.animate-tab-blur-fade {
-  animation: atelierBlurFade 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  transform-origin: center top;
-  backface-visibility: hidden;
-  will-change: opacity, filter, transform;
+.animate-tab-fade-rise {
+  animation: smoothFadeRise 250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-tab-blur-fade,
+  .animate-tab-fade-rise,
   .animate-hero-reveal,
   .animate-float-rotate,
   .animate-halo-ring,
@@ -633,7 +629,6 @@ h3,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     opacity: 1 !important;
-    filter: none !important;
     transform: none !important;
   }
 }
