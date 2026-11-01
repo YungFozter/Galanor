@@ -169,11 +169,11 @@ export function AdminHeader({
             </span>
           )}
 
-          {/* Mobile Dimming Backdrop Overlay */}
+          {/* Mobile Dimming Backdrop Overlay (starts below the 64px header to keep header sharp and unblurred) */}
           {notificationsOpen && (
             <div
               onClick={() => setNotificationsOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 sm:hidden animate-fade-in"
+              className="fixed top-16 inset-x-0 bottom-0 bg-black/50 backdrop-blur-xs z-40 sm:hidden animate-fade-in"
             />
           )}
 
@@ -303,11 +303,11 @@ export function AdminHeader({
             </span>
           </button>
 
-          {/* Mobile Dimming Backdrop Overlay */}
+          {/* Mobile Dimming Backdrop Overlay (starts below the 64px header to keep header sharp and unblurred) */}
           {userMenuOpen && (
             <div
               onClick={() => setUserMenuOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 sm:hidden animate-fade-in"
+              className="fixed top-16 inset-x-0 bottom-0 bg-black/50 backdrop-blur-xs z-40 sm:hidden animate-fade-in"
             />
           )}
 
