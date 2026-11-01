@@ -45,7 +45,7 @@ export function AdminHeader({
       id: "notif-2",
       type: "payment",
       title: "Cobro Confirmado por QR",
-      description: "Pago recibido por QR Simple Bolivia. Sillón #02 liberado.",
+      description: "Pago recibido por QR Simple Bolivia. Asiento #02 liberado.",
       time: "Hace 22 min",
       isRead: false,
       amount: "Bs. 90,00",
@@ -61,7 +61,7 @@ export function AdminHeader({
     {
       id: "notif-4",
       type: "alert",
-      title: "Sillones al 100% de Capacidad",
+      title: "Asientos al 100% de Capacidad",
       description: "Demanda pico detectada entre 17:00 y 19:30. Sin turnos disponibles.",
       time: "Hace 2 h",
       isRead: true,

@@ -54,7 +54,7 @@ const STATUS_GROUPS: {
   },
   {
     id: "busy",
-    title: "En Sillón / Atendiendo",
+    title: "En Asiento / Atendiendo",
     filterLabel: "En Atención",
     badgeLabel: "En Atención",
     icon: "content_cut",
@@ -130,11 +130,11 @@ export default function LiveStations({
 
     if (override) {
       let info = "";
-      if (override === "available") info = "Sillón libre • Listo para recibir cliente";
+      if (override === "available") info = "Asiento libre • Listo para recibir cliente";
       else if (override === "busy") {
         info = activeApt
           ? `En corte: ${activeApt.clientName} (${activeApt.time} hrs)`
-          : "En atención directa en sillón";
+          : "En atención directa en asiento";
       } else if (override === "off_duty") {
         info = "Fuera de turno asignado manualmente";
       } else if (override === "absent") {
@@ -248,11 +248,11 @@ export default function LiveStations({
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-[#f3be65] text-[22px]">chair</span>
             <h2 className="font-display text-lg sm:text-xl font-semibold text-[#e5e1e4]">
-              Estaciones de Barbería en Tiempo Real
+              Asientos en Tiempo Real
             </h2>
           </div>
           <p className="text-xs text-[#9c8f7e] mt-1">
-            Supervisión física de sillones agrupados por estado operativo y turno
+            Supervisión física de asientos agrupados por estado operativo y turno.
           </p>
         </div>
 
@@ -363,7 +363,7 @@ export default function LiveStations({
                   {isCollapsible && isCollapsed && (
                     <span className="text-[11px] text-[#9c8f7e] italic hidden sm:inline">
                       (Colapsado • Clic para ver {groupBarbers.length}{" "}
-                      {groupBarbers.length === 1 ? "sillón" : "sillones"})
+                      {groupBarbers.length === 1 ? "asiento" : "asientos"})
                     </span>
                   )}
                 </div>
@@ -373,8 +373,8 @@ export default function LiveStations({
                     className={`text-xs px-2.5 py-0.5 rounded-full font-medium border ${group.badgeBg} ${group.badgeText} ${group.badgeBorder}`}
                   >
                     {groupBarbers.length === 1
-                      ? `1 sillón`
-                      : `${groupBarbers.length} sillones`}
+                      ? `1 asiento`
+                      : `${groupBarbers.length} asientos`}
                   </span>
 
                   {isCollapsible && (
@@ -579,7 +579,7 @@ export default function LiveStations({
                                   onClick={() => handleSetOverride(barber.id, "available")}
                                   className="flex-1 py-1.5 px-3 rounded-lg bg-[#22c55e]/20 hover:bg-[#22c55e]/30 text-[#22c55e] border border-[#22c55e]/30 font-semibold transition-all"
                                 >
-                                  Liberar Sillón
+                                  Liberar Asiento
                                 </button>
                               )}
                             </div>
