@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Appointment, Barber, Service } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
@@ -47,6 +47,40 @@ export default function DayAppointments({
   const [editPrice, setEditPrice] = useState<number>(0);
   const [editStatus, setEditStatus] = useState<Appointment["status"]>("confirmed");
   const [editNotes, setEditNotes] = useState("");
+
+  // Lock background scroll when quick edit modal is open (both PC and mobile)
+  useEffect(() => {
+    if (!editingAppointment) return;
+
+    // Handle Escape key to close modal
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setEditingAppointment(null);
+      }
+    };
+
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    const originalPaddingRight = document.body.style.paddingRight;
+
+    // Prevent desktop layout shift when scrollbar disappears
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.body.style.paddingRight = originalPaddingRight;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [editingAppointment]);
 
   // Status counters
   const counts = {
@@ -556,8 +590,18 @@ export default function DayAppointments({
 
       {/* QUICK EDIT MODAL (Nocturne Atelier In-Place Editor) */}
       {editingAppointment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1b1b1d] border border-[#4f4537]/45 rounded-2xl w-full max-w-lg p-5 sm:p-6 space-y-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in touch-none overscroll-contain"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setEditingAppointment(null);
+            }
+          }}
+        >
+          <div
+            className="bg-[#1b1b1d] border border-[#4f4537]/45 rounded-2xl w-full max-w-lg p-5 sm:p-6 space-y-5 shadow-2xl relative max-h-[90vh] overflow-y-auto touch-pan-y overscroll-contain"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-[#4f4537]/25 pb-3">
               <div className="flex items-center gap-2.5">
