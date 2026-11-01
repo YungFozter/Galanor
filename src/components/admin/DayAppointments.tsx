@@ -360,23 +360,16 @@ export default function DayAppointments({
             return (
               <div
                 key={apt.id}
-                className={`transition-all duration-200
-                  ${isMenuOpen ? "z-30 relative" : "z-10 relative"}
-                  /* MOBILE: Card Island (elevated, rounded, separated by 12px) */
-                  rounded-2xl p-4 bg-[#201f21]/80 border border-[#4f4537]/35 shadow-md flex flex-col gap-3.5
-                  /* DESKTOP: Clean Tabular Row */
-                  sm:rounded-none sm:p-5 sm:bg-transparent sm:border-0 sm:shadow-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:bg-[#201f21]/60
-                  last:sm:rounded-b-2xl
-                  ${
-                    isHighlighted
-                      ? "border-l-4 border-l-[#f3be65] ring-1 ring-[#f3be65]/35 bg-gradient-to-r from-[#241e16] via-[#201f21] to-[#201f21]"
-                      : isCompleted
-                      ? "border-l-4 border-l-[#22c55e]/50 sm:border-l-0"
-                      : isPending
-                      ? "border-l-4 border-l-[#f59e0b]/50 sm:border-l-0"
-                      : "border-l-4 border-l-[#ef4444]/40 sm:border-l-0 opacity-75"
-                  }
-                `}
+                style={{ zIndex: isMenuOpen ? 50 : 1 }}
+                className={`transition-colors duration-150 relative rounded-2xl p-4 bg-[#201f21]/80 border border-[#4f4537]/35 shadow-md flex flex-col gap-3.5 sm:rounded-none sm:p-5 sm:bg-transparent sm:border-0 sm:shadow-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:bg-[#201f21]/60 last:sm:rounded-b-2xl ${
+                  isHighlighted
+                    ? "border-l-4 border-l-[#f3be65] ring-1 ring-[#f3be65]/35 bg-gradient-to-r from-[#241e16] via-[#201f21] to-[#201f21]"
+                    : isCompleted
+                    ? "border-l-4 border-l-[#22c55e]/50 sm:border-l-0"
+                    : isPending
+                    ? "border-l-4 border-l-[#f59e0b]/50 sm:border-l-0"
+                    : "border-l-4 border-l-[#ef4444]/40 sm:border-l-0 opacity-75"
+                }`}
               >
                 {/* Upper Level: Time Badge + Client & Service Info (+ Menu button on mobile) */}
                 <div className="flex items-start sm:items-center justify-between sm:justify-start gap-3.5 w-full sm:w-auto">
@@ -424,7 +417,11 @@ export default function DayAppointments({
                   </div>
 
                   {/* Mobile Quick Menu trigger (positioned at top right of the card island) */}
-                  <div className="sm:hidden relative" data-menu-container>
+                  <div
+                    className="sm:hidden relative"
+                    data-menu-container
+                    style={{ zIndex: isMenuOpen ? 60 : "auto" }}
+                  >
                     <button
                       onClick={(e) => handleToggleMenu(e, apt.id, index, filteredAppointments.length)}
                       className="w-8 h-8 rounded-xl bg-[#18181a] hover:bg-[#252426] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/30 flex items-center justify-center transition-colors"
@@ -436,7 +433,8 @@ export default function DayAppointments({
                     {/* Mobile Dropdown Menu */}
                     {isMenuOpen && (
                       <div
-                        className={`absolute right-0 w-48 rounded-xl bg-[#201f21] border border-[#4f4537]/40 shadow-2xl py-1.5 z-40 text-xs animate-fade-in ${
+                        style={{ zIndex: 70 }}
+                        className={`absolute right-0 w-48 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/60 shadow-[0_14px_40px_rgba(0,0,0,0.95)] py-1.5 text-xs animate-fade-in ${
                           placement === "up" ? "bottom-full mb-1.5 origin-bottom-right" : "top-full mt-1.5 origin-top-right"
                         }`}
                       >
@@ -456,7 +454,7 @@ export default function DayAppointments({
                         {!isCompleted && (
                           <button
                             onClick={() => handleStatusChange(apt.id, "completed")}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2"
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2 font-medium"
                           >
                             <span className="material-symbols-outlined text-[14px]">check</span>
                             Marcar Atendida
@@ -466,7 +464,7 @@ export default function DayAppointments({
                         {!isPending && (
                           <button
                             onClick={() => handleStatusChange(apt.id, "confirmed")}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2"
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2 font-medium"
                           >
                             <span className="material-symbols-outlined text-[14px]">schedule</span>
                             Reabrir / Confirmada
@@ -476,7 +474,7 @@ export default function DayAppointments({
                         {!isCancelled && (
                           <button
                             onClick={() => handleStatusChange(apt.id, "cancelled")}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f87171] flex items-center gap-2"
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f87171] flex items-center gap-2 font-medium"
                           >
                             <span className="material-symbols-outlined text-[14px]">close</span>
                             Cancelar Turno
@@ -487,7 +485,7 @@ export default function DayAppointments({
 
                         <Link
                           href={`/admin/agenda`}
-                          className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#d3c4b2] flex items-center gap-2"
+                          className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#d3c4b2] hover:text-[#e5e1e4] flex items-center gap-2 transition-colors font-medium"
                         >
                           <span className="material-symbols-outlined text-[14px]">calendar_month</span>
                           Ver en Calendario
@@ -563,7 +561,11 @@ export default function DayAppointments({
                     )}
 
                     {/* Desktop Quick Options Menu (3 dots - hidden on mobile because placed on top right) */}
-                    <div className="relative hidden sm:block" data-menu-container>
+                    <div
+                      className="relative hidden sm:block"
+                      data-menu-container
+                      style={{ zIndex: isMenuOpen ? 60 : "auto" }}
+                    >
                       <button
                         onClick={(e) => handleToggleMenu(e, apt.id, index, filteredAppointments.length)}
                         className="w-8 h-8 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/25 flex items-center justify-center transition-colors"
@@ -575,7 +577,8 @@ export default function DayAppointments({
                       {/* Desktop Dropdown Menu */}
                       {isMenuOpen && (
                         <div
-                          className={`absolute right-0 w-48 rounded-xl bg-[#201f21] border border-[#4f4537]/40 shadow-2xl py-1.5 z-40 text-xs animate-fade-in ${
+                          style={{ zIndex: 70 }}
+                          className={`absolute right-0 w-48 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/60 shadow-[0_14px_40px_rgba(0,0,0,0.95)] py-1.5 text-xs animate-fade-in ${
                             placement === "up" ? "bottom-full mb-1.5 origin-bottom-right" : "top-full mt-1.5 origin-top-right"
                           }`}
                         >
@@ -595,7 +598,7 @@ export default function DayAppointments({
                           {!isCompleted && (
                             <button
                               onClick={() => handleStatusChange(apt.id, "completed")}
-                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2"
+                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2 font-medium"
                             >
                               <span className="material-symbols-outlined text-[14px]">check</span>
                               Marcar Atendida
@@ -605,7 +608,7 @@ export default function DayAppointments({
                           {!isPending && (
                             <button
                               onClick={() => handleStatusChange(apt.id, "confirmed")}
-                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2"
+                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2 font-medium"
                             >
                               <span className="material-symbols-outlined text-[14px]">
                                 schedule
@@ -617,7 +620,7 @@ export default function DayAppointments({
                           {!isCancelled && (
                             <button
                               onClick={() => handleStatusChange(apt.id, "cancelled")}
-                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f87171] flex items-center gap-2"
+                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f87171] flex items-center gap-2 font-medium"
                             >
                               <span className="material-symbols-outlined text-[14px]">close</span>
                               Cancelar Turno
@@ -628,7 +631,7 @@ export default function DayAppointments({
 
                           <Link
                             href={`/admin/agenda`}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#d3c4b2] flex items-center gap-2"
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#d3c4b2] hover:text-[#e5e1e4] flex items-center gap-2 transition-colors font-medium"
                           >
                             <span className="material-symbols-outlined text-[14px]">calendar_month</span>
                             Ver en Calendario
