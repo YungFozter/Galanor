@@ -32,6 +32,7 @@ export default function DayAppointments({
 }: DayAppointmentsProps) {
   const [filter, setFilter] = useState<AppointmentFilter>("all");
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+  const [menuPlacement, setMenuPlacement] = useState<Record<string, "up" | "down">>({});
   const [isUpdatingId, setIsUpdatingId] = useState<string | null>(null);
 
   // Quick Edit Modal State
@@ -81,6 +82,50 @@ export default function DayAppointments({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [editingAppointment]);
+
+  // Close dropdown menu when clicking outside
+  useEffect(() => {
+    if (!activeMenuId) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest("[data-menu-container]")) {
+        setActiveMenuId(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [activeMenuId]);
+
+  const handleToggleMenu = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    aptId: string,
+    index: number,
+    total: number
+  ) => {
+    e.stopPropagation();
+    if (activeMenuId === aptId) {
+      setActiveMenuId(null);
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const MENU_HEIGHT = 220; // approximate height of dropdown with 4-5 items
+
+    // Open UP if space below is limited or if it's among the last 2 items in the list
+    const shouldOpenUp = spaceBelow < MENU_HEIGHT || (total > 2 && index >= total - 2);
+
+    setMenuPlacement((prev) => ({
+      ...prev,
+      [aptId]: shouldOpenUp ? "up" : "down",
+    }));
+
+    setActiveMenuId(aptId);
+  };
 
   // Status counters
   const counts = {
@@ -206,9 +251,9 @@ export default function DayAppointments({
   };
 
   return (
-    <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 overflow-hidden shadow-lg">
+    <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 shadow-lg relative">
       {/* Header with Title and Filter Chips */}
-      <div className="p-4 sm:p-5 border-b border-[#4f4537]/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 border-b border-[#4f4537]/20 rounded-t-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-[#f3be65] text-[20px]">
@@ -301,11 +346,12 @@ export default function DayAppointments({
         </div>
       ) : (
         <div className="p-3.5 sm:p-0 space-y-3 sm:space-y-0 sm:divide-y sm:divide-[#4f4537]/20">
-          {filteredAppointments.map((apt) => {
+          {filteredAppointments.map((apt, index) => {
             const isHighlighted = apt.id === activeOrNextAppointmentId;
             const isMenuOpen = activeMenuId === apt.id;
             const isUpdating = isUpdatingId === apt.id;
             const waLink = getWhatsAppLink(apt);
+            const placement = menuPlacement[apt.id] || (filteredAppointments.length > 2 && index >= filteredAppointments.length - 2 ? "up" : "down");
 
             const isPending = apt.status === "confirmed" || apt.status === "pending";
             const isCompleted = apt.status === "completed";
@@ -315,10 +361,12 @@ export default function DayAppointments({
               <div
                 key={apt.id}
                 className={`transition-all duration-200
+                  ${isMenuOpen ? "z-30 relative" : "z-10 relative"}
                   /* MOBILE: Card Island (elevated, rounded, separated by 12px) */
                   rounded-2xl p-4 bg-[#201f21]/80 border border-[#4f4537]/35 shadow-md flex flex-col gap-3.5
                   /* DESKTOP: Clean Tabular Row */
                   sm:rounded-none sm:p-5 sm:bg-transparent sm:border-0 sm:shadow-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:bg-[#201f21]/60
+                  last:sm:rounded-b-2xl
                   ${
                     isHighlighted
                       ? "border-l-4 border-l-[#f3be65] ring-1 ring-[#f3be65]/35 bg-gradient-to-r from-[#241e16] via-[#201f21] to-[#201f21]"
@@ -376,9 +424,9 @@ export default function DayAppointments({
                   </div>
 
                   {/* Mobile Quick Menu trigger (positioned at top right of the card island) */}
-                  <div className="sm:hidden relative">
+                  <div className="sm:hidden relative" data-menu-container>
                     <button
-                      onClick={() => setActiveMenuId(isMenuOpen ? null : apt.id)}
+                      onClick={(e) => handleToggleMenu(e, apt.id, index, filteredAppointments.length)}
                       className="w-8 h-8 rounded-xl bg-[#18181a] hover:bg-[#252426] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/30 flex items-center justify-center transition-colors"
                       title="Opciones de la cita"
                     >
@@ -387,7 +435,11 @@ export default function DayAppointments({
 
                     {/* Mobile Dropdown Menu */}
                     {isMenuOpen && (
-                      <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-[#201f21] border border-[#4f4537]/40 shadow-2xl py-1.5 z-30 text-xs animate-fade-in">
+                      <div
+                        className={`absolute right-0 w-48 rounded-xl bg-[#201f21] border border-[#4f4537]/40 shadow-2xl py-1.5 z-40 text-xs animate-fade-in ${
+                          placement === "up" ? "bottom-full mb-1.5 origin-bottom-right" : "top-full mt-1.5 origin-top-right"
+                        }`}
+                      >
                         <div className="px-3 py-1 text-[10px] uppercase font-semibold text-[#9c8f7e] tracking-wider border-b border-[#4f4537]/20">
                           Gestionar Cita
                         </div>
@@ -511,9 +563,9 @@ export default function DayAppointments({
                     )}
 
                     {/* Desktop Quick Options Menu (3 dots - hidden on mobile because placed on top right) */}
-                    <div className="relative hidden sm:block">
+                    <div className="relative hidden sm:block" data-menu-container>
                       <button
-                        onClick={() => setActiveMenuId(isMenuOpen ? null : apt.id)}
+                        onClick={(e) => handleToggleMenu(e, apt.id, index, filteredAppointments.length)}
                         className="w-8 h-8 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/25 flex items-center justify-center transition-colors"
                         title="Más opciones del turno"
                       >
@@ -522,7 +574,11 @@ export default function DayAppointments({
 
                       {/* Desktop Dropdown Menu */}
                       {isMenuOpen && (
-                        <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-[#201f21] border border-[#4f4537]/40 shadow-2xl py-1.5 z-20 text-xs animate-fade-in">
+                        <div
+                          className={`absolute right-0 w-48 rounded-xl bg-[#201f21] border border-[#4f4537]/40 shadow-2xl py-1.5 z-40 text-xs animate-fade-in ${
+                            placement === "up" ? "bottom-full mb-1.5 origin-bottom-right" : "top-full mt-1.5 origin-top-right"
+                          }`}
+                        >
                           <div className="px-3 py-1 text-[10px] uppercase font-semibold text-[#9c8f7e] tracking-wider border-b border-[#4f4537]/20">
                             Gestionar Cita
                           </div>
