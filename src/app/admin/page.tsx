@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Appointment, Barber } from "@/types/models";
+import { Appointment, Barber, Service } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
 import LiveStations from "@/components/admin/LiveStations";
 import DayAppointments from "@/components/admin/DayAppointments";
@@ -11,6 +11,7 @@ import DashboardMetrics from "@/components/admin/DashboardMetrics";
 export default function AdminDashboardPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [activeTab, setActiveTab] = useState<"salon" | "metrics">("salon");
   const [transitionDirection, setTransitionDirection] = useState<"tl-to-br" | "tr-to-bl" | null>(null);
 
@@ -29,12 +30,14 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [aptsRes, barbsRes] = await Promise.all([
+        const [aptsRes, barbsRes, servsRes] = await Promise.all([
           fetch("/api/appointments").then((r) => r.json()),
           fetch("/api/barbers").then((r) => r.json()),
+          fetch("/api/services").then((r) => r.json()),
         ]);
         if (Array.isArray(aptsRes)) setAppointments(aptsRes);
         if (Array.isArray(barbsRes)) setBarbers(barbsRes);
+        if (Array.isArray(servsRes)) setServices(servsRes);
       } catch (err) {
         console.error("Error loading dashboard data:", err);
       }
@@ -54,6 +57,21 @@ export default function AdminDashboardPage() {
       });
     } catch (err) {
       console.error("Status update error:", err);
+    }
+  };
+
+  const handleUpdateAppointment = async (updated: Appointment) => {
+    setAppointments((prev) =>
+      prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a))
+    );
+    try {
+      await fetch("/api/appointments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updated),
+      });
+    } catch (err) {
+      console.error("Error saving updated appointment:", err);
     }
   };
 
@@ -420,7 +438,10 @@ export default function AdminDashboardPage() {
             {/* Appointments List of the Day with filters and quick actions */}
             <DayAppointments
               appointments={todayAppointments}
+              barbers={barbers}
+              services={services}
               onUpdateStatus={handleUpdateStatus}
+              onUpdateAppointment={handleUpdateAppointment}
             />
           </div>
         ) : (

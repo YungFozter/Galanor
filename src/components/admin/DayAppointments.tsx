@@ -2,23 +2,51 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Appointment } from "@/types/models";
+import { Appointment, Barber, Service } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
 
 interface DayAppointmentsProps {
   appointments: Appointment[];
+  barbers?: Barber[];
+  services?: Service[];
   onUpdateStatus: (id: string, newStatus: Appointment["status"]) => Promise<void> | void;
+  onUpdateAppointment?: (appointment: Appointment) => Promise<void> | void;
 }
 
 type AppointmentFilter = "all" | "pending" | "completed" | "cancelled";
 
+const TIME_OPTIONS = [
+  "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+  "12:00", "12:15", "12:30", "13:00", "13:30", "14:00",
+  "14:30", "15:00", "15:30", "16:00", "16:30", "17:00",
+  "17:30", "18:00", "18:30", "19:00", "19:30", "20:00",
+  "20:30", "21:00"
+];
+
 export default function DayAppointments({
   appointments,
+  barbers = [],
+  services = [],
   onUpdateStatus,
+  onUpdateAppointment,
 }: DayAppointmentsProps) {
   const [filter, setFilter] = useState<AppointmentFilter>("all");
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
   const [isUpdatingId, setIsUpdatingId] = useState<string | null>(null);
+
+  // Quick Edit Modal State
+  const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
+  const [isSavingEdit, setIsSavingEdit] = useState<boolean>(false);
+
+  // Form states for the modal
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editServiceId, setEditServiceId] = useState("");
+  const [editBarberId, setEditBarberId] = useState("");
+  const [editTime, setEditTime] = useState("10:00");
+  const [editPrice, setEditPrice] = useState<number>(0);
+  const [editStatus, setEditStatus] = useState<Appointment["status"]>("confirmed");
+  const [editNotes, setEditNotes] = useState("");
 
   // Status counters
   const counts = {
@@ -51,14 +79,12 @@ export default function DayAppointments({
     })
     .sort((a, b) => a.slotMinutes - b.slotMinutes);
 
-  // Check if any slot is happening right now (within +/- 30 min)
   const currentSlot = pendingAppointments.find(
     (a) => Math.abs(a.slotMinutes - currentMinutes) <= 35
   );
   if (currentSlot) {
     activeOrNextAppointmentId = currentSlot.id;
   } else {
-    // Immediate next upcoming today
     const nextSlot = pendingAppointments.find((a) => a.slotMinutes > currentMinutes);
     if (nextSlot) {
       activeOrNextAppointmentId = nextSlot.id;
@@ -82,6 +108,67 @@ export default function DayAppointments({
 
     const message = `Hola ${apt.clientName}, te recordamos tu cita en la barbería para hoy a las ${apt.time} (${apt.serviceName || "Corte de cabello"}). ¡Te esperamos!`;
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  };
+
+  const handleOpenEditModal = (apt: Appointment) => {
+    setActiveMenuId(null);
+    setEditingAppointment(apt);
+    setEditName(apt.clientName);
+    setEditPhone(apt.clientPhone || "");
+    setEditServiceId(apt.serviceId || "");
+    setEditBarberId(apt.barberId || "");
+    setEditTime(apt.time || "10:00");
+    setEditPrice(Number(apt.price) || 0);
+    setEditStatus(apt.status);
+    setEditNotes(apt.notes || "");
+  };
+
+  const handleServiceSelectChange = (newServiceId: string) => {
+    setEditServiceId(newServiceId);
+    const serv = services.find((s) => s.id === newServiceId);
+    if (serv) {
+      setEditPrice(serv.price);
+    }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAppointment) return;
+
+    setIsSavingEdit(true);
+    const serv = services.find((s) => s.id === editServiceId);
+    const barb = barbers.find((b) => b.id === editBarberId);
+
+    const updatedAppointment: Appointment = {
+      ...editingAppointment,
+      clientName: editName.trim(),
+      clientPhone: editPhone.trim(),
+      serviceId: editServiceId,
+      serviceName: serv?.name || editingAppointment.serviceName,
+      barberId: editBarberId,
+      barberName: barb?.name || editingAppointment.barberName,
+      time: editTime,
+      price: Number(editPrice) || 0,
+      status: editStatus,
+      notes: editNotes.trim() || undefined,
+    };
+
+    try {
+      if (onUpdateAppointment) {
+        await onUpdateAppointment(updatedAppointment);
+      } else {
+        await fetch("/api/appointments", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedAppointment),
+        });
+      }
+      setEditingAppointment(null);
+    } catch (err) {
+      console.error("Error saving appointment edits:", err);
+    } finally {
+      setIsSavingEdit(false);
+    }
   };
 
   return (
@@ -160,7 +247,7 @@ export default function DayAppointments({
         </div>
       </div>
 
-      {/* Appointments List Body */}
+      {/* Appointments List Body: "Card Islands" on Mobile, Tabular Rows on Desktop */}
       {filteredAppointments.length === 0 ? (
         <div className="py-12 px-4 text-center">
           <span className="material-symbols-outlined text-[#4f4537] text-[42px] block mb-2">
@@ -179,7 +266,7 @@ export default function DayAppointments({
           )}
         </div>
       ) : (
-        <div className="divide-y divide-[#4f4537]/20">
+        <div className="p-3.5 sm:p-0 space-y-3 sm:space-y-0 sm:divide-y sm:divide-[#4f4537]/20">
           {filteredAppointments.map((apt) => {
             const isHighlighted = apt.id === activeOrNextAppointmentId;
             const isMenuOpen = activeMenuId === apt.id;
@@ -193,95 +280,176 @@ export default function DayAppointments({
             return (
               <div
                 key={apt.id}
-                className={`p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-200 ${
-                  isHighlighted
-                    ? "bg-gradient-to-r from-[#201f21] via-[#282116]/40 to-[#201f21] border-l-4 border-l-[#f3be65]"
-                    : "hover:bg-[#201f21]/60"
-                }`}
+                className={`transition-all duration-200
+                  /* MOBILE: Card Island (elevated, rounded, separated by 12px) */
+                  rounded-2xl p-4 bg-[#201f21]/80 border border-[#4f4537]/35 shadow-md flex flex-col gap-3.5
+                  /* DESKTOP: Clean Tabular Row */
+                  sm:rounded-none sm:p-5 sm:bg-transparent sm:border-0 sm:shadow-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:bg-[#201f21]/60
+                  ${
+                    isHighlighted
+                      ? "border-l-4 border-l-[#f3be65] ring-1 ring-[#f3be65]/35 bg-gradient-to-r from-[#241e16] via-[#201f21] to-[#201f21]"
+                      : isCompleted
+                      ? "border-l-4 border-l-[#22c55e]/50 sm:border-l-0"
+                      : isPending
+                      ? "border-l-4 border-l-[#f59e0b]/50 sm:border-l-0"
+                      : "border-l-4 border-l-[#ef4444]/40 sm:border-l-0 opacity-75"
+                  }
+                `}
               >
-                {/* Left Side: Time Badge + Client & Service Info */}
-                <div className="flex items-start sm:items-center gap-3.5">
-                  {/* Time Badge */}
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`w-16 text-center font-mono font-bold text-sm py-2 rounded-xl border transition-all ${
-                        isHighlighted
-                          ? "text-[#f3be65] bg-[#221c13] border-[#f3be65]/40 shadow-[0_0_12px_rgba(243,190,101,0.2)]"
-                          : "text-[#d3c4b2] bg-[#131315] border-[#4f4537]/30"
-                      }`}
-                    >
-                      {apt.time}
-                    </div>
-                    {isHighlighted && isPending && (
-                      <span className="text-[10px] text-[#f3be65] font-semibold mt-1 tracking-tight uppercase">
-                        Siguiente
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Client and Service metadata */}
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-[#e5e1e4] text-sm sm:text-base">
-                        {apt.clientName}
-                      </span>
-                      {apt.clientPhone && (
-                        <span className="text-xs text-[#9c8f7e] font-mono hidden sm:inline">
-                          ({apt.clientPhone})
+                {/* Upper Level: Time Badge + Client & Service Info (+ Menu button on mobile) */}
+                <div className="flex items-start sm:items-center justify-between sm:justify-start gap-3.5 w-full sm:w-auto">
+                  <div className="flex items-start sm:items-center gap-3.5">
+                    {/* Time Badge */}
+                    <div className="flex flex-col items-center">
+                      <div
+                        className={`w-14 sm:w-16 text-center font-mono font-bold text-xs sm:text-sm py-1.5 sm:py-2 rounded-xl border transition-all ${
+                          isHighlighted
+                            ? "text-[#f3be65] bg-[#221c13] border-[#f3be65]/40 shadow-[0_0_12px_rgba(243,190,101,0.2)]"
+                            : "text-[#d3c4b2] bg-[#131315] border-[#4f4537]/30"
+                        }`}
+                      >
+                        {apt.time}
+                      </div>
+                      {isHighlighted && isPending && (
+                        <span className="text-[9px] sm:text-[10px] text-[#f3be65] font-semibold mt-1 tracking-tight uppercase">
+                          Siguiente
                         </span>
                       )}
                     </div>
 
-                    <div className="text-xs text-[#9c8f7e] flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="text-[#d3c4b2] font-medium">{apt.serviceName}</span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1 text-[#f3be65]">
-                        <span className="material-symbols-outlined text-[14px]">person</span>
-                        <span>{apt.barberName}</span>
-                      </span>
+                    {/* Client and Service metadata */}
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-[#e5e1e4] text-sm sm:text-base">
+                          {apt.clientName}
+                        </span>
+                        {apt.clientPhone && (
+                          <span className="text-xs text-[#9c8f7e] font-mono hidden sm:inline">
+                            ({apt.clientPhone})
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="text-xs text-[#9c8f7e] flex items-center gap-2 mt-0.5 sm:mt-1 flex-wrap">
+                        <span className="text-[#d3c4b2] font-medium">{apt.serviceName}</span>
+                        <span>•</span>
+                        <span className="flex items-center gap-1 text-[#f3be65]">
+                          <span className="material-symbols-outlined text-[14px]">person</span>
+                          <span>{apt.barberName}</span>
+                        </span>
+                      </div>
                     </div>
+                  </div>
+
+                  {/* Mobile Quick Menu trigger (positioned at top right of the card island) */}
+                  <div className="sm:hidden relative">
+                    <button
+                      onClick={() => setActiveMenuId(isMenuOpen ? null : apt.id)}
+                      className="w-8 h-8 rounded-xl bg-[#18181a] hover:bg-[#252426] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/30 flex items-center justify-center transition-colors"
+                      title="Opciones de la cita"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">more_vert</span>
+                    </button>
+
+                    {/* Mobile Dropdown Menu */}
+                    {isMenuOpen && (
+                      <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-[#201f21] border border-[#4f4537]/40 shadow-2xl py-1.5 z-30 text-xs animate-fade-in">
+                        <div className="px-3 py-1 text-[10px] uppercase font-semibold text-[#9c8f7e] tracking-wider border-b border-[#4f4537]/20">
+                          Gestionar Cita
+                        </div>
+
+                        {/* EDITAR CITA DIRECTA (MODAL EN DASHBOARD) */}
+                        <button
+                          onClick={() => handleOpenEditModal(apt)}
+                          className="w-full text-left px-3 py-2 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">edit</span>
+                          Editar Cita
+                        </button>
+
+                        {!isCompleted && (
+                          <button
+                            onClick={() => handleStatusChange(apt.id, "completed")}
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2"
+                          >
+                            <span className="material-symbols-outlined text-[14px]">check</span>
+                            Marcar Atendida
+                          </button>
+                        )}
+
+                        {!isPending && (
+                          <button
+                            onClick={() => handleStatusChange(apt.id, "confirmed")}
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2"
+                          >
+                            <span className="material-symbols-outlined text-[14px]">schedule</span>
+                            Reabrir / Confirmada
+                          </button>
+                        )}
+
+                        {!isCancelled && (
+                          <button
+                            onClick={() => handleStatusChange(apt.id, "cancelled")}
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f87171] flex items-center gap-2"
+                          >
+                            <span className="material-symbols-outlined text-[14px]">close</span>
+                            Cancelar Turno
+                          </button>
+                        )}
+
+                        <div className="my-1 border-t border-[#4f4537]/20"></div>
+
+                        <Link
+                          href={`/admin/agenda`}
+                          className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#d3c4b2] flex items-center gap-2"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">calendar_month</span>
+                          Ver en Calendario
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Right Side: Price, Status Pill, and Actions */}
-                <div className="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t border-[#4f4537]/15 md:border-t-0">
+                {/* Lower Level: Price, Status Pill, and Actions (NO confusing border divider on mobile!) */}
+                <div className="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
                   {/* Price */}
-                  <span className="font-bold text-[#e5e1e4] text-sm sm:text-base tracking-tight">
+                  <span className="font-bold text-[#e5e1e4] text-base sm:text-base tracking-tight font-mono">
                     {formatPrice(apt.price)}
                   </span>
 
-                  {/* Semantic Status Badge */}
-                  <span
-                    className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full font-semibold border transition-all ${
-                      isPending
-                        ? "bg-[#f59e0b]/15 text-[#f59e0b] border-[#f59e0b]/30 shadow-[0_0_8px_rgba(245,158,11,0.15)]"
-                        : isCompleted
-                        ? "bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30 shadow-[0_0_8px_rgba(34,197,94,0.15)]"
-                        : "bg-[#ef4444]/15 text-[#f87171] border-[#ef4444]/30"
-                    }`}
-                  >
+                  {/* Status, Primary Action and Controls */}
+                  <div className="flex items-center gap-2">
+                    {/* Semantic Status Badge */}
                     <span
-                      className={`w-1.5 h-1.5 rounded-full ${
+                      className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full font-semibold border transition-all ${
                         isPending
-                          ? "bg-[#f59e0b] animate-pulse"
+                          ? "bg-[#f59e0b]/15 text-[#f59e0b] border-[#f59e0b]/30 shadow-[0_0_8px_rgba(245,158,11,0.15)]"
                           : isCompleted
-                          ? "bg-[#22c55e]"
-                          : "bg-[#ef4444]"
+                          ? "bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30 shadow-[0_0_8px_rgba(34,197,94,0.15)]"
+                          : "bg-[#ef4444]/15 text-[#f87171] border-[#ef4444]/30"
                       }`}
-                    ></span>
-                    <span>
-                      {isPending
-                        ? apt.status === "confirmed"
-                          ? "Confirmada"
-                          : "Pendiente"
-                        : isCompleted
-                        ? "Atendida"
-                        : "Cancelada"}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isPending
+                            ? "bg-[#f59e0b] animate-pulse"
+                            : isCompleted
+                            ? "bg-[#22c55e]"
+                            : "bg-[#ef4444]"
+                        }`}
+                      ></span>
+                      <span>
+                        {isPending
+                          ? apt.status === "confirmed"
+                            ? "Confirmada"
+                            : "Pendiente"
+                          : isCompleted
+                          ? "Atendida"
+                          : "Cancelada"}
+                      </span>
                     </span>
-                  </span>
 
-                  {/* Actions Group */}
-                  <div className="flex items-center gap-1.5">
                     {/* Primary Action: Atender Button (if pending) */}
                     {isPending && (
                       <button
@@ -308,8 +476,8 @@ export default function DayAppointments({
                       </a>
                     )}
 
-                    {/* Quick Options Menu (3 dots) */}
-                    <div className="relative">
+                    {/* Desktop Quick Options Menu (3 dots - hidden on mobile because placed on top right) */}
+                    <div className="relative hidden sm:block">
                       <button
                         onClick={() => setActiveMenuId(isMenuOpen ? null : apt.id)}
                         className="w-8 h-8 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/25 flex items-center justify-center transition-colors"
@@ -318,12 +486,21 @@ export default function DayAppointments({
                         <span className="material-symbols-outlined text-[17px]">more_vert</span>
                       </button>
 
-                      {/* Dropdown Menu */}
+                      {/* Desktop Dropdown Menu */}
                       {isMenuOpen && (
-                        <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-[#201f21] border border-[#4f4537]/40 shadow-2xl py-1.5 z-20 text-xs animate-fade-in">
+                        <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-[#201f21] border border-[#4f4537]/40 shadow-2xl py-1.5 z-20 text-xs animate-fade-in">
                           <div className="px-3 py-1 text-[10px] uppercase font-semibold text-[#9c8f7e] tracking-wider border-b border-[#4f4537]/20">
                             Gestionar Cita
                           </div>
+
+                          {/* EDITAR CITA DIRECTA (MODAL EN DASHBOARD) */}
+                          <button
+                            onClick={() => handleOpenEditModal(apt)}
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">edit</span>
+                            Editar Cita
+                          </button>
 
                           {!isCompleted && (
                             <button
@@ -361,10 +538,10 @@ export default function DayAppointments({
 
                           <Link
                             href={`/admin/agenda`}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#d3c4b2] flex items-center gap-2"
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#d3c4b2] flex items-center gap-2"
                           >
-                            <span className="material-symbols-outlined text-[14px]">edit</span>
-                            Editar en Agenda
+                            <span className="material-symbols-outlined text-[14px]">calendar_month</span>
+                            Ver en Calendario
                           </Link>
                         </div>
                       )}
@@ -376,7 +553,194 @@ export default function DayAppointments({
           })}
         </div>
       )}
+
+      {/* QUICK EDIT MODAL (Nocturne Atelier In-Place Editor) */}
+      {editingAppointment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+          <div className="bg-[#1b1b1d] border border-[#4f4537]/45 rounded-2xl w-full max-w-lg p-5 sm:p-6 space-y-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-[#4f4537]/25 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#201f21] border border-[#f3be65]/30 flex items-center justify-center text-[#f3be65]">
+                  <span className="material-symbols-outlined text-[18px]">edit_calendar</span>
+                </div>
+                <div>
+                  <h3 className="font-display text-base sm:text-lg font-semibold text-[#e5e1e4]">
+                    Editar Cita en Salón
+                  </h3>
+                  <p className="text-[11px] text-[#9c8f7e]">
+                    Turno asignado a las {editingAppointment.time} hrs
+                  </p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setEditingAppointment(null)}
+                className="w-8 h-8 rounded-lg text-[#9c8f7e] hover:text-[#e5e1e4] hover:bg-[#201f21] flex items-center justify-center transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            {/* Modal Form */}
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              {/* Row 1: Client Name and Phone */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
+                    Nombre del Cliente *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                    placeholder="Ej. Rodrigo Morales"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
+                    Teléfono / WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                    placeholder="+56 9 8452 1190"
+                  />
+                </div>
+              </div>
+
+              {/* Row 2: Service and Barber */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
+                    Servicio *
+                  </label>
+                  <select
+                    value={editServiceId}
+                    onChange={(e) => handleServiceSelectChange(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                  >
+                    <option value="">Selecciona servicio...</option>
+                    {services.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({formatPrice(s.price)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
+                    Barbero Asignado *
+                  </label>
+                  <select
+                    value={editBarberId}
+                    onChange={(e) => setEditBarberId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                  >
+                    <option value="">Selecciona barbero...</option>
+                    {barbers.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name} ({b.role})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 3: Time, Price, Status */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
+                    Hora del Turno
+                  </label>
+                  <select
+                    value={editTime}
+                    onChange={(e) => setEditTime(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                  >
+                    {TIME_OPTIONS.map((t) => (
+                      <option key={t} value={t}>
+                        {t} hrs
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
+                    Precio (Bs.)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={editPrice}
+                    onChange={(e) => setEditPrice(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
+                    Estado de la Cita
+                  </label>
+                  <select
+                    value={editStatus}
+                    onChange={(e) => setEditStatus(e.target.value as Appointment["status"])}
+                    className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                  >
+                    <option value="confirmed">Confirmada</option>
+                    <option value="pending">Pendiente</option>
+                    <option value="completed">Atendida</option>
+                    <option value="cancelled">Cancelada</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 4: Notes */}
+              <div>
+                <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
+                  Notas / Observaciones
+                </label>
+                <textarea
+                  rows={2}
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  placeholder="Detalles del cliente, degradado especial, preferencias..."
+                  className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] placeholder-[#9c8f7e] focus:outline-none focus:border-[#f3be65]"
+                />
+              </div>
+
+              {/* Modal Actions */}
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#4f4537]/25">
+                <button
+                  type="button"
+                  onClick={() => setEditingAppointment(null)}
+                  disabled={isSavingEdit}
+                  className="px-4 py-2 rounded-xl border border-[#4f4537]/35 text-xs font-medium text-[#d3c4b2] hover:bg-[#201f21] transition-colors"
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={isSavingEdit}
+                  className="px-5 py-2 rounded-xl bg-[#d4a24c] hover:bg-[#f3be65] text-[#432c00] text-xs font-semibold transition-all flex items-center gap-1.5 shadow-md shadow-[#d4a24c]/20 disabled:opacity-50"
+                >
+                  <span className="material-symbols-outlined text-[16px]">save</span>
+                  <span>{isSavingEdit ? "Guardando..." : "Guardar Cambios"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

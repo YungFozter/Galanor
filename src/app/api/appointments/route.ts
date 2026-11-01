@@ -146,29 +146,79 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const body = await request.json();
-    const { id, status } = body;
+    const {
+      id,
+      status,
+      clientName,
+      clientPhone,
+      clientEmail,
+      serviceId,
+      barberId,
+      date,
+      time,
+      price,
+      notes,
+    } = body;
     const tenantId = await getCurrentTenantId();
 
-    if (!id || !status) {
+    if (!id) {
       return NextResponse.json(
-        { error: "Faltan parámetros requeridos (id, status)" },
+        { error: "Falta parámetro requerido (id)" },
         { status: 400 }
       );
     }
 
     if (isDbConfigured) {
-      await sql`
-        UPDATE appointments
-        SET status = ${status}
-        WHERE id = ${id} AND tenant_id = ${tenantId}
-      `;
+      if (
+        clientName !== undefined ||
+        serviceId !== undefined ||
+        barberId !== undefined ||
+        time !== undefined ||
+        price !== undefined ||
+        notes !== undefined ||
+        date !== undefined
+      ) {
+        await sql`
+          UPDATE appointments
+          SET 
+            client_name = COALESCE(${clientName}, client_name),
+            client_phone = COALESCE(${clientPhone}, client_phone),
+            client_email = COALESCE(${clientEmail}, client_email),
+            service_id = COALESCE(${serviceId}, service_id),
+            barber_id = COALESCE(${barberId}, barber_id),
+            date = COALESCE(${date}, date),
+            time = COALESCE(${time}, time),
+            price = COALESCE(${price}, price),
+            status = COALESCE(${status}, status),
+            notes = COALESCE(${notes}, notes)
+          WHERE id = ${id} AND tenant_id = ${tenantId}
+        `;
+      } else if (status) {
+        await sql`
+          UPDATE appointments
+          SET status = ${status}
+          WHERE id = ${id} AND tenant_id = ${tenantId}
+        `;
+      }
     }
 
-    return NextResponse.json({ success: true, id, status });
+    return NextResponse.json({
+      success: true,
+      id,
+      status,
+      clientName,
+      clientPhone,
+      serviceId,
+      barberId,
+      date,
+      time,
+      price,
+      notes,
+    });
   } catch (error) {
-    console.error("Error updating appointment status in Neon:", error);
+    console.error("Error updating appointment in Neon:", error);
     return NextResponse.json(
-      { error: "Error al actualizar el estado de la reserva" },
+      { error: "Error al actualizar la reserva" },
       { status: 500 }
     );
   }
