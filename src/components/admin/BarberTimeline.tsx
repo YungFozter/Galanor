@@ -122,6 +122,7 @@ export default function BarberTimeline({
 
   const totalHours = endHour - startHour + 1;
   const hoursArray = Array.from({ length: totalHours }, (_, i) => startHour + i);
+  const rulerHours = Array.from({ length: totalHours + 1 }, (_, i) => startHour + i);
 
   // Filter barbers
   const displayedBarbers =
@@ -160,7 +161,10 @@ export default function BarberTimeline({
     currentTimeMinutes <= rangeEndMinutes;
   const currentTimePercentage = getPositionPercentage(currentTimeMinutes);
 
-  const formatHourString = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+  const formatHourString = (hour: number) => {
+    if (hour === 24) return "24:00";
+    return `${String(hour).padStart(2, "0")}:00`;
+  };
 
   // Total Day Revenue
   const totalDayRevenue = useMemo(() => {
@@ -394,42 +398,55 @@ export default function BarberTimeline({
       <div className="hidden md:block overflow-x-auto pb-4 scrollbar-thin">
         <div className="min-w-[1080px] space-y-3.5">
           {/* Timeline Hours Header */}
-          <div className="flex items-center">
+          <div className="flex items-center px-2.5">
             {/* Left Column Spacer for Barber info (Sticky) */}
             <div className="w-80 shrink-0 text-xs font-semibold uppercase tracking-wider text-[#9c8f7e] sticky left-0 z-20 bg-[#1b1b1d] pr-4">
               Barbero & Puesto
             </div>
 
-            {/* Hours Header Grid */}
-            <div
-              className="flex-1 grid relative text-center"
-              style={{ gridTemplateColumns: `repeat(${totalHours}, minmax(0, 1fr))` }}
-            >
-              {hoursArray.map((hour) => (
-                <div
-                  key={hour}
-                  className="text-[11px] font-mono text-[#9c8f7e] py-1 border-b border-[#4f4537]/30"
-                >
-                  {formatHourString(hour)}
-                </div>
-              ))}
+            {/* Hours Ruler Bar */}
+            <div className="flex-1 relative h-7 border-b border-[#4f4537]/30 select-none">
+              {rulerHours.map((hour, idx) => {
+                const pct = getPositionPercentage(hour * 60);
+                const isFirst = idx === 0;
+                const isLast = idx === rulerHours.length - 1;
+
+                return (
+                  <div
+                    key={hour}
+                    className={`absolute bottom-0 flex flex-col pointer-events-none ${
+                      isFirst
+                        ? "items-start left-0"
+                        : isLast
+                        ? "items-end right-0"
+                        : "items-center -translate-x-1/2"
+                    }`}
+                    style={!isFirst && !isLast ? { left: `${pct}%` } : undefined}
+                  >
+                    <span className="text-[11px] font-mono text-[#9c8f7e] leading-none mb-1">
+                      {formatHourString(hour)}
+                    </span>
+                    <span className="w-px h-1.5 bg-[#4f4537]/60" />
+                  </div>
+                );
+              })}
             </div>
           </div>
 
           {/* Barber Tracks */}
-          <div className="space-y-3 relative">
+          <div className="space-y-3 relative pt-4">
             {/* Real-time Vertical Indicator Line across all tracks */}
             {isCurrentTimeInRange && (
               <div
                 className="absolute top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center"
                 style={{
-                  left: `calc(20rem + (100% - 20rem) * ${currentTimePercentage / 100})`,
+                  left: `calc(0.625rem + 20rem + (100% - 20rem - 1.25rem) * ${currentTimePercentage / 100})`,
                 }}
               >
-                <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_10px_rgba(243,190,101,0.9)] animate-pulse" />
-                <div className="absolute -top-3.5 px-2 py-0.5 rounded-full bg-[#f3be65] text-[#432c00] text-[9px] font-bold font-mono tracking-tight shadow-md">
+                <div className="absolute top-0 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#f3be65] text-[#432c00] text-[9px] font-bold font-mono tracking-tight shadow-md z-30 leading-none">
                   AHORA
                 </div>
+                <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_10px_rgba(243,190,101,0.9)] animate-pulse" />
               </div>
             )}
 
@@ -592,7 +609,7 @@ export default function BarberTimeline({
                             e.stopPropagation();
                             handleAppointmentClick(apt);
                           }}
-                          className={`absolute top-1.5 bottom-1.5 rounded-lg border px-2 py-1 text-[10px] font-medium overflow-hidden transition-all hover:z-30 hover:scale-[1.03] active:scale-95 cursor-pointer flex flex-col justify-center ${blockColor} ${
+                          className={`absolute top-1.5 bottom-1.5 rounded-lg border px-1.5 py-0.5 text-[10px] font-medium overflow-hidden transition-all hover:z-30 hover:scale-[1.03] active:scale-95 cursor-pointer flex flex-col justify-center min-w-[54px] ${blockColor} ${
                             isOngoing ? "ring-2 ring-[#f3be65] animate-pulse" : ""
                           }`}
                           style={{
@@ -601,17 +618,14 @@ export default function BarberTimeline({
                           }}
                           title={`${apt.time} • ${apt.clientName} (${apt.serviceName}) • ${formatPrice(apt.price)}`}
                         >
-                          <div className="font-bold truncate leading-tight text-[#e5e1e4] flex items-center gap-1">
+                          <div className="font-mono text-[9px] font-bold text-[#f3be65] leading-none flex items-center gap-1">
                             {isOngoing && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping shrink-0" />
                             )}
-                            <span className="font-mono text-[#f3be65]">{apt.time}</span>
-                            <span className="truncate">
-                              {apt.clientName.split(" ")[0]}
-                            </span>
+                            <span>{apt.time}</span>
                           </div>
-                          <div className="text-[9px] truncate text-[#d3c4b2] opacity-90 hidden sm:block">
-                            {apt.serviceName || "Corte"}
+                          <div className="text-[10px] font-semibold text-[#e5e1e4] truncate leading-tight mt-0.5">
+                            {apt.clientName.split(" ")[0]}
                           </div>
                         </div>
                       );
@@ -732,19 +746,48 @@ export default function BarberTimeline({
 
                 {/* Horizontal Scrollable Track Container */}
                 <div className="overflow-x-auto scrollbar-thin pb-2 rounded-xl border border-[#4f4537]/25 bg-[#1b1b1d]/70 p-2">
-                  <div className="min-w-[660px] space-y-1.5">
-                    {/* Mobile Mini Hour Ruler */}
-                    <div
-                      className="grid text-center pb-1 border-b border-[#4f4537]/20"
-                      style={{
-                        gridTemplateColumns: `repeat(${totalHours}, minmax(0, 1fr))`,
-                      }}
-                    >
-                      {hoursArray.map((hour) => (
-                        <div key={hour} className="text-[10px] font-mono text-[#9c8f7e]">
-                          {formatHourString(hour)}
+                  <div className="min-w-[660px] space-y-2 relative pt-3.5">
+                    {/* Live AHORA Marker for Mobile */}
+                    {isCurrentTimeInRange && (
+                      <div
+                        className="absolute top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center"
+                        style={{
+                          left: `${currentTimePercentage}%`,
+                        }}
+                      >
+                        <div className="absolute top-0 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#f3be65] text-[#432c00] text-[8px] font-bold font-mono shadow-sm z-30 leading-none">
+                          AHORA
                         </div>
-                      ))}
+                        <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_8px_rgba(243,190,101,0.9)] animate-pulse" />
+                      </div>
+                    )}
+
+                    {/* Mobile Mini Hour Ruler */}
+                    <div className="relative h-6 border-b border-[#4f4537]/25 select-none mb-1">
+                      {rulerHours.map((hour, idx) => {
+                        const pct = getPositionPercentage(hour * 60);
+                        const isFirst = idx === 0;
+                        const isLast = idx === rulerHours.length - 1;
+
+                        return (
+                          <div
+                            key={hour}
+                            className={`absolute bottom-0 flex flex-col pointer-events-none ${
+                              isFirst
+                                ? "items-start left-0"
+                                : isLast
+                                ? "items-end right-0"
+                                : "items-center -translate-x-1/2"
+                            }`}
+                            style={!isFirst && !isLast ? { left: `${pct}%` } : undefined}
+                          >
+                            <span className="text-[10px] font-mono text-[#9c8f7e] leading-none mb-0.5">
+                              {formatHourString(hour)}
+                            </span>
+                            <span className="w-px h-1 bg-[#4f4537]/50" />
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {/* Timeline Track */}
@@ -781,21 +824,6 @@ export default function BarberTimeline({
                         <div className="h-full border-t-2 border-t-[#f3be65]/40" />
                       </div>
 
-                      {/* Live AHORA Marker for Mobile Track */}
-                      {isCurrentTimeInRange && (
-                        <div
-                          className="absolute top-0 bottom-0 z-20 pointer-events-none"
-                          style={{
-                            left: `${currentTimePercentage}%`,
-                          }}
-                        >
-                          <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_8px_rgba(243,190,101,0.9)] animate-pulse" />
-                          <div className="absolute -top-1 -translate-x-1/2 px-1 py-0.2 rounded bg-[#f3be65] text-[#432c00] text-[8px] font-bold font-mono">
-                            AHORA
-                          </div>
-                        </div>
-                      )}
-
                       {/* Appointments */}
                       {barberApts.map((apt) => {
                         const aptStartMin = getMinutesFromHourString(apt.time);
@@ -829,7 +857,7 @@ export default function BarberTimeline({
                               e.stopPropagation();
                               handleAppointmentClick(apt);
                             }}
-                            className={`absolute top-1.5 bottom-1.5 rounded-lg border px-2 py-1 text-[10px] font-medium overflow-hidden transition-all hover:z-30 cursor-pointer flex flex-col justify-center ${blockColor} ${
+                            className={`absolute top-1.5 bottom-1.5 rounded-lg border px-1.5 py-0.5 text-[10px] font-medium overflow-hidden transition-all hover:z-30 cursor-pointer flex flex-col justify-center min-w-[50px] ${blockColor} ${
                               isOngoing ? "ring-2 ring-[#f3be65] animate-pulse" : ""
                             }`}
                             style={{
@@ -838,17 +866,14 @@ export default function BarberTimeline({
                             }}
                             title={`${apt.time} • ${apt.clientName} (${apt.serviceName})`}
                           >
-                            <div className="font-bold truncate leading-tight text-[#e5e1e4] flex items-center gap-1">
+                            <div className="font-mono text-[9px] font-bold text-[#f3be65] leading-none flex items-center gap-1">
                               {isOngoing && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping shrink-0" />
                               )}
-                              <span className="font-mono text-[#f3be65]">{apt.time}</span>
-                              <span className="truncate">
-                                {apt.clientName.split(" ")[0]}
-                              </span>
+                              <span>{apt.time}</span>
                             </div>
-                            <div className="text-[9px] truncate text-[#d3c4b2] opacity-90">
-                              {apt.serviceName || "Corte"}
+                            <div className="text-[10px] font-semibold text-[#e5e1e4] truncate leading-tight mt-0.5">
+                              {apt.clientName.split(" ")[0]}
                             </div>
                           </div>
                         );
