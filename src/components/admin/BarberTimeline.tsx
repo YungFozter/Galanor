@@ -209,7 +209,7 @@ export default function BarberTimeline({
   };
 
   return (
-    <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 p-5 sm:p-6 space-y-6 shadow-xl">
+    <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 p-4 sm:p-6 space-y-5 shadow-xl">
       {/* Top Header: Title, Controls & Date Nav */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#4f4537]/20">
         <div>
@@ -273,28 +273,31 @@ export default function BarberTimeline({
             <div className="inline-flex p-1 bg-[#131315] rounded-xl border border-[#4f4537]/30 text-xs">
               <button
                 onClick={() => setTimeRangeMode("salon")}
-                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${timeRangeMode === "salon"
+                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${
+                  timeRangeMode === "salon"
                     ? "bg-[#d4a24c] text-[#432c00] font-bold shadow-sm"
                     : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-                  }`}
+                }`}
               >
                 Salón (08-21h)
               </button>
               <button
                 onClick={() => setTimeRangeMode("extended")}
-                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${timeRangeMode === "extended"
+                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${
+                  timeRangeMode === "extended"
                     ? "bg-[#d4a24c] text-[#432c00] font-bold shadow-sm"
                     : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-                  }`}
+                }`}
               >
                 Extendido (06-23h)
               </button>
               <button
                 onClick={() => setTimeRangeMode("24h")}
-                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${timeRangeMode === "24h"
+                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${
+                  timeRangeMode === "24h"
                     ? "bg-[#d4a24c] text-[#432c00] font-bold shadow-sm"
                     : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-                  }`}
+                }`}
               >
                 24h
               </button>
@@ -318,15 +321,16 @@ export default function BarberTimeline({
         </div>
       </div>
 
-      {/* Barber Selector Pills */}
+      {/* Barber Selector Pills & Legend */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="inline-flex p-1 bg-[#131315] rounded-xl border border-[#4f4537]/30 flex-wrap gap-1">
+        <div className="inline-flex p-1 bg-[#131315] rounded-xl border border-[#4f4537]/30 flex-wrap gap-1 max-w-full overflow-x-auto scrollbar-none">
           <button
             onClick={() => setSelectedBarberId("all")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${selectedBarberId === "all"
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+              selectedBarberId === "all"
                 ? "bg-[#2a2a2c] text-[#f3be65] font-bold shadow-sm"
                 : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-              }`}
+            }`}
           >
             Todo el Salón ({barbers.length})
           </button>
@@ -334,10 +338,11 @@ export default function BarberTimeline({
             <button
               key={barber.id}
               onClick={() => setSelectedBarberId(barber.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 ${selectedBarberId === barber.id
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 ${
+                selectedBarberId === barber.id
                   ? "bg-[#2a2a2c] text-[#f3be65] font-bold shadow-sm"
                   : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-                }`}
+              }`}
             >
               <div className="relative w-4 h-4 rounded-full overflow-hidden bg-[#201f21] shrink-0 border border-[#4f4537]/40">
                 {barber.avatar && !avatarErrors[barber.id] ? (
@@ -357,34 +362,36 @@ export default function BarberTimeline({
                   </div>
                 )}
               </div>
-              <span>{barber.name.split(" ")[0]}</span>
+              <span className="whitespace-nowrap">{barber.name.split(" ")[0]}</span>
             </button>
           ))}
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-3 text-[11px] text-[#9c8f7e] flex-wrap">
+        <div className="flex items-center gap-2.5 text-[10px] sm:text-[11px] text-[#9c8f7e] flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded bg-[#f59e0b]/80 border border-[#f59e0b]"></span>
+            <span className="w-2.5 h-2.5 rounded bg-[#f59e0b]/80 border border-[#f59e0b]" />
             <span>Confirmada</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded bg-[#3b82f6]/80 border border-[#3b82f6]"></span>
+            <span className="w-2.5 h-2.5 rounded bg-[#3b82f6]/80 border border-[#3b82f6]" />
             <span>Atendida</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded bg-[#ef4444]/60 border border-[#ef4444]"></span>
+            <span className="w-2.5 h-2.5 rounded bg-[#ef4444]/60 border border-[#ef4444]" />
             <span>Cancelada</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-2.5 rounded border border-[#f3be65]/40 bg-[#f3be65]/10"></span>
+            <span className="w-3 h-2.5 rounded border border-[#f3be65]/40 bg-[#f3be65]/10" />
             <span>Turno Laboral</span>
           </div>
         </div>
       </div>
 
-      {/* Main Continuous Gantt Track (Horizontally scrollable with sticky left barber column) */}
-      <div className="overflow-x-auto pb-4 scrollbar-thin">
+      {/* ======================================================== */}
+      {/* 1. DESKTOP VIEW (>= md): SIDE-BY-SIDE WITH STICKY COLUMN */}
+      {/* ======================================================== */}
+      <div className="hidden md:block overflow-x-auto pb-4 scrollbar-thin">
         <div className="min-w-[1080px] space-y-3.5">
           {/* Timeline Hours Header */}
           <div className="flex items-center">
@@ -444,7 +451,8 @@ export default function BarberTimeline({
                 .filter((a) => a.status !== "cancelled")
                 .reduce((sum, a) => sum + (Number(a.price) || 0), 0);
 
-              const busyMinutes = barberApts.filter((a) => a.status !== "cancelled").length * 45;
+              const busyMinutes =
+                barberApts.filter((a) => a.status !== "cancelled").length * 45;
               const totalShiftMin = shiftEndMin - shiftStartMin;
               const barberOccupancy =
                 totalShiftMin > 0
@@ -456,7 +464,7 @@ export default function BarberTimeline({
                   key={barber.id}
                   className="flex items-center rounded-2xl bg-[#131315]/90 border border-[#4f4537]/25 hover:border-[#f3be65]/40 transition-all p-2.5 group"
                 >
-                  {/* Left Column: Barber Profile (Sticky on horizontal scroll, expanded for full readability) */}
+                  {/* Left Column: Barber Profile (Sticky on horizontal scroll) */}
                   <div className="w-80 shrink-0 flex items-center justify-between pr-4 sticky left-0 z-10 bg-[#131315] border-r border-[#4f4537]/20">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="relative w-11 h-11 rounded-full overflow-hidden bg-[#201f21] border border-[#4f4537]/40 shrink-0 shadow-sm">
@@ -485,7 +493,9 @@ export default function BarberTimeline({
                           <span className="material-symbols-outlined text-[13px] text-[#f3be65]/80">
                             schedule
                           </span>
-                          <span>Turno: {shift.shiftStart} – {shift.shiftEnd}</span>
+                          <span>
+                            Turno: {shift.shiftStart} – {shift.shiftEnd}
+                          </span>
                         </div>
                         <div className="flex items-center gap-1.5 mt-1">
                           <span
@@ -501,7 +511,8 @@ export default function BarberTimeline({
                             <span>{barberOccupancy}% ocupado hoy</span>
                           </span>
                           <span className="text-[10px] text-[#9c8f7e]">
-                            ({barberApts.length} {barberApts.length === 1 ? "turno" : "turnos"})
+                            ({barberApts.length}{" "}
+                            {barberApts.length === 1 ? "turno" : "turnos"})
                           </span>
                         </div>
                       </div>
@@ -523,13 +534,16 @@ export default function BarberTimeline({
                     {/* Hour Vertical Grid Lines */}
                     <div
                       className="absolute inset-0 grid pointer-events-none"
-                      style={{ gridTemplateColumns: `repeat(${totalHours}, minmax(0, 1fr))` }}
+                      style={{
+                        gridTemplateColumns: `repeat(${totalHours}, minmax(0, 1fr))`,
+                      }}
                     >
                       {hoursArray.map((hour, idx) => (
                         <div
                           key={hour}
-                          className={`h-full border-r border-[#4f4537]/15 ${idx % 2 === 0 ? "bg-[#201f21]/20" : ""
-                            }`}
+                          className={`h-full border-r border-[#4f4537]/15 ${
+                            idx % 2 === 0 ? "bg-[#201f21]/20" : ""
+                          }`}
                         />
                       ))}
                     </div>
@@ -548,7 +562,7 @@ export default function BarberTimeline({
                     {/* Appointment Blocks along Track */}
                     {barberApts.map((apt) => {
                       const aptStartMin = getMinutesFromHourString(apt.time);
-                      const aptDurationMin = 45; // standard duration
+                      const aptDurationMin = 45;
                       const aptEndMin = aptStartMin + aptDurationMin;
 
                       const leftPct = getPositionPercentage(aptStartMin);
@@ -560,7 +574,6 @@ export default function BarberTimeline({
                       const isCompleted = apt.status === "completed";
                       const isCancelled = apt.status === "cancelled";
 
-                      // Check if appointment is currently active right now
                       const isOngoing =
                         isViewingToday &&
                         currentTimeMinutes >= aptStartMin &&
@@ -569,8 +582,8 @@ export default function BarberTimeline({
                       const blockColor = isCompleted
                         ? "bg-[#3b82f6]/25 border-[#3b82f6]/50 text-[#60a5fa] hover:bg-[#3b82f6]/35"
                         : isCancelled
-                          ? "bg-[#ef4444]/20 border-[#ef4444]/40 text-[#f87171] opacity-60"
-                          : "bg-[#f59e0b]/25 border-[#f59e0b]/60 text-[#fbbf24] shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:bg-[#f59e0b]/35";
+                        ? "bg-[#ef4444]/20 border-[#ef4444]/40 text-[#f87171] opacity-60"
+                        : "bg-[#f59e0b]/25 border-[#f59e0b]/60 text-[#fbbf24] shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:bg-[#f59e0b]/35";
 
                       return (
                         <div
@@ -579,8 +592,9 @@ export default function BarberTimeline({
                             e.stopPropagation();
                             handleAppointmentClick(apt);
                           }}
-                          className={`absolute top-1.5 bottom-1.5 rounded-lg border px-2 py-1 text-[10px] font-medium overflow-hidden transition-all hover:z-30 hover:scale-[1.03] active:scale-95 cursor-pointer flex flex-col justify-center ${blockColor} ${isOngoing ? "ring-2 ring-[#f3be65] animate-pulse" : ""
-                            }`}
+                          className={`absolute top-1.5 bottom-1.5 rounded-lg border px-2 py-1 text-[10px] font-medium overflow-hidden transition-all hover:z-30 hover:scale-[1.03] active:scale-95 cursor-pointer flex flex-col justify-center ${blockColor} ${
+                            isOngoing ? "ring-2 ring-[#f3be65] animate-pulse" : ""
+                          }`}
                           style={{
                             left: `${leftPct}%`,
                             width: `${widthPct}%`,
@@ -592,7 +606,9 @@ export default function BarberTimeline({
                               <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping" />
                             )}
                             <span className="font-mono text-[#f3be65]">{apt.time}</span>
-                            <span className="truncate">{apt.clientName.split(" ")[0]}</span>
+                            <span className="truncate">
+                              {apt.clientName.split(" ")[0]}
+                            </span>
                           </div>
                           <div className="text-[9px] truncate text-[#d3c4b2] opacity-90 hidden sm:block">
                             {apt.serviceName || "Corte"}
@@ -608,20 +624,258 @@ export default function BarberTimeline({
         </div>
       </div>
 
+      {/* ======================================================== */}
+      {/* 2. MOBILE VIEW (< md): STACKED CARD + SCRUBBABLE TRACK    */}
+      {/* ======================================================== */}
+      <div className="md:hidden space-y-4">
+        {displayedBarbers.map((barber) => {
+          const shift =
+            DEFAULT_SHIFTS[barber.id] || { shiftStart: "09:00", shiftEnd: "19:00" };
+          const shiftStartMin = getMinutesFromHourString(shift.shiftStart);
+          const shiftEndMin = getMinutesFromHourString(shift.shiftEnd);
+
+          const shiftLeftPct = getPositionPercentage(shiftStartMin);
+          const shiftRightPct = getPositionPercentage(shiftEndMin);
+          const shiftWidthPct = Math.max(0, shiftRightPct - shiftLeftPct);
+
+          const barberApts = dayAppointments.filter((a) => a.barberId === barber.id);
+          const barberRevenue = barberApts
+            .filter((a) => a.status !== "cancelled")
+            .reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+
+          const busyMinutes =
+            barberApts.filter((a) => a.status !== "cancelled").length * 45;
+          const totalShiftMin = shiftEndMin - shiftStartMin;
+          const barberOccupancy =
+            totalShiftMin > 0
+              ? Math.min(100, Math.round((busyMinutes / totalShiftMin) * 100))
+              : 0;
+
+          return (
+            <div
+              key={barber.id}
+              className="rounded-2xl bg-[#131315] border border-[#4f4537]/30 p-3.5 space-y-3 shadow-md"
+            >
+              {/* Stacked Top: Full-Width Barber Profile Header */}
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#4f4537]/20">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative w-11 h-11 rounded-full overflow-hidden bg-[#201f21] border border-[#4f4537]/40 shrink-0 shadow-sm">
+                    {barber.avatar && !avatarErrors[barber.id] ? (
+                      <Image
+                        src={barber.avatar}
+                        alt={barber.name}
+                        fill
+                        sizes="44px"
+                        className="object-cover"
+                        onError={() =>
+                          setAvatarErrors((prev) => ({ ...prev, [barber.id]: true }))
+                        }
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#f3be65]">
+                        {barber.name.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-[#e5e1e4] leading-tight">
+                      {barber.name}
+                    </h4>
+                    <div className="text-xs text-[#9c8f7e] font-mono mt-0.5 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[13px] text-[#f3be65]/80">
+                        schedule
+                      </span>
+                      <span>
+                        Turno: {shift.shiftStart} – {shift.shiftEnd}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <span className="text-sm font-mono font-bold text-[#f3be65] block">
+                    {formatPrice(barberRevenue)}
+                  </span>
+                  <div className="flex items-center justify-end gap-1 mt-1">
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-semibold border ${
+                        barberOccupancy >= 75
+                          ? "bg-[#ef4444]/15 border-[#ef4444]/30 text-[#f87171]"
+                          : barberOccupancy >= 40
+                          ? "bg-[#f59e0b]/15 border-[#f59e0b]/30 text-[#fbbf24]"
+                          : "bg-[#22c55e]/15 border-[#22c55e]/30 text-[#22c55e]"
+                      }`}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                      <span>{barberOccupancy}%</span>
+                    </span>
+                    <span className="text-[10px] text-[#9c8f7e]">
+                      ({barberApts.length})
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Stacked Bottom: Dedicated Scrubbable Track */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] text-[#9c8f7e] px-1">
+                  <span className="flex items-center gap-1 font-medium">
+                    <span className="material-symbols-outlined text-[14px] text-[#f3be65]">
+                      swipe
+                    </span>
+                    <span>Desliza para ver la jornada</span>
+                  </span>
+                  <span className="text-[10px] font-mono text-[#f3be65]">
+                    {shift.shiftStart} a {shift.shiftEnd}
+                  </span>
+                </div>
+
+                {/* Horizontal Scrollable Track Container */}
+                <div className="overflow-x-auto scrollbar-thin pb-2 rounded-xl border border-[#4f4537]/25 bg-[#1b1b1d]/70 p-2">
+                  <div className="min-w-[660px] space-y-1.5">
+                    {/* Mobile Mini Hour Ruler */}
+                    <div
+                      className="grid text-center pb-1 border-b border-[#4f4537]/20"
+                      style={{
+                        gridTemplateColumns: `repeat(${totalHours}, minmax(0, 1fr))`,
+                      }}
+                    >
+                      {hoursArray.map((hour) => (
+                        <div key={hour} className="text-[10px] font-mono text-[#9c8f7e]">
+                          {formatHourString(hour)}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Timeline Track */}
+                    <div
+                      onClick={(e) => handleTrackClick(e, barber.id)}
+                      className="h-14 relative rounded-xl bg-[#1b1b1d] border border-[#4f4537]/20 overflow-hidden cursor-crosshair"
+                      title={`Toca para agendar con ${barber.name}`}
+                    >
+                      {/* Grid Lines */}
+                      <div
+                        className="absolute inset-0 grid pointer-events-none"
+                        style={{
+                          gridTemplateColumns: `repeat(${totalHours}, minmax(0, 1fr))`,
+                        }}
+                      >
+                        {hoursArray.map((hour, idx) => (
+                          <div
+                            key={hour}
+                            className={`h-full border-r border-[#4f4537]/15 ${
+                              idx % 2 === 0 ? "bg-[#201f21]/20" : ""
+                            }`}
+                          />
+                        ))}
+                      </div>
+
+                      {/* Shift Highlight */}
+                      <div
+                        className="absolute top-0 bottom-0 border-x border-[#f3be65]/35 bg-[#f3be65]/[0.06] pointer-events-none"
+                        style={{
+                          left: `${shiftLeftPct}%`,
+                          width: `${shiftWidthPct}%`,
+                        }}
+                      >
+                        <div className="h-full border-t-2 border-t-[#f3be65]/40" />
+                      </div>
+
+                      {/* Live AHORA Marker for Mobile Track */}
+                      {isCurrentTimeInRange && (
+                        <div
+                          className="absolute top-0 bottom-0 z-20 pointer-events-none"
+                          style={{
+                            left: `${currentTimePercentage}%`,
+                          }}
+                        >
+                          <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_8px_rgba(243,190,101,0.9)] animate-pulse" />
+                          <div className="absolute -top-1 -translate-x-1/2 px-1 py-0.2 rounded bg-[#f3be65] text-[#432c00] text-[8px] font-bold font-mono">
+                            AHORA
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Appointments */}
+                      {barberApts.map((apt) => {
+                        const aptStartMin = getMinutesFromHourString(apt.time);
+                        const aptDurationMin = 45;
+                        const aptEndMin = aptStartMin + aptDurationMin;
+
+                        const leftPct = getPositionPercentage(aptStartMin);
+                        const widthPct = Math.max(
+                          4,
+                          getPositionPercentage(aptEndMin) - leftPct
+                        );
+
+                        const isCompleted = apt.status === "completed";
+                        const isCancelled = apt.status === "cancelled";
+
+                        const isOngoing =
+                          isViewingToday &&
+                          currentTimeMinutes >= aptStartMin &&
+                          currentTimeMinutes <= aptEndMin;
+
+                        const blockColor = isCompleted
+                          ? "bg-[#3b82f6]/25 border-[#3b82f6]/50 text-[#60a5fa] hover:bg-[#3b82f6]/35"
+                          : isCancelled
+                          ? "bg-[#ef4444]/20 border-[#ef4444]/40 text-[#f87171] opacity-60"
+                          : "bg-[#f59e0b]/25 border-[#f59e0b]/60 text-[#fbbf24] shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:bg-[#f59e0b]/35";
+
+                        return (
+                          <div
+                            key={apt.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleAppointmentClick(apt);
+                            }}
+                            className={`absolute top-1.5 bottom-1.5 rounded-lg border px-2 py-1 text-[10px] font-medium overflow-hidden transition-all hover:z-30 cursor-pointer flex flex-col justify-center ${blockColor} ${
+                              isOngoing ? "ring-2 ring-[#f3be65] animate-pulse" : ""
+                            }`}
+                            style={{
+                              left: `${leftPct}%`,
+                              width: `${widthPct}%`,
+                            }}
+                            title={`${apt.time} • ${apt.clientName} (${apt.serviceName})`}
+                          >
+                            <div className="font-bold truncate leading-tight text-[#e5e1e4] flex items-center gap-1">
+                              {isOngoing && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping" />
+                              )}
+                              <span className="font-mono text-[#f3be65]">{apt.time}</span>
+                              <span className="truncate">
+                                {apt.clientName.split(" ")[0]}
+                              </span>
+                            </div>
+                            <div className="text-[9px] truncate text-[#d3c4b2] opacity-90">
+                              {apt.serviceName || "Corte"}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* Footer Navigation & Tip */}
-      <div className="pt-3 border-t border-[#4f4537]/20 flex items-center justify-between text-xs text-[#9c8f7e] flex-wrap gap-2">
+      <div className="pt-3 border-t border-[#4f4537]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#9c8f7e]">
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-[#f3be65] text-[18px]">
             touch_app
           </span>
           <span>
-            <strong className="text-[#e5e1e4]">Interacción inteligente:</strong> Haz click sobre cualquier cita para ver detalles o WhatsApp; haz click en un espacio libre del turno para agendar de inmediato.
+            <strong className="text-[#e5e1e4]">Interacción inteligente:</strong> Toca cualquier cita para ver su ficha o WhatsApp; toca un espacio libre para agendar de inmediato.
           </span>
         </div>
 
         <Link
           href="/admin/agenda"
-          className="text-xs text-[#f3be65] hover:text-[#ffb77b] hover:underline flex items-center gap-1 font-semibold"
+          className="text-xs text-[#f3be65] hover:text-[#ffb77b] hover:underline flex items-center gap-1 font-semibold self-start sm:self-auto"
         >
           <span>Ir a Agenda Completa</span>
           <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
