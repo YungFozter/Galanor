@@ -1,0 +1,198 @@
+"use client";
+
+import React from "react";
+import { Appointment } from "@/types/models";
+import { formatPrice } from "@/lib/utils";
+import { getStatusStyle } from "./agendaUtils";
+
+interface AgendaListViewProps {
+  appointments: Appointment[];
+  onSelectAppointment: (appointment: Appointment) => void;
+  onUpdateStatus: (id: string, newStatus: Appointment["status"]) => void;
+  onOpenEditModal: (appointment: Appointment) => void;
+  onDeleteAppointment: (id: string) => void;
+}
+
+export function AgendaListView({
+  appointments,
+  onSelectAppointment,
+  onUpdateStatus,
+  onOpenEditModal,
+  onDeleteAppointment,
+}: AgendaListViewProps) {
+  if (appointments.length === 0) {
+    return (
+      <div className="p-12 text-center text-[#9c8f7e] bg-[#1b1b1d] rounded-2xl border border-[#4f4537]/20 space-y-2">
+        <span className="material-symbols-outlined text-4xl text-[#9c8f7e]/50 block">
+          search_off
+        </span>
+        <h4 className="text-base font-semibold text-[#e5e1e4]">
+          No se encontraron citas
+        </h4>
+        <p className="text-xs">
+          Intenta ajustar los filtros de búsqueda, barbero o rango de fechas.
+        </p>
+      </div>
+    );
+  }
+
+  const getWhatsAppLink = (apt: Appointment) => {
+    if (!apt.clientPhone) return null;
+    const cleanPhone = apt.clientPhone.replace(/\D/g, "");
+    if (!cleanPhone) return null;
+    const msg = `Hola ${apt.clientName}, te recordamos tu cita de barbería para la fecha ${apt.date} a las ${apt.time} (${apt.serviceName || "Servicio"}). ¡Te esperamos!`;
+    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+  };
+
+  return (
+    <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 overflow-hidden shadow-lg">
+      <div className="overflow-x-auto scrollbar-thin">
+        <table className="w-full text-left text-xs sm:text-sm">
+          <thead className="bg-[#131315] text-[#9c8f7e] uppercase text-[10px] tracking-wider border-b border-[#4f4537]/30">
+            <tr>
+              <th className="py-3 px-4">Fecha & Hora</th>
+              <th className="py-3 px-4">Cliente</th>
+              <th className="py-3 px-4">Servicio & Barbero</th>
+              <th className="py-3 px-4 text-right">Precio</th>
+              <th className="py-3 px-4 text-center">Estado</th>
+              <th className="py-3 px-4 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#4f4537]/20 text-[#e5e1e4]">
+            {appointments.map((apt) => {
+              const style = getStatusStyle(apt.status);
+              const waLink = getWhatsAppLink(apt);
+
+              return (
+                <tr
+                  key={apt.id}
+                  onClick={() => onSelectAppointment(apt)}
+                  className="hover:bg-[#201f21]/80 cursor-pointer transition-colors group"
+                >
+                  {/* Date & Time */}
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#f3be65] bg-[#131315] px-2 py-0.5 rounded border border-[#4f4537]/30">
+                        {apt.time}
+                      </span>
+                      <span className="text-xs text-[#d3c4b2]">{apt.date}</span>
+                    </div>
+                  </td>
+
+                  {/* Client */}
+                  <td className="py-3.5 px-4">
+                    <div className="font-semibold text-[#e5e1e4] group-hover:text-[#f3be65] transition-colors">
+                      {apt.clientName}
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-[#9c8f7e] mt-0.5">
+                      <span>{apt.clientPhone}</span>
+                      {waLink && (
+                        <a
+                          href={waLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-[#22c55e] hover:underline flex items-center gap-0.5 text-[11px]"
+                          title="Enviar WhatsApp"
+                        >
+                          <span className="material-symbols-outlined text-[13px]">chat</span>
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
+                    </div>
+                  </td>
+
+                  {/* Service & Barber */}
+                  <td className="py-3.5 px-4">
+                    <div className="font-medium text-[#e5e1e4]">
+                      {apt.serviceName || "Corte de Autor"}
+                    </div>
+                    <div className="text-xs text-[#f3be65] mt-0.5">
+                      con {apt.barberName || "Barbero"}
+                    </div>
+                  </td>
+
+                  {/* Price */}
+                  <td className="py-3.5 px-4 text-right font-mono font-bold text-[#e5e1e4] whitespace-nowrap">
+                    {formatPrice(apt.price)}
+                  </td>
+
+                  {/* Status Badge */}
+                  <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${style.bg} ${style.text} ${style.border}`}
+                    >
+                      <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
+                      <span>{style.label}</span>
+                    </span>
+                  </td>
+
+                  {/* Quick Actions */}
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div
+                      className="inline-flex items-center gap-1.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {apt.status === "confirmed" && (
+                        <button
+                          onClick={() => onUpdateStatus(apt.id, "completed")}
+                          className="p-1.5 rounded-lg bg-[#22c55e]/15 hover:bg-[#22c55e]/25 text-[#22c55e] transition-colors"
+                          title="Marcar como Atendida"
+                        >
+                          <span className="material-symbols-outlined text-[17px]">
+                            check_circle
+                          </span>
+                        </button>
+                      )}
+
+                      {apt.status !== "cancelled" && (
+                        <button
+                          onClick={() => onUpdateStatus(apt.id, "cancelled")}
+                          className="p-1.5 rounded-lg bg-[#ef4444]/15 hover:bg-[#ef4444]/25 text-[#f87171] transition-colors"
+                          title="Cancelar Cita"
+                        >
+                          <span className="material-symbols-outlined text-[17px]">
+                            cancel
+                          </span>
+                        </button>
+                      )}
+
+                      <button
+                        onClick={() => onOpenEditModal(apt)}
+                        className="p-1.5 rounded-lg bg-[#201f21] hover:bg-[#2a2a2c] text-[#d3c4b2] transition-colors"
+                        title="Editar Cita"
+                      >
+                        <span className="material-symbols-outlined text-[17px]">
+                          edit
+                        </span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          if (
+                            confirm(
+                              `¿Estás seguro de eliminar permanentemente la cita de ${apt.clientName}?`
+                            )
+                          ) {
+                            onDeleteAppointment(apt.id);
+                          }
+                        }}
+                        className="p-1.5 rounded-lg bg-[#201f21] hover:bg-red-500/20 text-[#9c8f7e] hover:text-red-400 transition-colors"
+                        title="Eliminar registro"
+                      >
+                        <span className="material-symbols-outlined text-[17px]">
+                          delete
+                        </span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+

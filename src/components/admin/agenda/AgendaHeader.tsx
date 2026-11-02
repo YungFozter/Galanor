@@ -1,0 +1,162 @@
+"use client";
+
+import React from "react";
+import { AgendaViewMode, AgendaKpis } from "./agendaTypes";
+import { formatPrice } from "@/lib/utils";
+
+interface AgendaHeaderProps {
+  viewMode: AgendaViewMode;
+  onViewModeChange: (mode: AgendaViewMode) => void;
+  onOpenNewModal: () => void;
+  kpis: AgendaKpis;
+  activeBarberName?: string;
+}
+
+export function AgendaHeader({
+  viewMode,
+  onViewModeChange,
+  onOpenNewModal,
+  kpis,
+}: AgendaHeaderProps) {
+  const VIEW_TABS: Array<{ id: AgendaViewMode; label: string; icon: string }> = [
+    { id: "hoy", label: "Hoy (Día)", icon: "view_day" },
+    { id: "semana", label: "Semana", icon: "calendar_view_week" },
+    { id: "quincena", label: "15 Días", icon: "date_range" },
+    { id: "mes", label: "Mes", icon: "calendar_month" },
+    { id: "lista", label: "Lista", icon: "format_list_bulleted" },
+  ];
+
+  return (
+    <div className="space-y-5">
+      {/* Top Title & CTA */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#4f4537]/20">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs uppercase tracking-widest text-[#f3be65] font-semibold">
+              Planificación Operativa
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65]/60 animate-pulse" />
+            <span className="text-[11px] text-[#9c8f7e] hidden sm:inline">
+              Control en Tiempo Real
+            </span>
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#e5e1e4] mt-1 tracking-tight">
+            Agenda & Calendario de Citas
+          </h1>
+          <p className="text-xs text-[#9c8f7e] mt-0.5">
+            Mapeo integral de turnos por barbero, disponibilidad de sillas y estados de servicio
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 self-start lg:self-auto flex-wrap">
+          <button
+            onClick={onOpenNewModal}
+            className="flex items-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-[#d4a24c] to-[#f3be65] hover:brightness-110 active:scale-[0.98] text-[#432c00] text-xs sm:text-sm font-semibold transition-all shadow-lg shadow-[#d4a24c]/20"
+          >
+            <span className="material-symbols-outlined text-[20px]">add_circle</span>
+            <span>Agendar Turno</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Dynamic 4 KPIs for the current active period */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* KPI 1: Total Appointments */}
+        <div className="p-3.5 sm:p-4 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/30 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-[#9c8f7e]">
+            <span className="text-[11px] font-medium tracking-wide">Citas en Período</span>
+            <span className="material-symbols-outlined text-[18px] text-[#f3be65]">
+              calendar_month
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl font-bold font-mono text-[#e5e1e4]">
+              {kpis.totalCount}
+            </span>
+            <span className="text-[11px] text-[#9c8f7e]">
+              ({kpis.confirmedCount} activas)
+            </span>
+          </div>
+        </div>
+
+        {/* KPI 2: Projected Revenue */}
+        <div className="p-3.5 sm:p-4 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/30 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-[#9c8f7e]">
+            <span className="text-[11px] font-medium tracking-wide">Ingresos Previstos</span>
+            <span className="material-symbols-outlined text-[18px] text-[#22c55e]">
+              payments
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl font-bold font-mono text-[#f3be65]">
+              {formatPrice(kpis.projectedRevenue)}
+            </span>
+          </div>
+        </div>
+
+        {/* KPI 3: Completed vs Cancelled */}
+        <div className="p-3.5 sm:p-4 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/30 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-[#9c8f7e]">
+            <span className="text-[11px] font-medium tracking-wide">Atendidas / Eficacia</span>
+            <span className="material-symbols-outlined text-[18px] text-[#60a5fa]">
+              task_alt
+            </span>
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-xl sm:text-2xl font-bold font-mono text-[#60a5fa]">
+              {kpis.completedCount}
+            </span>
+            <span className="text-[11px] text-[#ef4444]/90 font-medium">
+              ({kpis.cancelledCount} canceladas)
+            </span>
+          </div>
+        </div>
+
+        {/* KPI 4: Occupancy Rate */}
+        <div className="p-3.5 sm:p-4 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/30 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-[#9c8f7e]">
+            <span className="text-[11px] font-medium tracking-wide">Ocupación Estimada</span>
+            <span className="material-symbols-outlined text-[18px] text-[#f3be65]">
+              analytics
+            </span>
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-xl sm:text-2xl font-bold font-mono text-[#e5e1e4]">
+              {kpis.occupancyRate}%
+            </span>
+            <div className="w-16 bg-[#201f21] h-2 rounded-full overflow-hidden border border-[#4f4537]/30">
+              <div
+                className="h-full bg-gradient-to-r from-[#d4a24c] to-[#f3be65] rounded-full transition-all duration-500"
+                style={{ width: `${kpis.occupancyRate}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* View Mode Selector Tabs */}
+      <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1 border-b border-[#4f4537]/20 scrollbar-none">
+        <div className="flex items-center gap-1.5 p-1 bg-[#1b1b1d] rounded-2xl border border-[#4f4537]/30 min-w-max">
+          {VIEW_TABS.map((tab) => {
+            const isActive = viewMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => onViewModeChange(tab.id)}
+                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all ${
+                  isActive
+                    ? "bg-[#d4a24c] text-[#432c00] font-semibold shadow-md shadow-[#d4a24c]/20"
+                    : "text-[#9c8f7e] hover:text-[#e5e1e4] hover:bg-[#201f21]"
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px]">{tab.icon}</span>
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+

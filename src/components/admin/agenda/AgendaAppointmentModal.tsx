@@ -1,0 +1,385 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Appointment, Barber, Service } from "@/types/models";
+import { formatPrice } from "@/lib/utils";
+import { AGENDA_TIME_SLOTS, formatDateISO } from "./agendaUtils";
+
+interface AgendaAppointmentModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  barbers: Barber[];
+  services: Service[];
+  editingAppointment?: Appointment | null;
+  initialSlot?: { dateStr: string; time: string; barberId: string } | null;
+  onSave: (payload: Partial<Appointment>) => Promise<boolean | void>;
+}
+
+export function AgendaAppointmentModal({
+  isOpen,
+  onClose,
+  barbers,
+  services,
+  editingAppointment,
+  initialSlot,
+  onSave,
+}: AgendaAppointmentModalProps) {
+  const isEditing = Boolean(editingAppointment);
+
+  const [clientName, setClientName] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
+  const [clientEmail, setClientEmail] = useState("");
+  const [serviceId, setServiceId] = useState("");
+  const [barberId, setBarberId] = useState("");
+  const [date, setDate] = useState(() => formatDateISO(new Date()));
+  const [time, setTime] = useState("10:00");
+  const [price, setPrice] = useState<number>(60);
+  const [status, setStatus] = useState<Appointment["status"]>("confirmed");
+  const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // Populate form on open or when editing appointment changes
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const timer = setTimeout(() => {
+      if (editingAppointment) {
+        setClientName(editingAppointment.clientName || "");
+        setClientPhone(editingAppointment.clientPhone || "");
+        setClientEmail(editingAppointment.clientEmail || "");
+        setServiceId(editingAppointment.serviceId || "");
+        setBarberId(editingAppointment.barberId || "");
+        setDate(editingAppointment.date || formatDateISO(new Date()));
+        setTime(editingAppointment.time || "10:00");
+        setPrice(Number(editingAppointment.price) || 0);
+        setStatus(editingAppointment.status || "confirmed");
+        setNotes(editingAppointment.notes || "");
+      } else {
+        // New Appointment - optionally pre-filled with clicked slot
+        setClientName("");
+        setClientPhone("");
+        setClientEmail("");
+        const defaultServ = services[0];
+        setServiceId(defaultServ?.id || "");
+        setPrice(defaultServ?.price || 60);
+        setBarberId(initialSlot?.barberId || barbers[0]?.id || "");
+        setDate(initialSlot?.dateStr || formatDateISO(new Date()));
+        setTime(initialSlot?.time || "10:00");
+        setStatus("confirmed");
+        setNotes("");
+      }
+      setErrorMessage("");
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [isOpen, editingAppointment, initialSlot, barbers, services]);
+
+  // Lock background scroll when open
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isSubmitting) onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, isSubmitting, onClose]);
+
+  if (!isOpen) return null;
+
+  const handleServiceChange = (newServiceId: string) => {
+    setServiceId(newServiceId);
+    const serv = services.find((s) => s.id === newServiceId);
+    if (serv) {
+      setPrice(serv.price);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clientName.trim() || !clientPhone.trim() || !serviceId || !barberId) {
+      setErrorMessage("Por favor completa todos los campos requeridos.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage("");
+
+    const serv = services.find((s) => s.id === serviceId);
+    const barb = barbers.find((b) => b.id === barberId);
+
+    const payload: Partial<Appointment> = {
+      ...(isEditing && editingAppointment ? { id: editingAppointment.id } : {}),
+      clientName: clientName.trim(),
+      clientPhone: clientPhone.trim(),
+      clientEmail: clientEmail.trim() || undefined,
+      serviceId,
+      serviceName: serv?.name || "Servicio",
+      barberId,
+      barberName: barb?.name || "Barbero",
+      date,
+      time,
+      price: Number(price) || 0,
+      status,
+      notes: notes.trim() || undefined,
+    };
+
+    try {
+      await onSave(payload);
+      onClose();
+    } catch {
+      setErrorMessage("Ocurrió un error al guardar los cambios.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="bg-[#1b1b1d] border border-[#4f4537]/40 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto scrollbar-thin">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-[#4f4537]/20 pb-3">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[#f3be65] text-[22px]">
+              {isEditing ? "edit_calendar" : "add_circle"}
+            </span>
+            <h3 className="font-display text-lg font-semibold text-[#e5e1e4]">
+              {isEditing ? "Editar Cita Agendada" : "Nueva Cita Manual"}
+            </h3>
+          </div>
+          <button
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="text-[#9c8f7e] hover:text-[#e5e1e4] p-1 rounded-lg hover:bg-[#201f21] transition-colors"
+          >
+            <span className="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        {errorMessage && (
+          <div className="p-3 rounded-xl bg-[#ef4444]/15 border border-[#ef4444]/30 text-[#f87171] text-xs flex items-center gap-2">
+            <span className="material-symbols-outlined text-[16px]">error</span>
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Client Name */}
+          <div>
+            <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+              Nombre Completo del Cliente *
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Ej: Marcelo Díaz"
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all"
+            />
+          </div>
+
+          {/* Client Phone & Email */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+                Teléfono / WhatsApp *
+              </label>
+              <input
+                type="tel"
+                required
+                placeholder="+591 7123 4567"
+                value={clientPhone}
+                onChange={(e) => setClientPhone(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+                Correo Electrónico (opcional)
+              </label>
+              <input
+                type="email"
+                placeholder="cliente@ejemplo.com"
+                value={clientEmail}
+                onChange={(e) => setClientEmail(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all"
+              />
+            </div>
+          </div>
+
+          {/* Service & Barber Selection */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+                Servicio *
+              </label>
+              <select
+                required
+                value={serviceId}
+                onChange={(e) => handleServiceChange(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all cursor-pointer"
+              >
+                <option value="">Seleccionar servicio</option>
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({formatPrice(s.price)})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+                Barbero Asignado *
+              </label>
+              <select
+                required
+                value={barberId}
+                onChange={(e) => setBarberId(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all cursor-pointer"
+              >
+                <option value="">Seleccionar barbero</option>
+                {barbers.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Date, Time & Price */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+                Fecha *
+              </label>
+              <input
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all [color-scheme:dark]"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+                Hora *
+              </label>
+              <select
+                required
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all font-mono"
+              >
+                {AGENDA_TIME_SLOTS.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot} hrs
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+                Precio (Bs.)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="5"
+                required
+                value={price}
+                onChange={(e) => setPrice(Number(e.target.value))}
+                className="w-full px-3 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all font-mono font-bold"
+              />
+            </div>
+          </div>
+
+          {/* Status Selection (only for editing or manual override) */}
+          {isEditing && (
+            <div>
+              <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+                Estado de la Cita
+              </label>
+              <div className="grid grid-cols-4 gap-2">
+                {(
+                  [
+                    { id: "confirmed", label: "Confirmada" },
+                    { id: "completed", label: "Atendida" },
+                    { id: "pending", label: "Pendiente" },
+                    { id: "cancelled", label: "Cancelada" },
+                  ] as const
+                ).map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setStatus(st.id)}
+                    className={`py-2 px-1 rounded-xl text-xs font-semibold border transition-all text-center ${
+                      status === st.id
+                        ? "bg-[#f3be65] text-[#432c00] border-[#f3be65] shadow-md shadow-[#f3be65]/20"
+                        : "bg-[#131315] text-[#9c8f7e] border-[#4f4537]/30 hover:text-[#e5e1e4]"
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Notes */}
+          <div>
+            <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+              Notas u Observaciones del Cliente
+            </label>
+            <textarea
+              rows={2}
+              placeholder="Preferencias del cliente, estilo solicitado o alergias..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all resize-none"
+            />
+          </div>
+
+          {/* Actions */}
+          <div className="pt-3 border-t border-[#4f4537]/20 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="px-4 py-2.5 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-xs font-semibold text-[#d3c4b2] hover:text-[#e5e1e4] transition-colors"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d4a24c] to-[#f3be65] hover:brightness-110 active:scale-95 text-[#432c00] text-xs font-bold shadow-md shadow-[#d4a24c]/20 transition-all flex items-center gap-1.5"
+            >
+              {isSubmitting ? (
+                <span>Guardando...</span>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined text-[17px]">check</span>
+                  <span>{isEditing ? "Guardar Cambios" : "Confirmar Turno"}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+

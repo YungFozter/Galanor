@@ -1,0 +1,245 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import { Appointment, Barber } from "@/types/models";
+import { formatPrice } from "@/lib/utils";
+import { AGENDA_TIME_SLOTS, formatDateISO, getStatusStyle } from "./agendaUtils";
+
+interface AgendaDayViewProps {
+  currentDate: Date;
+  barbers: Barber[];
+  appointments: Appointment[];
+  selectedBarberId: string;
+  onSelectAppointment: (appointment: Appointment) => void;
+  onSlotClick: (slot: { dateStr: string; time: string; barberId: string }) => void;
+}
+
+export function AgendaDayView({
+  currentDate,
+  barbers,
+  appointments,
+  selectedBarberId,
+  onSelectAppointment,
+  onSlotClick,
+}: AgendaDayViewProps) {
+  const currentDateStr = formatDateISO(currentDate);
+  const isToday = currentDateStr === formatDateISO(new Date());
+
+  // Track live minutes for current time red line
+  const [currentMinutes, setCurrentMinutes] = useState<number>(() => {
+    const now = new Date();
+    return now.getHours() * 60 + now.getMinutes();
+  });
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = new Date();
+      setCurrentMinutes(now.getHours() * 60 + now.getMinutes());
+    }, 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const displayedBarbers =
+    selectedBarberId === "all"
+      ? barbers
+      : barbers.filter((b) => b.id === selectedBarberId);
+
+  // Group appointments by barberId and time slot
+  // Match appointments for current day
+  const dayAppointments = appointments.filter((a) => a.date === currentDateStr);
+
+  // Calculate position percentage for current time line (from 08:00 to 21:00 = 13 hours = 780 minutes)
+  const dayStartMinutes = 8 * 60;
+  const dayEndMinutes = 21 * 60;
+  const totalDayMinutes = dayEndMinutes - dayStartMinutes;
+  const isCurrentTimeInDay =
+    currentMinutes >= dayStartMinutes && currentMinutes <= dayEndMinutes;
+  const currentTimePercentage = Math.max(
+    0,
+    Math.min(100, ((currentMinutes - dayStartMinutes) / totalDayMinutes) * 100)
+  );
+
+  return (
+    <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 overflow-hidden shadow-lg">
+      {/* Top Banner if No Barbers */}
+      {displayedBarbers.length === 0 ? (
+        <div className="p-12 text-center text-[#9c8f7e]">
+          No hay barberos registrados o seleccionados para mostrar.
+        </div>
+      ) : (
+        <div className="overflow-x-auto scrollbar-thin">
+          <div
+            className="min-w-[640px] md:min-w-[800px]"
+            style={{
+              display: "grid",
+              gridTemplateColumns: `80px repeat(${displayedBarbers.length}, minmax(220px, 1fr))`,
+            }}
+          >
+            {/* Header: Top-Left Empty Corner */}
+            <div className="p-3 bg-[#131315] border-b border-r border-[#4f4537]/30 flex items-center justify-center sticky left-0 z-20">
+              <span className="material-symbols-outlined text-[18px] text-[#f3be65]">
+                schedule
+              </span>
+            </div>
+
+            {/* Header: Barber Columns */}
+            {displayedBarbers.map((barber) => {
+              const barberApts = dayAppointments.filter(
+                (a) => a.barberId === barber.id && a.status !== "cancelled"
+              );
+              const barberRevenue = barberApts.reduce(
+                (sum, a) => sum + (Number(a.price) || 0),
+                0
+              );
+
+              return (
+                <div
+                  key={barber.id}
+                  className="p-3 bg-[#131315] border-b border-r border-[#4f4537]/30 flex items-center justify-between gap-3 sticky top-0 z-10"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="relative w-9 h-9 rounded-full overflow-hidden bg-[#201f21] border border-[#4f4537]/40 shrink-0">
+                      {barber.avatar ? (
+                        <Image
+                          src={barber.avatar}
+                          alt={barber.name}
+                          fill
+                          sizes="36px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#f3be65]">
+                          {barber.name.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                    </div>
+                    <div className="truncate">
+                      <h3 className="text-xs sm:text-sm font-semibold text-[#e5e1e4] truncate">
+                        {barber.name}
+                      </h3>
+                      <p className="text-[10px] text-[#9c8f7e] truncate">
+                        {barber.role.split("&")[0].trim()}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <span className="text-xs font-mono font-bold text-[#f3be65] block">
+                      {formatPrice(barberRevenue)}
+                    </span>
+                    <span className="text-[10px] text-[#9c8f7e]">
+                      {barberApts.length} turnos
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Time Rows and Grid Slots */}
+            {AGENDA_TIME_SLOTS.map((slotTime) => {
+              return (
+                <React.Fragment key={slotTime}>
+                  {/* Left Column: Time Slot Label */}
+                  <div className="p-2 sm:p-3 bg-[#131315]/80 border-b border-r border-[#4f4537]/20 flex items-start justify-center sticky left-0 z-10">
+                    <span className="font-mono text-xs font-bold text-[#9c8f7e]">
+                      {slotTime}
+                    </span>
+                  </div>
+
+                  {/* Barber Slots for this Time */}
+                  {displayedBarbers.map((barber) => {
+                    const apt = dayAppointments.find(
+                      (a) => a.barberId === barber.id && a.time === slotTime
+                    );
+
+                    if (apt) {
+                      const style = getStatusStyle(apt.status);
+                      return (
+                        <div
+                          key={`${barber.id}-${slotTime}`}
+                          onClick={() => onSelectAppointment(apt)}
+                          className={`p-2.5 sm:p-3 border-b border-r border-[#4f4537]/20 cursor-pointer transition-all hover:brightness-110 relative group ${style.bg}`}
+                        >
+                          {/* Left Accent Bar */}
+                          <div
+                            className={`absolute left-0 top-0 bottom-0 w-1 ${style.dot}`}
+                          />
+
+                          <div className="flex items-start justify-between gap-1.5 pl-1">
+                            <div className="min-w-0">
+                              <span className="text-xs font-bold text-[#e5e1e4] block truncate group-hover:text-[#f3be65] transition-colors">
+                                {apt.clientName}
+                              </span>
+                              <span className="text-[11px] text-[#d3c4b2] block truncate mt-0.5">
+                                {apt.serviceName || "Servicio"}
+                              </span>
+                              <span className="text-[10px] text-[#9c8f7e] block mt-0.5">
+                                {apt.clientPhone}
+                              </span>
+                            </div>
+
+                            <div className="text-right shrink-0">
+                              <span className="font-mono text-xs font-bold text-[#f3be65] block">
+                                {formatPrice(apt.price)}
+                              </span>
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded-full font-semibold border mt-1 inline-block ${style.text} ${style.border}`}
+                              >
+                                {style.label}
+                              </span>
+                            </div>
+                          </div>
+
+                          {apt.notes && (
+                            <div className="mt-1.5 text-[10px] text-[#9c8f7e] italic truncate pl-1 border-t border-[#4f4537]/20 pt-1">
+                              💬 {apt.notes}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    // Empty Slot
+                    return (
+                      <div
+                        key={`${barber.id}-${slotTime}`}
+                        onClick={() =>
+                          onSlotClick({
+                            dateStr: currentDateStr,
+                            time: slotTime,
+                            barberId: barber.id,
+                          })
+                        }
+                        className="p-2.5 sm:p-3 border-b border-r border-[#4f4537]/20 hover:bg-[#201f21]/60 cursor-pointer transition-all flex items-center justify-center group relative min-h-[58px]"
+                      >
+                        <span className="text-[11px] text-transparent group-hover:text-[#f3be65] font-medium flex items-center gap-1 transition-all">
+                          <span className="material-symbols-outlined text-[14px]">add</span>
+                          <span>Reservar</span>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Realtime Current Time Line Overlay (Only shown if viewing Today) */}
+      {isToday && isCurrentTimeInDay && (
+        <div className="p-3 bg-[#131315] border-t border-[#4f4537]/30 flex items-center justify-between text-xs text-[#9c8f7e]">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#ef4444] animate-ping" />
+            <span className="text-[#ef4444] font-semibold">Jornada Activa en Vivo</span>
+          </div>
+          <span className="font-mono text-[#e5e1e4]">
+            Progreso horario del día: {Math.round(currentTimePercentage)}%
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+

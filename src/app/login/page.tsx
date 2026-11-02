@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ForgotPasswordModal } from "@/components/ForgotPasswordModal";
@@ -31,33 +31,45 @@ const LOGIN_EMBERS = [
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@galanor.cl");
-  const [password, setPassword] = useState("admin123");
-  const [rememberMe, setRememberMe] = useState(true);
+  const [email, setEmail] = useState(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const savedRemember = localStorage.getItem("galanor_remember_me");
+        if (savedRemember === "true") {
+          return localStorage.getItem("galanor_saved_email") || "admin@galanor.cl";
+        } else if (savedRemember === "false") {
+          return "";
+        }
+      } catch {}
+    }
+    return "admin@galanor.cl";
+  });
+  const [password, setPassword] = useState(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const savedRemember = localStorage.getItem("galanor_remember_me");
+        if (savedRemember === "true") {
+          return localStorage.getItem("galanor_saved_password") || "admin123";
+        } else if (savedRemember === "false") {
+          return "";
+        }
+      } catch {}
+    }
+    return "admin123";
+  });
+  const [rememberMe, setRememberMe] = useState(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const savedRemember = localStorage.getItem("galanor_remember_me");
+        if (savedRemember === "false") return false;
+      } catch {}
+    }
+    return true;
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
-
-  // Load remembered credentials preference on mount
-  useEffect(() => {
-    try {
-      const savedRemember = localStorage.getItem("galanor_remember_me");
-      if (savedRemember === "false") {
-        setRememberMe(false);
-        setEmail("");
-        setPassword("");
-      } else if (savedRemember === "true") {
-        setRememberMe(true);
-        const savedEmail = localStorage.getItem("galanor_saved_email");
-        const savedPassword = localStorage.getItem("galanor_saved_password");
-        if (savedEmail !== null) setEmail(savedEmail);
-        if (savedPassword !== null) setPassword(savedPassword);
-      }
-    } catch {
-      // Ignore storage access errors in private browsing
-    }
-  }, []);
 
   const handleRememberChange = (checked: boolean) => {
     setRememberMe(checked);

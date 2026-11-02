@@ -4,61 +4,73 @@ import { getCurrentTenantId } from "@/lib/auth";
 import { INITIAL_APPOINTMENTS } from "@/data/mockData";
 import { Appointment } from "@/types/models";
 
+function resolveDateString(dateStr?: string): string {
+  if (!dateStr || dateStr.toLowerCase() === "hoy" || dateStr.toLowerCase() === "today") {
+    return new Date().toISOString().split("T")[0];
+  }
+  if (dateStr.toLowerCase() === "mañana" || dateStr.toLowerCase() === "tomorrow") {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split("T")[0];
+  }
+  return dateStr;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const tenantParam = searchParams.get("tenantId");
-  const allTenants = searchParams.get("all") === "true";
-  const tenantId = tenantParam || (await getCurrentTenantId());
+  // Strict multi-tenant security: always scope to authenticated tenant
+  const tenantId = await getCurrentTenantId();
+  const barberId = searchParams.get("barberId");
+  const status = searchParams.get("status");
+  const startDate = searchParams.get("startDate");
+  const endDate = searchParams.get("endDate");
 
   if (!isDbConfigured) {
-    return NextResponse.json(INITIAL_APPOINTMENTS);
+    let list = INITIAL_APPOINTMENTS.filter(
+      (a) => !a.tenantId || a.tenantId === tenantId
+    );
+    if (barberId && barberId !== "all") {
+      list = list.filter((a) => a.barberId === barberId);
+    }
+    if (status && status !== "all") {
+      list = list.filter((a) => a.status === status);
+    }
+    if (startDate) {
+      list = list.filter((a) => a.date >= startDate);
+    }
+    if (endDate) {
+      list = list.filter((a) => a.date <= endDate);
+    }
+    return NextResponse.json(list);
   }
 
   try {
-    const rows = allTenants
-      ? await sql`
-          SELECT 
-            a.id,
-            a.tenant_id as "tenantId",
-            a.client_name as "clientName",
-            a.client_phone as "clientPhone",
-            a.client_email as "clientEmail",
-            a.service_id as "serviceId",
-            s.name as "serviceName",
-            a.barber_id as "barberId",
-            b.name as "barberName",
-            a.date,
-            a.time,
-            a.price,
-            a.status,
-            a.notes
-          FROM appointments a
-          LEFT JOIN services s ON a.service_id = s.id
-          LEFT JOIN barbers b ON a.barber_id = b.id
-          ORDER BY a.created_at DESC
-        `
-      : await sql`
-          SELECT 
-            a.id,
-            a.tenant_id as "tenantId",
-            a.client_name as "clientName",
-            a.client_phone as "clientPhone",
-            a.client_email as "clientEmail",
-            a.service_id as "serviceId",
-            s.name as "serviceName",
-            a.barber_id as "barberId",
-            b.name as "barberName",
-            a.date,
-            a.time,
-            a.price,
-            a.status,
-            a.notes
-          FROM appointments a
-          LEFT JOIN services s ON a.service_id = s.id
-          LEFT JOIN barbers b ON a.barber_id = b.id
-          WHERE a.tenant_id = ${tenantId}
-          ORDER BY a.created_at DESC
-        `;
+    const rows = await sql`
+      SELECT 
+        a.id,
+        a.tenant_id as "tenantId",
+        a.client_name as "clientName",
+        a.client_phone as "clientPhone",
+        a.client_email as "clientEmail",
+        a.service_id as "serviceId",
+        s.name as "serviceName",
+        a.barber_id as "barberId",
+        b.name as "barberName",
+        a.date,
+        a.time,
+        a.price,
+        a.status,
+        a.notes
+      FROM appointments a
+      LEFT JOIN services s ON a.service_id = s.id
+      LEFT JOIN barbers b ON a.barber_id = b.id
+      WHERE a.tenant_id = ${tenantId}
+        AND (${!barberId || barberId === "all"} OR a.barber_id = ${barberId})
+        AND (${!status || status === "all"} OR a.status = ${status})
+        AND (${!startDate} OR a.date >= ${startDate})
+        AND (${!endDate} OR a.date <= ${endDate})
+      ORDER BY a.date ASC, a.time ASC, a.created_at DESC
+    `;
 
     if (!Array.isArray(rows)) {
       return NextResponse.json(INITIAL_APPOINTMENTS);
@@ -86,20 +98,34 @@ export async function POST(request: Request) {
       price,
       status,
       notes,
-      tenantId: customTenantId,
     } = body;
 
-    const tenantId = customTenantId || (await getCurrentTenantId());
-    const appointmentId = id || `apt-${Date.now().toString().slice(-5)}`;
+    // Strict multi-tenancy: always use authenticated tenant
+    const tenantId = await getCurrentTenantId();
+    const appointmentId = id || `apt-${Date.now().toString().slice(-6)}`;
+    const normalizedDate = resolveDateString(date);
+
+    let serviceName = body.serviceName;
+    let barberName = body.barberName;
 
     if (isDbConfigured) {
       await sql`
         INSERT INTO appointments (
           id, tenant_id, client_name, client_phone, client_email, service_id, barber_id, date, time, price, status, notes
         ) VALUES (
-          ${appointmentId}, ${tenantId}, ${clientName}, ${clientPhone}, ${clientEmail || null}, ${serviceId}, ${barberId}, ${date}, ${time}, ${price}, ${status || "confirmed"}, ${notes || null}
+          ${appointmentId}, ${tenantId}, ${clientName}, ${clientPhone}, ${clientEmail || null}, ${serviceId}, ${barberId}, ${normalizedDate}, ${time}, ${price}, ${status || "confirmed"}, ${notes || null}
         )
       `;
+
+      // Fetch names if not present in payload
+      if (!serviceName || !barberName) {
+        try {
+          const servRow = (await sql`SELECT name FROM services WHERE id = ${serviceId} LIMIT 1`) as unknown as Array<{ name: string }>;
+          if (Array.isArray(servRow) && servRow[0]?.name) serviceName = servRow[0].name;
+          const barbRow = (await sql`SELECT name FROM barbers WHERE id = ${barberId} LIMIT 1`) as unknown as Array<{ name: string }>;
+          if (Array.isArray(barbRow) && barbRow[0]?.name) barberName = barbRow[0].name;
+        } catch {}
+      }
 
       // Update or create client loyalty points in CRM
       try {
@@ -126,16 +152,20 @@ export async function POST(request: Request) {
         tenantId,
         clientName,
         clientPhone,
+        clientEmail: clientEmail || undefined,
         serviceId,
+        serviceName: serviceName || undefined,
         barberId,
-        date,
+        barberName: barberName || undefined,
+        date: normalizedDate,
         time,
-        price,
+        price: Number(price) || 0,
         status: status || "confirmed",
+        notes: notes || undefined,
       },
     });
   } catch (error) {
-    console.error("Error saving appointment to Neon:", error);
+    console.error("Error saving appointment:", error);
     return NextResponse.json(
       { success: false, error: "No se pudo guardar la reserva" },
       { status: 500 }
@@ -168,6 +198,8 @@ export async function PATCH(request: Request) {
       );
     }
 
+    const normalizedDate = date !== undefined ? resolveDateString(date) : undefined;
+
     if (isDbConfigured) {
       if (
         clientName !== undefined ||
@@ -176,7 +208,7 @@ export async function PATCH(request: Request) {
         time !== undefined ||
         price !== undefined ||
         notes !== undefined ||
-        date !== undefined
+        normalizedDate !== undefined
       ) {
         await sql`
           UPDATE appointments
@@ -186,7 +218,7 @@ export async function PATCH(request: Request) {
             client_email = COALESCE(${clientEmail}, client_email),
             service_id = COALESCE(${serviceId}, service_id),
             barber_id = COALESCE(${barberId}, barber_id),
-            date = COALESCE(${date}, date),
+            date = COALESCE(${normalizedDate}, date),
             time = COALESCE(${time}, time),
             price = COALESCE(${price}, price),
             status = COALESCE(${status}, status),
@@ -210,7 +242,7 @@ export async function PATCH(request: Request) {
       clientPhone,
       serviceId,
       barberId,
-      date,
+      date: normalizedDate,
       time,
       price,
       notes,
@@ -219,6 +251,45 @@ export async function PATCH(request: Request) {
     console.error("Error updating appointment in Neon:", error);
     return NextResponse.json(
       { error: "Error al actualizar la reserva" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    let id = searchParams.get("id");
+    if (!id) {
+      try {
+        const body = await request.json();
+        id = body?.id;
+      } catch {
+        // no body
+      }
+    }
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Falta parámetro requerido (id)" },
+        { status: 400 }
+      );
+    }
+
+    const tenantId = await getCurrentTenantId();
+
+    if (isDbConfigured) {
+      await sql`
+        DELETE FROM appointments
+        WHERE id = ${id} AND tenant_id = ${tenantId}
+      `;
+    }
+
+    return NextResponse.json({ success: true, id });
+  } catch (error) {
+    console.error("Error deleting appointment:", error);
+    return NextResponse.json(
+      { error: "Error al eliminar la cita" },
       { status: 500 }
     );
   }

@@ -29,6 +29,7 @@ export interface TimeSlot {
 
 export interface Appointment {
   id: string;
+  tenantId?: string;
   clientName: string;
   clientPhone: string;
   clientEmail?: string;
@@ -40,5 +41,6 @@ export interface Appointment {
   time: string;
   price: number;
   status: "confirmed" | "completed" | "cancelled" | "pending";
+  notes?: string;
 }
 

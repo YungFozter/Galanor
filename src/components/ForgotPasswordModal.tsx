@@ -45,14 +45,17 @@ export function ForgotPasswordModal({
   // Initialize or reset when modal opens
   useEffect(() => {
     if (isOpen) {
-      setStep("EMAIL");
-      setEmail(initialEmail || "");
-      setOtpDigits(["", "", "", "", "", ""]);
-      setNewPassword("");
-      setConfirmPassword("");
-      setErrorMsg("");
-      setSuccessInfo(null);
-      setResendCooldown(0);
+      const timer = setTimeout(() => {
+        setStep("EMAIL");
+        setEmail(initialEmail || "");
+        setOtpDigits(["", "", "", "", "", ""]);
+        setNewPassword("");
+        setConfirmPassword("");
+        setErrorMsg("");
+        setSuccessInfo(null);
+        setResendCooldown(0);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [isOpen, initialEmail]);
 

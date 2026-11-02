@@ -181,8 +181,8 @@ export default function AdminDashboardPage() {
           >
             <div
               className={`absolute w-[400%] min-w-[3200px] h-[4px] sm:h-[3.5px] -translate-x-1/2 -translate-y-1/2 bg-[linear-gradient(90deg,transparent_2%,#f3be65_10%,#ffffff_50%,#f3be65_90%,transparent_98%)] shadow-[0_0_24px_5px_rgba(243,190,101,1),0_0_48px_10px_rgba(255,183,123,0.7)] ${transitionDirection === "tl-to-br"
-                  ? "-rotate-45 animate-razor-tl-to-br"
-                  : "rotate-45 animate-razor-tr-to-bl"
+                ? "-rotate-45 animate-razor-tl-to-br"
+                : "rotate-45 animate-razor-tr-to-bl"
                 }`}
             />
           </div>
@@ -191,10 +191,10 @@ export default function AdminDashboardPage() {
         <div
           key={`${activeTab}-${transitionDirection || "initial"}`}
           className={`space-y-6 ${transitionDirection === "tl-to-br"
-              ? "animate-content-tl-to-br"
-              : transitionDirection === "tr-to-bl"
-                ? "animate-content-tr-to-bl"
-                : "animate-fade-in"
+            ? "animate-content-tl-to-br"
+            : transitionDirection === "tr-to-bl"
+              ? "animate-content-tr-to-bl"
+              : "animate-fade-in"
             }`}
         >
           {/* DYNAMIC TOP 4 KPI CARDS ("Siempre 4") */}
