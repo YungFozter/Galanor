@@ -32,6 +32,8 @@ export function AgendaDayView({
     return now.getHours() * 60 + now.getMinutes();
   });
 
+  const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date();
@@ -100,13 +102,16 @@ export function AgendaDayView({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="relative w-9 h-9 rounded-full overflow-hidden bg-[#201f21] border border-[#4f4537]/40 shrink-0">
-                      {barber.avatar ? (
+                      {barber.avatar && !avatarErrors[barber.id] ? (
                         <Image
                           src={barber.avatar}
                           alt={barber.name}
                           fill
                           sizes="36px"
                           className="object-cover"
+                          onError={() =>
+                            setAvatarErrors((prev) => ({ ...prev, [barber.id]: true }))
+                          }
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#f3be65]">

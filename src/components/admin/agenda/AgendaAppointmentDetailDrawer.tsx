@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Appointment, Barber } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
@@ -23,6 +23,8 @@ export function AgendaAppointmentDetailDrawer({
   onEdit,
   onDelete,
 }: AgendaAppointmentDetailDrawerProps) {
+  const [avatarError, setAvatarError] = useState(false);
+
   useEffect(() => {
     if (!appointment) return;
     const originalOverflow = document.body.style.overflow;
@@ -159,13 +161,14 @@ export function AgendaAppointmentDetailDrawer({
             {/* Barber info */}
             <div className="flex items-center gap-3 pt-1">
               <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#201f21] border border-[#4f4537]/40 shrink-0">
-                {barber?.avatar ? (
+                {barber?.avatar && !avatarError ? (
                   <Image
                     src={barber.avatar}
                     alt={barber.name}
                     fill
                     sizes="40px"
                     className="object-cover"
+                    onError={() => setAvatarError(true)}
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center font-bold text-xs text-[#f3be65]">
