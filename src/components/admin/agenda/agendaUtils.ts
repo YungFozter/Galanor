@@ -1,5 +1,16 @@
+import { useSyncExternalStore } from "react";
 import { Appointment } from "@/types/models";
 import { AgendaViewMode, AgendaKpis, DayCellData } from "./agendaTypes";
+
+const emptySubscribe = () => () => {};
+
+export function useIsMounted(): boolean {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+}
 
 export const AGENDA_TIME_SLOTS = [
   "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",

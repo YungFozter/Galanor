@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Appointment, Barber, Service } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
-import { AGENDA_TIME_SLOTS, formatDateISO } from "./agendaUtils";
+import { AGENDA_TIME_SLOTS, formatDateISO, useIsMounted } from "./agendaUtils";
 
 interface AgendaAppointmentModalProps {
   isOpen: boolean;
@@ -372,6 +373,8 @@ export function AgendaAppointmentModal({
   initialSlot,
   onSave,
 }: AgendaAppointmentModalProps) {
+  const isMounted = useIsMounted();
+
   // Lock background scroll when open
   useEffect(() => {
     if (!isOpen) return;
@@ -389,7 +392,7 @@ export function AgendaAppointmentModal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !isMounted) return null;
 
   const formKey = editingAppointment
     ? `edit-${editingAppointment.id}`
@@ -397,17 +400,27 @@ export function AgendaAppointmentModal({
     ? `slot-${initialSlot.dateStr}-${initialSlot.time}-${initialSlot.barberId}`
     : "new-manual";
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <AgendaAppointmentFormInner
-        key={formKey}
-        onClose={onClose}
-        barbers={barbers}
-        services={services}
-        editingAppointment={editingAppointment}
-        initialSlot={initialSlot}
-        onSave={onSave}
-      />
-    </div>
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg">
+        <AgendaAppointmentFormInner
+          key={formKey}
+          onClose={onClose}
+          barbers={barbers}
+          services={services}
+          editingAppointment={editingAppointment}
+          initialSlot={initialSlot}
+          onSave={onSave}
+        />
+      </div>
+    </div>,
+    document.body
   );
 }

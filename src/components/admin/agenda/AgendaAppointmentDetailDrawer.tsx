@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Appointment, Barber } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
-import { getStatusStyle } from "./agendaUtils";
+import { getStatusStyle, useIsMounted } from "./agendaUtils";
 
 interface AgendaAppointmentDetailDrawerProps {
   appointment: Appointment | null;
@@ -24,6 +25,7 @@ export function AgendaAppointmentDetailDrawer({
   onDelete,
 }: AgendaAppointmentDetailDrawerProps) {
   const [avatarError, setAvatarError] = useState(false);
+  const isMounted = useIsMounted();
 
   useEffect(() => {
     if (!appointment) return;
@@ -41,7 +43,7 @@ export function AgendaAppointmentDetailDrawer({
     };
   }, [appointment, onClose]);
 
-  if (!appointment) return null;
+  if (!isMounted || !appointment) return null;
 
   const style = getStatusStyle(appointment.status);
   const barber = barbers.find((b) => b.id === appointment.barberId);
@@ -51,20 +53,30 @@ export function AgendaAppointmentDetailDrawer({
   const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMessage)}` : null;
   const telLink = cleanPhone ? `tel:+${cleanPhone}` : null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center sm:justify-end p-0 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#1b1b1d] border border-[#4f4537]/40 w-full sm:max-w-md h-full sm:h-auto sm:max-h-[92vh] sm:rounded-3xl flex flex-col justify-between shadow-2xl overflow-y-auto scrollbar-thin">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center sm:justify-end p-0 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        className="bg-[#1b1b1d] border border-[#4f4537]/40 w-full sm:max-w-md h-full sm:h-auto sm:max-h-[92vh] sm:rounded-3xl flex flex-col justify-between shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Top Header */}
-        <div className="p-5 border-b border-[#4f4537]/20 flex items-center justify-between bg-[#131315]">
-          <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-[#f3be65] text-[22px]">
+        <div className="p-4 sm:p-5 border-b border-[#4f4537]/20 flex items-center justify-between bg-[#131315] shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="material-symbols-outlined text-[#f3be65] text-[22px] shrink-0">
               event_available
             </span>
-            <div>
-              <h3 className="font-display text-lg font-semibold text-[#e5e1e4]">
+            <div className="min-w-0">
+              <h3 className="font-display text-base sm:text-lg font-semibold text-[#e5e1e4] truncate">
                 Ficha del Turno
               </h3>
-              <span className="text-[11px] font-mono text-[#9c8f7e]">
+              <span className="text-[11px] font-mono text-[#9c8f7e] block truncate">
                 ID: {appointment.id}
               </span>
             </div>
@@ -72,14 +84,15 @@ export function AgendaAppointmentDetailDrawer({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#201f21] hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#e5e1e4] flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-full bg-[#201f21] hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#e5e1e4] flex items-center justify-center transition-colors shrink-0"
+            title="Cerrar ficha"
           >
-            <span className="material-symbols-outlined text-[18px]">close</span>
+            <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-5 space-y-5 flex-1">
+        <div className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto scrollbar-thin min-h-0">
           {/* Status & Date Highlights */}
           <div className="p-4 rounded-2xl bg-[#201f21] border border-[#4f4537]/25 flex items-center justify-between">
             <div>
@@ -286,7 +299,8 @@ export function AgendaAppointmentDetailDrawer({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

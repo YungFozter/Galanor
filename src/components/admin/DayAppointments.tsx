@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Appointment, Barber, Service } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
+import { useIsMounted } from "@/components/admin/agenda/agendaUtils";
 
 interface DayAppointmentsProps {
   appointments: Appointment[];
@@ -34,6 +36,7 @@ export default function DayAppointments({
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
   const [menuPlacement, setMenuPlacement] = useState<Record<string, "up" | "down">>({});
   const [isUpdatingId, setIsUpdatingId] = useState<string | null>(null);
+  const isMounted = useIsMounted();
 
   // Quick Edit Modal State
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
@@ -648,9 +651,9 @@ export default function DayAppointments({
       )}
 
       {/* QUICK EDIT MODAL (Nocturne Atelier In-Place Editor) */}
-      {editingAppointment && (
+      {editingAppointment && isMounted && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in touch-none overscroll-contain"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in touch-none overscroll-contain"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setEditingAppointment(null);
@@ -842,7 +845,8 @@ export default function DayAppointments({
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
