@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Barber, Appointment } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
@@ -30,17 +31,6 @@ export default function DashboardMetrics({
     0
   );
   const projectedRevenue = completedRevenue + pendingRevenue;
-
-  const averageTicket =
-    completedAppointments.length > 0
-      ? Math.round(completedRevenue / completedAppointments.length)
-      : appointments.length > 0
-      ? Math.round(projectedRevenue / appointments.length)
-      : 0;
-
-  // Estimated payment methods distribution (Bolivia context)
-  const qrRevenue = Math.round(completedRevenue * 0.65);
-  const cashRevenue = completedRevenue - qrRevenue;
 
   // Barber commissions breakdown
   const barberPerformance = barbers.map((barber) => {
@@ -125,11 +115,21 @@ export default function DashboardMetrics({
               >
                 {/* Barber Info */}
                 <div className="flex items-center gap-3">
-                  <img
-                    src={bp.avatar}
-                    alt={bp.name}
-                    className="w-10 h-10 rounded-full object-cover border border-[#4f4537]/40"
-                  />
+                  <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#201f21] border border-[#4f4537]/40 shrink-0">
+                    {bp.avatar ? (
+                      <Image
+                        src={bp.avatar}
+                        alt={bp.name}
+                        fill
+                        sizes="40px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center font-bold text-xs text-[#f3be65]">
+                        {bp.name.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                  </div>
                   <div>
                     <h4 className="text-sm font-semibold text-[#e5e1e4]">{bp.name}</h4>
                     <div className="text-xs text-[#9c8f7e] flex items-center gap-2 mt-0.5">

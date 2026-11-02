@@ -19,7 +19,8 @@ export function AgendaHeader({
   kpis,
 }: AgendaHeaderProps) {
   const VIEW_TABS: Array<{ id: AgendaViewMode; label: string; icon: string }> = [
-    { id: "hoy", label: "Hoy (Día)", icon: "view_day" },
+    { id: "hoy", label: "Hoy (Columnas)", icon: "view_day" },
+    { id: "cronograma", label: "Cronograma (Gantt)", icon: "view_timeline" },
     { id: "semana", label: "Semana", icon: "calendar_view_week" },
     { id: "quincena", label: "15 Días", icon: "date_range" },
     { id: "mes", label: "Mes", icon: "calendar_month" },

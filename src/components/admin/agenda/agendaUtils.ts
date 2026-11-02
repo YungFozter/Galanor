@@ -158,6 +158,7 @@ export function navigateDate(
 
   switch (view) {
     case "hoy":
+    case "cronograma":
       next.setDate(next.getDate() + direction);
       break;
     case "semana":
@@ -180,7 +181,7 @@ export function formatDateLabel(currentDate: Date, view: AgendaViewMode): string
   const d = new Date(currentDate);
   const todayStr = formatDateISO(new Date());
 
-  if (view === "hoy") {
+  if (view === "hoy" || view === "cronograma") {
     const iso = formatDateISO(d);
     const dayName = SPANISH_DAYS_FULL[d.getDay()];
     const dayNum = d.getDate();

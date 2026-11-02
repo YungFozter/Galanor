@@ -16,6 +16,7 @@ import { AgendaWeekView } from "@/components/admin/agenda/AgendaWeekView";
 import { AgendaBiWeeklyView } from "@/components/admin/agenda/AgendaBiWeeklyView";
 import { AgendaMonthView } from "@/components/admin/agenda/AgendaMonthView";
 import { AgendaListView } from "@/components/admin/agenda/AgendaListView";
+import BarberTimeline from "@/components/admin/BarberTimeline";
 import { AgendaAppointmentModal } from "@/components/admin/agenda/AgendaAppointmentModal";
 import { AgendaAppointmentDetailDrawer } from "@/components/admin/agenda/AgendaAppointmentDetailDrawer";
 
@@ -260,6 +261,20 @@ export default function AdminAgendaPage() {
               selectedBarberId={filters.barberId}
               onSelectAppointment={(apt) => setSelectedAppointmentDetail(apt)}
               onSlotClick={handleSlotClick}
+            />
+          )}
+
+          {viewMode === "cronograma" && (
+            <BarberTimeline
+              barbers={barbers}
+              appointments={filteredAppointments}
+              services={services}
+              selectedDate={currentDate}
+              onDateChange={setCurrentDate}
+              hideHeaderNav={true}
+              onSelectAppointment={(apt) => setSelectedAppointmentDetail(apt)}
+              onSlotClick={handleSlotClick}
+              onUpdateStatus={handleUpdateStatus}
             />
           )}
 
