@@ -8,7 +8,6 @@ import { formatPrice } from "@/lib/utils";
 import {
   formatDateISO,
   navigateDate,
-  formatDateLabel,
   normalizeAppointmentDate,
 } from "./agenda/agendaUtils";
 import { AgendaAppointmentDetailDrawer } from "./agenda/AgendaAppointmentDetailDrawer";
@@ -163,43 +162,12 @@ export default function BarberTimeline({
 
   const formatHourString = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
-  // Workload Metrics for the day
-  const timelineKpis = useMemo(() => {
-    const totalDayCount = dayAppointments.filter((a) => a.status !== "cancelled").length;
-    const completedCount = dayAppointments.filter((a) => a.status === "completed").length;
-    const totalDayRevenue = dayAppointments
+  // Total Day Revenue
+  const totalDayRevenue = useMemo(() => {
+    return dayAppointments
       .filter((a) => a.status !== "cancelled")
       .reduce((sum, a) => sum + (Number(a.price) || 0), 0);
-
-    // Approximate service time: 45 min per appointment
-    const totalBusyMinutes = totalDayCount * 45;
-    const totalBusyHours = (totalBusyMinutes / 60).toFixed(1);
-
-    // Estimated total shift hours of active barbers
-    const totalShiftMinutes = displayedBarbers.reduce((sum, b) => {
-      const shift = DEFAULT_SHIFTS[b.id] || { shiftStart: "09:00", shiftEnd: "19:00" };
-      return (
-        sum +
-        (getMinutesFromHourString(shift.shiftEnd) -
-          getMinutesFromHourString(shift.shiftStart))
-      );
-    }, 0);
-
-    const totalShiftHours = (totalShiftMinutes / 60).toFixed(1);
-    const occupancy =
-      totalShiftMinutes > 0
-        ? Math.min(100, Math.round((totalBusyMinutes / totalShiftMinutes) * 100))
-        : 0;
-
-    return {
-      totalDayCount,
-      completedCount,
-      totalDayRevenue,
-      totalBusyHours,
-      totalShiftHours,
-      occupancy,
-    };
-  }, [dayAppointments, displayedBarbers]);
+  }, [dayAppointments]);
 
   // Click appointment handler
   const handleAppointmentClick = (apt: Appointment) => {
@@ -305,31 +273,28 @@ export default function BarberTimeline({
             <div className="inline-flex p-1 bg-[#131315] rounded-xl border border-[#4f4537]/30 text-xs">
               <button
                 onClick={() => setTimeRangeMode("salon")}
-                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${
-                  timeRangeMode === "salon"
+                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${timeRangeMode === "salon"
                     ? "bg-[#d4a24c] text-[#432c00] font-bold shadow-sm"
                     : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-                }`}
+                  }`}
               >
                 Salón (08-21h)
               </button>
               <button
                 onClick={() => setTimeRangeMode("extended")}
-                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${
-                  timeRangeMode === "extended"
+                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${timeRangeMode === "extended"
                     ? "bg-[#d4a24c] text-[#432c00] font-bold shadow-sm"
                     : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-                }`}
+                  }`}
               >
                 Extendido (06-23h)
               </button>
               <button
                 onClick={() => setTimeRangeMode("24h")}
-                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${
-                  timeRangeMode === "24h"
+                className={`px-2.5 py-1 rounded-lg transition-all font-medium ${timeRangeMode === "24h"
                     ? "bg-[#d4a24c] text-[#432c00] font-bold shadow-sm"
                     : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-                }`}
+                  }`}
               >
                 24h
               </button>
@@ -338,65 +303,18 @@ export default function BarberTimeline({
         )}
       </div>
 
-      {/* Strategic Ribbon for the Day */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] text-[#9c8f7e] block">Fecha Mapeada</span>
-            <span className="text-xs sm:text-sm font-semibold text-[#f3be65]">
-              {formatDateLabel(activeDate, "cronograma").replace("Hoy — ", "")}
-            </span>
-          </div>
-          <span className="material-symbols-outlined text-[#f3be65] text-[20px]">
-            calendar_today
+      {/* Recaudación final diaria */}
+      <div className="p-4 rounded-xl bg-[#131315] border border-[#4f4537]/30 flex items-center justify-between shadow-sm">
+        <div>
+          <span className="text-xs uppercase tracking-wider text-[#9c8f7e] block font-semibold">
+            Recaudación final diaria
+          </span>
+          <span className="text-xl sm:text-2xl font-mono font-bold text-[#22c55e] mt-1 block">
+            {formatPrice(totalDayRevenue)}
           </span>
         </div>
-
-        <div className="p-3.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] text-[#9c8f7e] block">Carga de Trabajo</span>
-            <span className="text-sm font-mono font-bold text-[#e5e1e4]">
-              {timelineKpis.totalBusyHours}h ocupadas{" "}
-              <span className="text-[11px] text-[#9c8f7e] font-normal">
-                / {timelineKpis.totalShiftHours}h
-              </span>
-            </span>
-          </div>
-          <span className="material-symbols-outlined text-[#60a5fa] text-[20px]">
-            timelapse
-          </span>
-        </div>
-
-        <div className="p-3.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] text-[#9c8f7e] block">Ocupación Media</span>
-            <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-sm font-mono font-bold text-[#e5e1e4]">
-                {timelineKpis.occupancy}%
-              </span>
-              <div className="w-12 bg-[#201f21] h-1.5 rounded-full overflow-hidden border border-[#4f4537]/30">
-                <div
-                  className="h-full bg-gradient-to-r from-[#d4a24c] to-[#f3be65] rounded-full"
-                  style={{ width: `${timelineKpis.occupancy}%` }}
-                />
-              </div>
-            </div>
-          </div>
-          <span className="material-symbols-outlined text-[#f3be65] text-[20px]">
-            analytics
-          </span>
-        </div>
-
-        <div className="p-3.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] text-[#9c8f7e] block">Recaudación en Pista</span>
-            <span className="text-sm font-mono font-bold text-[#22c55e]">
-              {formatPrice(timelineKpis.totalDayRevenue)}
-            </span>
-          </div>
-          <span className="material-symbols-outlined text-[#22c55e] text-[20px]">
-            payments
-          </span>
+        <div className="w-11 h-11 rounded-xl bg-[#22c55e]/15 border border-[#22c55e]/30 flex items-center justify-center text-[#22c55e]">
+          <span className="material-symbols-outlined text-[24px]">payments</span>
         </div>
       </div>
 
@@ -405,11 +323,10 @@ export default function BarberTimeline({
         <div className="inline-flex p-1 bg-[#131315] rounded-xl border border-[#4f4537]/30 flex-wrap gap-1">
           <button
             onClick={() => setSelectedBarberId("all")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              selectedBarberId === "all"
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${selectedBarberId === "all"
                 ? "bg-[#2a2a2c] text-[#f3be65] font-bold shadow-sm"
                 : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-            }`}
+              }`}
           >
             Todo el Salón ({barbers.length})
           </button>
@@ -417,11 +334,10 @@ export default function BarberTimeline({
             <button
               key={barber.id}
               onClick={() => setSelectedBarberId(barber.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 ${
-                selectedBarberId === barber.id
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 ${selectedBarberId === barber.id
                   ? "bg-[#2a2a2c] text-[#f3be65] font-bold shadow-sm"
                   : "text-[#9c8f7e] hover:text-[#e5e1e4]"
-              }`}
+                }`}
             >
               <div className="relative w-4 h-4 rounded-full overflow-hidden bg-[#201f21] shrink-0 border border-[#4f4537]/40">
                 {barber.avatar && !avatarErrors[barber.id] ? (
@@ -469,11 +385,11 @@ export default function BarberTimeline({
 
       {/* Main Continuous Gantt Track (Horizontally scrollable with sticky left barber column) */}
       <div className="overflow-x-auto pb-4 scrollbar-thin">
-        <div className="min-w-[840px] space-y-3.5">
+        <div className="min-w-[1080px] space-y-3.5">
           {/* Timeline Hours Header */}
           <div className="flex items-center">
             {/* Left Column Spacer for Barber info (Sticky) */}
-            <div className="w-52 shrink-0 text-xs font-semibold uppercase tracking-wider text-[#9c8f7e] sticky left-0 z-20 bg-[#1b1b1d] pr-2">
+            <div className="w-80 shrink-0 text-xs font-semibold uppercase tracking-wider text-[#9c8f7e] sticky left-0 z-20 bg-[#1b1b1d] pr-4">
               Barbero & Puesto
             </div>
 
@@ -500,7 +416,7 @@ export default function BarberTimeline({
               <div
                 className="absolute top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center"
                 style={{
-                  left: `calc(13rem + (100% - 13rem) * ${currentTimePercentage / 100})`,
+                  left: `calc(20rem + (100% - 20rem) * ${currentTimePercentage / 100})`,
                 }}
               >
                 <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_10px_rgba(243,190,101,0.9)] animate-pulse" />
@@ -540,16 +456,16 @@ export default function BarberTimeline({
                   key={barber.id}
                   className="flex items-center rounded-2xl bg-[#131315]/90 border border-[#4f4537]/25 hover:border-[#f3be65]/40 transition-all p-2.5 group"
                 >
-                  {/* Left Column: Barber Profile (Sticky on horizontal scroll) */}
-                  <div className="w-52 shrink-0 flex items-center justify-between pr-3 sticky left-0 z-10 bg-[#131315]">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#201f21] border border-[#4f4537]/40 shrink-0">
+                  {/* Left Column: Barber Profile (Sticky on horizontal scroll, expanded for full readability) */}
+                  <div className="w-80 shrink-0 flex items-center justify-between pr-4 sticky left-0 z-10 bg-[#131315] border-r border-[#4f4537]/20">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative w-11 h-11 rounded-full overflow-hidden bg-[#201f21] border border-[#4f4537]/40 shrink-0 shadow-sm">
                         {barber.avatar && !avatarErrors[barber.id] ? (
                           <Image
                             src={barber.avatar}
                             alt={barber.name}
                             fill
-                            sizes="40px"
+                            sizes="44px"
                             className="object-cover"
                             onError={() =>
                               setAvatarErrors((prev) => ({ ...prev, [barber.id]: true }))
@@ -561,22 +477,39 @@ export default function BarberTimeline({
                           </div>
                         )}
                       </div>
-                      <div className="truncate">
-                        <h4 className="text-xs font-semibold text-[#e5e1e4] truncate group-hover:text-[#f3be65] transition-colors">
+                      <div className="flex flex-col">
+                        <h4 className="text-sm font-bold text-[#e5e1e4] group-hover:text-[#f3be65] transition-colors leading-tight whitespace-nowrap">
                           {barber.name}
                         </h4>
-                        <div className="text-[10px] text-[#9c8f7e] font-mono mt-0.5 truncate">
-                          Turno: {shift.shiftStart} - {shift.shiftEnd}
+                        <div className="text-xs text-[#9c8f7e] font-mono mt-0.5 whitespace-nowrap flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[13px] text-[#f3be65]/80">
+                            schedule
+                          </span>
+                          <span>Turno: {shift.shiftStart} – {shift.shiftEnd}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <span
+                            className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-semibold border ${
+                              barberOccupancy >= 75
+                                ? "bg-[#ef4444]/15 border-[#ef4444]/30 text-[#f87171]"
+                                : barberOccupancy >= 40
+                                ? "bg-[#f59e0b]/15 border-[#f59e0b]/30 text-[#fbbf24]"
+                                : "bg-[#22c55e]/15 border-[#22c55e]/30 text-[#22c55e]"
+                            }`}
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                            <span>{barberOccupancy}% ocupado hoy</span>
+                          </span>
+                          <span className="text-[10px] text-[#9c8f7e]">
+                            ({barberApts.length} {barberApts.length === 1 ? "turno" : "turnos"})
+                          </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="text-right shrink-0">
-                      <span className="text-[10px] font-mono font-bold text-[#f3be65] block">
+                    <div className="text-right shrink-0 pl-2">
+                      <span className="text-xs font-mono font-bold text-[#f3be65] block whitespace-nowrap">
                         {formatPrice(barberRevenue)}
-                      </span>
-                      <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-[#201f21] text-[#9c8f7e] border border-[#4f4537]/30">
-                        {barberOccupancy}% ocupado
                       </span>
                     </div>
                   </div>
@@ -595,9 +528,8 @@ export default function BarberTimeline({
                       {hoursArray.map((hour, idx) => (
                         <div
                           key={hour}
-                          className={`h-full border-r border-[#4f4537]/15 ${
-                            idx % 2 === 0 ? "bg-[#201f21]/20" : ""
-                          }`}
+                          className={`h-full border-r border-[#4f4537]/15 ${idx % 2 === 0 ? "bg-[#201f21]/20" : ""
+                            }`}
                         />
                       ))}
                     </div>
@@ -637,8 +569,8 @@ export default function BarberTimeline({
                       const blockColor = isCompleted
                         ? "bg-[#3b82f6]/25 border-[#3b82f6]/50 text-[#60a5fa] hover:bg-[#3b82f6]/35"
                         : isCancelled
-                        ? "bg-[#ef4444]/20 border-[#ef4444]/40 text-[#f87171] opacity-60"
-                        : "bg-[#f59e0b]/25 border-[#f59e0b]/60 text-[#fbbf24] shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:bg-[#f59e0b]/35";
+                          ? "bg-[#ef4444]/20 border-[#ef4444]/40 text-[#f87171] opacity-60"
+                          : "bg-[#f59e0b]/25 border-[#f59e0b]/60 text-[#fbbf24] shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:bg-[#f59e0b]/35";
 
                       return (
                         <div
@@ -647,9 +579,8 @@ export default function BarberTimeline({
                             e.stopPropagation();
                             handleAppointmentClick(apt);
                           }}
-                          className={`absolute top-1.5 bottom-1.5 rounded-lg border px-2 py-1 text-[10px] font-medium overflow-hidden transition-all hover:z-30 hover:scale-[1.03] active:scale-95 cursor-pointer flex flex-col justify-center ${blockColor} ${
-                            isOngoing ? "ring-2 ring-[#f3be65] animate-pulse" : ""
-                          }`}
+                          className={`absolute top-1.5 bottom-1.5 rounded-lg border px-2 py-1 text-[10px] font-medium overflow-hidden transition-all hover:z-30 hover:scale-[1.03] active:scale-95 cursor-pointer flex flex-col justify-center ${blockColor} ${isOngoing ? "ring-2 ring-[#f3be65] animate-pulse" : ""
+                            }`}
                           style={{
                             left: `${leftPct}%`,
                             width: `${widthPct}%`,
