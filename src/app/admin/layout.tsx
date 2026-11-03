@@ -44,7 +44,7 @@ export default function AdminLayout({
           salonName={tenantName}
         />
 
-        <main className="flex-1 pt-20 sm:pt-24 pb-20 md:pb-10 px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 pt-20 sm:pt-24 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-10 px-4 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>

@@ -16,7 +16,10 @@ export function AdminMobileNav() {
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#1b1b1d]/95 backdrop-blur-lg border-t border-[#4f4537]/30 px-2 py-2 pb-5">
+    <nav
+      aria-label="Navegación móvil"
+      className="fixed -bottom-1 inset-x-0 z-40 md:hidden bg-[#1b1b1d] border-t border-[#4f4537]/30 px-2 pt-2.5 pb-[max(1.25rem,calc(0.6rem+env(safe-area-inset-bottom,0px)))] select-none shadow-[0_-4px_24px_rgba(0,0,0,0.6)] before:content-[''] before:absolute before:top-full before:inset-x-0 before:h-12 before:bg-[#1b1b1d]"
+    >
       <div className="flex items-center justify-around">
         {links.map((link) => {
           const isActive = pathname === link.href;
@@ -24,7 +27,7 @@ export function AdminMobileNav() {
             <Link
               key={link.href}
               href={link.href}
-              className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors ${
+              className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors touch-manipulation ${
                 isActive ? "text-[#f3be65]" : "text-[#d3c4b2] hover:text-[#e5e1e4]"
               }`}
             >
@@ -34,7 +37,7 @@ export function AdminMobileNav() {
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 }
 

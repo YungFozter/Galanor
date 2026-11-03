@@ -16,7 +16,10 @@ export function MobileBottomNav({
   setActiveTab,
 }: MobileBottomNavProps) {
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0a0c12]/95 backdrop-blur-lg border-t border-white/[0.08] px-3 py-2 pb-5">
+    <nav
+      aria-label="Navegación principal móvil"
+      className="fixed -bottom-1 inset-x-0 z-40 md:hidden bg-[#0a0c12] border-t border-white/[0.08] px-3 pt-2 pb-[max(1.25rem,calc(0.6rem+env(safe-area-inset-bottom,0px)))] select-none shadow-[0_-4px_24px_rgba(0,0,0,0.6)] before:content-[''] before:absolute before:top-full before:inset-x-0 before:h-12 before:bg-[#0a0c12]"
+    >
       <div className="flex items-center justify-around">
         {/* Inicio */}
         <button
@@ -76,6 +79,6 @@ export function MobileBottomNav({
           <span>BarberOS</span>
         </Link>
       </div>
-    </div>
+    </nav>
   );
 }
