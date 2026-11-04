@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startGlobalLoader } from "@/components/GlobalPageLoader";
+import { useNewAttentionModal } from "./NewAttentionModalContext";
 
 interface AdminHeaderProps {
   onToggleSidebar?: () => void;
@@ -27,6 +28,7 @@ export function AdminHeader({
   salonName = "Galanor Studio",
 }: AdminHeaderProps) {
   const router = useRouter();
+  const { openModal } = useNewAttentionModal();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -139,15 +141,17 @@ export function AdminHeader({
       </div>
 
       {/* Right: Actions & User pill */}
-      <div className="flex items-center gap-3 sm:gap-4">
-        {/* Quick New Booking button */}
-        <Link
-          href="/admin/agenda?nueva=1"
-          className="hidden sm:flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#d4a24c] hover:bg-[#f3be65] text-[#432c00] text-xs font-semibold shadow-md shadow-[#d4a24c]/20 transition-all cursor-pointer active:scale-95"
+      <div className="flex items-center gap-2.5 sm:gap-4">
+        {/* Quick New Attention button (Opens modal directly without redirect) */}
+        <button
+          type="button"
+          onClick={() => openModal({ tab: "walkin" })}
+          className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3.5 rounded-lg bg-[#d4a24c] hover:bg-[#f3be65] text-[#432c00] text-xs font-semibold shadow-md shadow-[#d4a24c]/20 transition-all cursor-pointer active:scale-95"
+          title="Registrar nueva atención al cliente o cita"
         >
           <span className="material-symbols-outlined text-[17px]">add</span>
-          <span>Nueva Cita</span>
-        </Link>
+          <span className="hidden sm:inline">Nueva Atención</span>
+        </button>
 
         {/* Notifications Popover */}
         <div ref={dropdownRef} className="relative">

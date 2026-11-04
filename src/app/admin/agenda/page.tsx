@@ -83,8 +83,15 @@ export default function AdminAgendaPage() {
       }
     }
     init();
+
+    const handleAppointmentUpdated = () => {
+      loadData();
+    };
+    window.addEventListener("galanor:appointment-updated", handleAppointmentUpdated);
+
     return () => {
       ignore = true;
+      window.removeEventListener("galanor:appointment-updated", handleAppointmentUpdated);
     };
   }, [loadData]);
 

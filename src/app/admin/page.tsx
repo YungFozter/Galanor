@@ -43,6 +43,14 @@ export default function AdminDashboardPage() {
       }
     }
     fetchData();
+
+    const handleAppointmentUpdated = () => {
+      fetchData();
+    };
+    window.addEventListener("galanor:appointment-updated", handleAppointmentUpdated);
+    return () => {
+      window.removeEventListener("galanor:appointment-updated", handleAppointmentUpdated);
+    };
   }, []);
 
   const handleUpdateStatus = async (id: string, newStatus: Appointment["status"]) => {
