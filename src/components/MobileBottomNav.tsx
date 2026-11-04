@@ -27,7 +27,7 @@ export function MobileBottomNav({
             setActiveTab("client");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors ${
+          className={`flex flex-col items-center gap-1 text-[10px] font-medium transition-colors touch-manipulation ${
             activeTab === "client" ? "text-[#f4d171]" : "text-neutral-400 hover:text-white"
           }`}
         >
@@ -41,7 +41,7 @@ export function MobileBottomNav({
             setActiveTab("client");
             document.getElementById("barberias")?.scrollIntoView({ behavior: "smooth" });
           }}
-          className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-white transition-colors"
+          className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-white transition-colors touch-manipulation"
         >
           <Store className="w-4 h-4" />
           <span>Barberías</span>
@@ -50,7 +50,7 @@ export function MobileBottomNav({
         {/* Big Central Booking Button */}
         <button
           onClick={onOpenBooking}
-          className="flex flex-col items-center -mt-5 group"
+          className="flex flex-col items-center -mt-5 group touch-manipulation"
         >
           <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#d4af37] via-[#f59e0b] to-[#b48332] flex items-center justify-center text-[#090a0f] shadow-lg shadow-[#d4af37]/35 group-active:scale-95 transition-all">
             <Calendar className="w-5 h-5 font-bold" />
@@ -64,7 +64,7 @@ export function MobileBottomNav({
             setActiveTab("client");
             document.getElementById("experiencia")?.scrollIntoView({ behavior: "smooth" });
           }}
-          className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-white transition-colors"
+          className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-white transition-colors touch-manipulation"
         >
           <Scissors className="w-4 h-4" />
           <span>Experiencia</span>
@@ -73,7 +73,7 @@ export function MobileBottomNav({
         {/* Acceso Barberías */}
         <Link
           href="/login"
-          className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-[#f4d171] transition-colors"
+          className="flex flex-col items-center gap-1 text-[10px] font-medium text-neutral-400 hover:text-[#f4d171] transition-colors touch-manipulation"
         >
           <LayoutDashboard className="w-4 h-4" />
           <span>BarberOS</span>
