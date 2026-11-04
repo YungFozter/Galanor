@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminMobileNav } from "@/components/admin/AdminMobileNav";
-import { NewAttentionModalProvider } from "@/components/admin/NewAttentionModalContext";
+import { NewAttentionModalProvider, openNewAttentionModal } from "@/components/admin/NewAttentionModalContext";
 import { NewAttentionModal } from "@/components/admin/NewAttentionModal";
 
 export default function AdminLayout({
@@ -44,6 +44,7 @@ export default function AdminLayout({
         <div className="pl-0 md:pl-[240px] flex flex-col min-h-screen">
           <AdminHeader
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+            onOpenNewAttention={() => openNewAttentionModal({ tab: "walkin" })}
             salonName={tenantName}
           />
 

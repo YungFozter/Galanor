@@ -8,6 +8,7 @@ import { useNewAttentionModal } from "./NewAttentionModalContext";
 
 interface AdminHeaderProps {
   onToggleSidebar?: () => void;
+  onOpenNewAttention?: () => void;
   adminName?: string;
   salonName?: string;
 }
@@ -24,11 +25,20 @@ interface NotificationItem {
 
 export function AdminHeader({
   onToggleSidebar,
+  onOpenNewAttention,
   adminName = "Carlos M.",
   salonName = "Galanor Studio",
 }: AdminHeaderProps) {
   const router = useRouter();
   const { openModal } = useNewAttentionModal();
+
+  const handleOpenAttention = () => {
+    if (onOpenNewAttention) {
+      onOpenNewAttention();
+    } else {
+      openModal({ tab: "walkin" });
+    }
+  };
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -145,7 +155,7 @@ export function AdminHeader({
         {/* Quick New Attention button (Opens modal directly without redirect) */}
         <button
           type="button"
-          onClick={() => openModal({ tab: "walkin" })}
+          onClick={handleOpenAttention}
           className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3.5 rounded-lg bg-[#d4a24c] hover:bg-[#f3be65] text-[#432c00] text-xs font-semibold shadow-md shadow-[#d4a24c]/20 transition-all cursor-pointer active:scale-95"
           title="Registrar nueva atención al cliente o cita"
         >
