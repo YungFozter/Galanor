@@ -87,7 +87,13 @@ export default function BarberTimeline({
 
   const [selectedBarberId, setSelectedBarberId] = useState<string>("all");
   const [timeRangeMode, setTimeRangeMode] = useState<"salon" | "extended" | "24h">("salon");
-  const [currentTimeMinutes, setCurrentTimeMinutes] = useState<number>(0);
+  const [currentTimeMinutes, setCurrentTimeMinutes] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+    return 0;
+  });
   const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
 
   // Internal Modal / Drawer state when not provided by parent
@@ -99,26 +105,71 @@ export default function BarberTimeline({
   } | null>(null);
   const [isInternalModalOpen, setIsInternalModalOpen] = useState(false);
 
-  // Update current time indicator
+  // Update current time indicator every 10 seconds
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
       setCurrentTimeMinutes(now.getHours() * 60 + now.getMinutes());
     };
     updateTime();
-    const interval = setInterval(updateTime, 60000);
+    const interval = setInterval(updateTime, 10000);
     return () => clearInterval(interval);
   }, []);
 
   const activeDateIso = formatDateISO(activeDate);
   const isViewingToday = activeDateIso === formatDateISO(new Date());
 
-  // Determine hours range based on mode
+  // Normalized appointments matching the active date
+  const dayAppointments = useMemo(() => {
+    return appointments.filter((a) => {
+      const normalizedDate = normalizeAppointmentDate(a.date);
+      return normalizedDate === activeDateIso;
+    });
+  }, [appointments, activeDateIso]);
+
+  // Current formatted time in 24h format (e.g., "07:45", "14:30")
+  const currentFormattedTime = useMemo(() => {
+    const hours = Math.floor(currentTimeMinutes / 60);
+    const mins = currentTimeMinutes % 60;
+    return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+  }, [currentTimeMinutes]);
+
+  // Determine hours range based on mode, today's current time, and appointments
   const { startHour, endHour } = useMemo(() => {
-    if (timeRangeMode === "24h") return { startHour: 0, endHour: 23 };
-    if (timeRangeMode === "extended") return { startHour: 6, endHour: 23 };
-    return { startHour: 8, endHour: 21 }; // standard salon
-  }, [timeRangeMode]);
+    let s = 8;
+    let e = 21;
+    if (timeRangeMode === "24h") {
+      return { startHour: 0, endHour: 23 };
+    }
+    if (timeRangeMode === "extended") {
+      s = 6;
+      e = 23;
+    }
+
+    // If viewing today, dynamically adapt range so current time is never excluded
+    if (isViewingToday && currentTimeMinutes > 0) {
+      const currentH = Math.floor(currentTimeMinutes / 60);
+      if (currentH < s) {
+        s = Math.max(0, currentH);
+      }
+      if (currentH > e) {
+        e = Math.min(23, currentH);
+      }
+    }
+
+    // Also accommodate appointments outside standard hours
+    dayAppointments.forEach((apt) => {
+      if (apt.time) {
+        const [h] = apt.time.split(":").map(Number);
+        if (!isNaN(h)) {
+          if (h < s) s = Math.max(0, h);
+          if (h > e) e = Math.min(23, h);
+        }
+      }
+    });
+
+    return { startHour: s, endHour: e };
+  }, [timeRangeMode, isViewingToday, currentTimeMinutes, dayAppointments]);
 
   const totalHours = endHour - startHour + 1;
   const hoursArray = Array.from({ length: totalHours }, (_, i) => startHour + i);
@@ -129,14 +180,6 @@ export default function BarberTimeline({
     selectedBarberId === "all"
       ? barbers
       : barbers.filter((b) => b.id === selectedBarberId);
-
-  // Normalized appointments matching the active date
-  const dayAppointments = useMemo(() => {
-    return appointments.filter((a) => {
-      const normalizedDate = normalizeAppointmentDate(a.date);
-      return normalizedDate === activeDateIso;
-    });
-  }, [appointments, activeDateIso]);
 
   // Helpers to calculate horizontal position percentage
   const getMinutesFromHourString = (timeStr?: string) => {
@@ -157,6 +200,7 @@ export default function BarberTimeline({
 
   const isCurrentTimeInRange =
     isViewingToday &&
+    currentTimeMinutes > 0 &&
     currentTimeMinutes >= rangeStartMinutes &&
     currentTimeMinutes <= rangeEndMinutes;
   const currentTimePercentage = getPositionPercentage(currentTimeMinutes);
@@ -396,11 +440,29 @@ export default function BarberTimeline({
       {/* 1. DESKTOP VIEW (>= md): SIDE-BY-SIDE WITH STICKY COLUMN */}
       {/* ======================================================== */}
       <div className="hidden md:block overflow-x-auto pb-4 scrollbar-thin">
-        <div className="min-w-[1080px] space-y-3.5">
+        <div className="min-w-[1080px] space-y-3.5 relative pt-7">
+          {/* Real-time Vertical Indicator Line across ruler and all tracks */}
+          {isCurrentTimeInRange && (
+            <div
+              className="absolute top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center"
+              style={{
+                left: `calc(0.625rem + 20rem + (100% - 20rem - 1.25rem) * ${currentTimePercentage / 100})`,
+              }}
+            >
+              {/* Live 24h Time Badge positioned directly in the ruler bar */}
+              <div className="absolute top-0.5 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#f3be65] text-[#241700] text-[10px] font-bold font-mono tracking-wider shadow-[0_2px_10px_rgba(243,190,101,0.6)] z-25 flex items-center gap-1.5 border border-[#ffe099] leading-tight select-none">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#c2410c] animate-pulse" />
+                <span>{currentFormattedTime}</span>
+              </div>
+              {/* Vertical Golden Line traversing the Hours Ruler Bar and all tracks */}
+              <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_10px_rgba(243,190,101,0.9)]" />
+            </div>
+          )}
+
           {/* Timeline Hours Header */}
           <div className="flex items-center px-2.5">
             {/* Left Column Spacer for Barber info (Sticky) */}
-            <div className="w-80 shrink-0 text-xs font-semibold uppercase tracking-wider text-[#9c8f7e] sticky left-0 z-20 bg-[#1b1b1d] pr-4">
+            <div className="w-80 shrink-0 text-xs font-semibold uppercase tracking-wider text-[#9c8f7e] sticky left-0 z-30 bg-[#1b1b1d] pr-4">
               Barbero & Puesto
             </div>
 
@@ -434,22 +496,7 @@ export default function BarberTimeline({
           </div>
 
           {/* Barber Tracks */}
-          <div className="space-y-3 relative pt-4">
-            {/* Real-time Vertical Indicator Line across all tracks */}
-            {isCurrentTimeInRange && (
-              <div
-                className="absolute top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center"
-                style={{
-                  left: `calc(0.625rem + 20rem + (100% - 20rem - 1.25rem) * ${currentTimePercentage / 100})`,
-                }}
-              >
-                <div className="absolute top-0 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#f3be65] text-[#432c00] text-[9px] font-bold font-mono tracking-tight shadow-md z-30 leading-none">
-                  AHORA
-                </div>
-                <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_10px_rgba(243,190,101,0.9)] animate-pulse" />
-              </div>
-            )}
-
+          <div className="space-y-3 relative pt-1.5">
             {displayedBarbers.map((barber) => {
               const shift =
                 DEFAULT_SHIFTS[barber.id] || { shiftStart: "09:00", shiftEnd: "19:00" };
@@ -482,7 +529,7 @@ export default function BarberTimeline({
                   className="flex items-center rounded-2xl bg-[#131315]/90 border border-[#4f4537]/25 hover:border-[#f3be65]/40 transition-all p-2.5 group"
                 >
                   {/* Left Column: Barber Profile (Sticky on horizontal scroll) */}
-                  <div className="w-80 shrink-0 flex items-center justify-between pr-4 sticky left-0 z-10 bg-[#131315] border-r border-[#4f4537]/20">
+                  <div className="w-80 shrink-0 flex items-center justify-between pr-4 sticky left-0 z-30 bg-[#131315] border-r border-[#4f4537]/20">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="relative w-11 h-11 rounded-full overflow-hidden bg-[#201f21] border border-[#4f4537]/40 shrink-0 shadow-sm">
                         {barber.avatar && !avatarErrors[barber.id] ? (
@@ -746,8 +793,8 @@ export default function BarberTimeline({
 
                 {/* Horizontal Scrollable Track Container */}
                 <div className="overflow-x-auto scrollbar-thin pb-2 rounded-xl border border-[#4f4537]/25 bg-[#1b1b1d]/70 p-2">
-                  <div className="min-w-[660px] space-y-2 relative pt-3.5">
-                    {/* Live AHORA Marker for Mobile */}
+                  <div className="min-w-[660px] space-y-2 relative pt-6">
+                    {/* Live 24h Time Marker for Mobile */}
                     {isCurrentTimeInRange && (
                       <div
                         className="absolute top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center"
@@ -755,10 +802,11 @@ export default function BarberTimeline({
                           left: `${currentTimePercentage}%`,
                         }}
                       >
-                        <div className="absolute top-0 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#f3be65] text-[#432c00] text-[8px] font-bold font-mono shadow-sm z-30 leading-none">
-                          AHORA
+                        <div className="absolute top-0.5 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#f3be65] text-[#241700] text-[9px] font-bold font-mono shadow-[0_1px_6px_rgba(243,190,101,0.6)] z-30 leading-none whitespace-nowrap flex items-center gap-1 border border-[#ffe099]">
+                          <span className="w-1 h-1 rounded-full bg-[#c2410c] animate-pulse" />
+                          <span>{currentFormattedTime}</span>
                         </div>
-                        <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_8px_rgba(243,190,101,0.9)] animate-pulse" />
+                        <div className="w-[2px] h-full bg-[#f3be65] shadow-[0_0_8px_rgba(243,190,101,0.9)]" />
                       </div>
                     )}
 
