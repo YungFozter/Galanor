@@ -267,7 +267,7 @@ export default function DayAppointments({
             </h3>
           </div>
           <p className="text-xs text-[#9c8f7e] mt-0.5">
-            Agenda operativa en tiempo real con aislamiento individual de salón
+            Control de turnos, orden de llegada y clientes en espera hoy
           </p>
         </div>
 
