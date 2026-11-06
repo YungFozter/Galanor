@@ -294,12 +294,12 @@ function AgendaAppointmentFormInner({
             <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
               Estado de la Cita
             </label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(
                 [
                   { id: "confirmed", label: "Confirmada" },
+                  { id: "in_progress", label: "En Silla" },
                   { id: "completed", label: "Atendida" },
-                  { id: "pending", label: "Pendiente" },
                   { id: "cancelled", label: "Cancelada" },
                 ] as const
               ).map((st) => (

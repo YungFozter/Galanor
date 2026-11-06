@@ -19,7 +19,7 @@ export default function DashboardMetrics({
   // Calculations for Today
   const completedAppointments = appointments.filter((a) => a.status === "completed");
   const pendingAppointments = appointments.filter(
-    (a) => a.status === "confirmed" || a.status === "pending"
+    (a) => a.status === "confirmed" || a.status === "pending" || a.status === "in_progress"
   );
 
   const completedRevenue = completedAppointments.reduce(
@@ -38,7 +38,7 @@ export default function DashboardMetrics({
       (a) => a.barberId === barber.id && a.status === "completed"
     );
     const bPending = appointments.filter(
-      (a) => a.barberId === barber.id && (a.status === "confirmed" || a.status === "pending")
+      (a) => a.barberId === barber.id && (a.status === "confirmed" || a.status === "pending" || a.status === "in_progress")
     );
 
     const bCompletedRev = bCompleted.reduce(

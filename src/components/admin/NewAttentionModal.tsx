@@ -141,7 +141,7 @@ function NewAttentionFormInner({
 
   const [status, setStatus] = useState<Appointment["status"]>(
     editingAppointment?.status ||
-      (activeTab === "walkin" ? "confirmed" : "pending")
+      (activeTab === "walkin" ? "in_progress" : "confirmed")
   );
   const [notes, setNotes] = useState(editingAppointment?.notes || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -275,7 +275,7 @@ function NewAttentionFormInner({
             type="button"
             onClick={() => {
               setActiveTab("walkin");
-              setStatus("confirmed");
+              setStatus("in_progress");
             }}
             className={`flex items-center justify-center gap-2 py-2 rounded-lg transition-all cursor-pointer ${
               activeTab === "walkin"
@@ -501,9 +501,9 @@ function NewAttentionFormInner({
                 onChange={(e) => setStatus(e.target.value as Appointment["status"])}
                 className="w-full bg-[#1b1b1d] border border-[#4f4537]/40 rounded-lg px-2.5 py-1.5 text-xs text-[#e5e1e4] focus:border-[#f3be65] focus:outline-none transition-colors"
               >
-                <option value="confirmed">● En Atención (En Silla)</option>
-                <option value="completed">✓ Cobrado y Finalizado</option>
-                <option value="pending">⏱ En Espera</option>
+                <option value="in_progress">✂️ En Atención (En Silla Ahora)</option>
+                <option value="confirmed">⏱ Por Atender / En Espera</option>
+                <option value="completed">💳 Cobrado y Finalizado</option>
               </select>
             </div>
           </div>

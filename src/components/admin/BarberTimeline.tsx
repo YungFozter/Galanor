@@ -635,16 +635,22 @@ export default function BarberTimeline({
                         getPositionPercentage(aptEndMin) - leftPct
                       );
 
+                      const isInProgress = apt.status === "in_progress";
                       const isCompleted = apt.status === "completed";
                       const isCancelled = apt.status === "cancelled";
 
                       const isOngoing =
-                        isViewingToday &&
-                        currentTimeMinutes >= aptStartMin &&
-                        currentTimeMinutes <= aptEndMin;
+                        isInProgress ||
+                        (isViewingToday &&
+                          currentTimeMinutes >= aptStartMin &&
+                          currentTimeMinutes <= aptEndMin &&
+                          !isCompleted &&
+                          !isCancelled);
 
-                      const blockColor = isCompleted
-                        ? "bg-[#3b82f6]/25 border-[#3b82f6]/50 text-[#60a5fa] hover:bg-[#3b82f6]/35"
+                      const blockColor = isInProgress
+                        ? "bg-[#f3be65]/35 border-[#f3be65] text-[#f3be65] shadow-[0_0_14px_rgba(243,190,101,0.4)] ring-1 ring-[#f3be65]/80"
+                        : isCompleted
+                        ? "bg-[#22c55e]/20 border-[#22c55e]/50 text-[#4ade80] hover:bg-[#22c55e]/30"
                         : isCancelled
                         ? "bg-[#ef4444]/20 border-[#ef4444]/40 text-[#f87171] opacity-60"
                         : "bg-[#f59e0b]/25 border-[#f59e0b]/60 text-[#fbbf24] shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:bg-[#f59e0b]/35";
@@ -884,16 +890,22 @@ export default function BarberTimeline({
                           getPositionPercentage(aptEndMin) - leftPct
                         );
 
+                        const isInProgress = apt.status === "in_progress";
                         const isCompleted = apt.status === "completed";
                         const isCancelled = apt.status === "cancelled";
 
                         const isOngoing =
-                          isViewingToday &&
-                          currentTimeMinutes >= aptStartMin &&
-                          currentTimeMinutes <= aptEndMin;
+                          isInProgress ||
+                          (isViewingToday &&
+                            currentTimeMinutes >= aptStartMin &&
+                            currentTimeMinutes <= aptEndMin &&
+                            !isCompleted &&
+                            !isCancelled);
 
-                        const blockColor = isCompleted
-                          ? "bg-[#3b82f6]/25 border-[#3b82f6]/50 text-[#60a5fa] hover:bg-[#3b82f6]/35"
+                        const blockColor = isInProgress
+                          ? "bg-[#f3be65]/35 border-[#f3be65] text-[#f3be65] shadow-[0_0_14px_rgba(243,190,101,0.4)] ring-1 ring-[#f3be65]/80"
+                          : isCompleted
+                          ? "bg-[#22c55e]/20 border-[#22c55e]/50 text-[#4ade80] hover:bg-[#22c55e]/30"
                           : isCancelled
                           ? "bg-[#ef4444]/20 border-[#ef4444]/40 text-[#f87171] opacity-60"
                           : "bg-[#f59e0b]/25 border-[#f59e0b]/60 text-[#fbbf24] shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:bg-[#f59e0b]/35";

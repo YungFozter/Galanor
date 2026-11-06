@@ -268,6 +268,14 @@ export function calculatePeriodKpis(
 
 export function getStatusStyle(status: Appointment["status"]) {
   switch (status) {
+    case "in_progress":
+      return {
+        label: "En Silla",
+        bg: "bg-[#f3be65]/20",
+        text: "text-[#f3be65]",
+        border: "border-[#f3be65]/40",
+        dot: "bg-[#f3be65] animate-ping",
+      };
     case "confirmed":
       return {
         label: "Confirmada",

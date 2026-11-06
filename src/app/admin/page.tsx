@@ -96,18 +96,18 @@ export default function AdminDashboardPage() {
   const todayAppointments = appointments.filter((a) => isToday(a.date));
 
   const todayRevenue = todayAppointments
-    .filter((a) => a.status === "confirmed" || a.status === "completed")
+    .filter((a) => a.status !== "cancelled")
     .reduce((acc, curr) => acc + (Number(curr.price) || 0), 0);
 
   const completedCount = todayAppointments.filter((a) => a.status === "completed").length;
   const pendingCount = todayAppointments.filter(
-    (a) => a.status === "confirmed" || a.status === "pending"
+    (a) => a.status === "confirmed" || a.status === "pending" || a.status === "in_progress"
   ).length;
 
   // Financial metrics for "metrics" mode
   const completedAppointments = todayAppointments.filter((a) => a.status === "completed");
   const pendingAppointments = todayAppointments.filter(
-    (a) => a.status === "confirmed" || a.status === "pending"
+    (a) => a.status === "confirmed" || a.status === "pending" || a.status === "in_progress"
   );
   const completedRevenue = completedAppointments.reduce(
     (sum, a) => sum + (Number(a.price) || 0),

@@ -61,6 +61,13 @@ export interface Client {
   notes?: string;
 }
 
+export type AppointmentStatus =
+  | "confirmed"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "pending";
+
 export interface Appointment {
   id: string;
   tenantId?: string;
@@ -74,7 +81,7 @@ export interface Appointment {
   date: string;
   time: string;
   price: number;
-  status: "confirmed" | "completed" | "cancelled" | "pending";
+  status: AppointmentStatus;
   notes?: string;
 }
 

@@ -15,7 +15,7 @@ interface DayAppointmentsProps {
   onUpdateAppointment?: (appointment: Appointment) => Promise<void> | void;
 }
 
-type AppointmentFilter = "all" | "pending" | "completed" | "cancelled";
+type AppointmentFilter = "all" | "in_progress" | "pending" | "completed" | "cancelled";
 
 const TIME_OPTIONS = [
   "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
@@ -133,6 +133,7 @@ export default function DayAppointments({
   // Status counters
   const counts = {
     all: appointments.length,
+    in_progress: appointments.filter((a) => a.status === "in_progress").length,
     pending: appointments.filter((a) => a.status === "confirmed" || a.status === "pending").length,
     completed: appointments.filter((a) => a.status === "completed").length,
     cancelled: appointments.filter((a) => a.status === "cancelled").length,
@@ -141,6 +142,7 @@ export default function DayAppointments({
   // Filtered list
   const filteredAppointments = appointments.filter((a) => {
     if (filter === "all") return true;
+    if (filter === "in_progress") return a.status === "in_progress";
     if (filter === "pending") return a.status === "confirmed" || a.status === "pending";
     if (filter === "completed") return a.status === "completed";
     if (filter === "cancelled") return a.status === "cancelled";
@@ -152,24 +154,32 @@ export default function DayAppointments({
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
   let activeOrNextAppointmentId: string | null = null;
-  const pendingAppointments = appointments
-    .filter((a) => a.status === "confirmed" || a.status === "pending")
-    .map((a) => {
-      const [h, m] = (a.time || "00:00").split(":").map(Number);
-      const slotMinutes = (h || 0) * 60 + (m || 0);
-      return { ...a, slotMinutes };
-    })
-    .sort((a, b) => a.slotMinutes - b.slotMinutes);
-
-  const currentSlot = pendingAppointments.find(
-    (a) => Math.abs(a.slotMinutes - currentMinutes) <= 35
-  );
-  if (currentSlot) {
-    activeOrNextAppointmentId = currentSlot.id;
+  // If there is any client currently in progress, highlight that one first
+  const inProgressApt = appointments.find((a) => a.status === "in_progress");
+  if (inProgressApt) {
+    activeOrNextAppointmentId = inProgressApt.id;
   } else {
-    const nextSlot = pendingAppointments.find((a) => a.slotMinutes > currentMinutes);
-    if (nextSlot) {
-      activeOrNextAppointmentId = nextSlot.id;
+    const pendingAppointments = appointments
+      .filter((a) => a.status === "confirmed" || a.status === "pending")
+      .map((a) => {
+        const [h, m] = (a.time || "00:00").split(":").map(Number);
+        const slotMinutes = (h || 0) * 60 + (m || 0);
+        return { ...a, slotMinutes };
+      })
+      .sort((a, b) => a.slotMinutes - b.slotMinutes);
+
+    const currentSlot = pendingAppointments.find(
+      (a) => Math.abs(a.slotMinutes - currentMinutes) <= 35
+    );
+    if (currentSlot) {
+      activeOrNextAppointmentId = currentSlot.id;
+    } else {
+      const nextSlot = pendingAppointments.find((a) => a.slotMinutes > currentMinutes);
+      if (nextSlot) {
+        activeOrNextAppointmentId = nextSlot.id;
+      } else if (pendingAppointments.length > 0) {
+        activeOrNextAppointmentId = pendingAppointments[0].id;
+      }
     }
   }
 
@@ -285,6 +295,17 @@ export default function DayAppointments({
               Todos ({counts.all})
             </button>
             <button
+              onClick={() => setFilter("in_progress")}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+                filter === "in_progress"
+                  ? "bg-[#f3be65]/20 text-[#f3be65] font-semibold border border-[#f3be65]/40 shadow-sm"
+                  : "text-[#9c8f7e] hover:text-[#e5e1e4]"
+              }`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping"></span>
+              En Silla ({counts.in_progress})
+            </button>
+            <button
               onClick={() => setFilter("pending")}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
                 filter === "pending"
@@ -356,6 +377,7 @@ export default function DayAppointments({
             const waLink = getWhatsAppLink(apt);
             const placement = menuPlacement[apt.id] || (filteredAppointments.length > 2 && index >= filteredAppointments.length - 2 ? "up" : "down");
 
+            const isInProgress = apt.status === "in_progress";
             const isPending = apt.status === "confirmed" || apt.status === "pending";
             const isCompleted = apt.status === "completed";
             const isCancelled = apt.status === "cancelled";
@@ -365,8 +387,10 @@ export default function DayAppointments({
                 key={apt.id}
                 style={{ zIndex: isMenuOpen ? 50 : 1 }}
                 className={`transition-colors duration-150 relative rounded-2xl p-4 bg-[#201f21]/80 border border-[#4f4537]/35 shadow-md flex flex-col gap-3.5 sm:rounded-none sm:p-5 sm:bg-transparent sm:border-0 sm:shadow-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:bg-[#201f21]/60 last:sm:rounded-b-2xl ${
-                  isHighlighted
-                    ? "border-l-4 border-l-[#f3be65] ring-1 ring-[#f3be65]/35 bg-gradient-to-r from-[#241e16] via-[#201f21] to-[#201f21]"
+                  isInProgress
+                    ? "border-l-4 border-l-[#f3be65] ring-1 ring-[#f3be65]/50 bg-gradient-to-r from-[#2c2214] via-[#201f21] to-[#201f21]"
+                    : isHighlighted && isPending
+                    ? "border-l-4 border-l-[#f59e0b] ring-1 ring-[#f59e0b]/35 bg-gradient-to-r from-[#241e16] via-[#201f21] to-[#201f21]"
                     : isCompleted
                     ? "border-l-4 border-l-[#22c55e]/50 sm:border-l-0"
                     : isPending
@@ -381,18 +405,25 @@ export default function DayAppointments({
                     <div className="flex flex-col items-center">
                       <div
                         className={`w-14 sm:w-16 text-center font-mono font-bold text-xs sm:text-sm py-1.5 sm:py-2 rounded-xl border transition-all ${
-                          isHighlighted
-                            ? "text-[#f3be65] bg-[#221c13] border-[#f3be65]/40 shadow-[0_0_12px_rgba(243,190,101,0.2)]"
+                          isInProgress
+                            ? "text-[#f3be65] bg-[#2a2215] border-[#f3be65]/60 shadow-[0_0_12px_rgba(243,190,101,0.25)]"
+                            : isHighlighted
+                            ? "text-[#f59e0b] bg-[#221c13] border-[#f59e0b]/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
                             : "text-[#d3c4b2] bg-[#131315] border-[#4f4537]/30"
                         }`}
                       >
                         {apt.time}
                       </div>
-                      {isHighlighted && isPending && (
-                        <span className="text-[9px] sm:text-[10px] text-[#f3be65] font-semibold mt-1 tracking-tight uppercase">
+                      {isInProgress ? (
+                        <span className="text-[9px] sm:text-[10px] text-[#f3be65] font-semibold mt-1 tracking-tight uppercase flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping"></span>
+                          En Silla
+                        </span>
+                      ) : isHighlighted && isPending ? (
+                        <span className="text-[9px] sm:text-[10px] text-[#f59e0b] font-semibold mt-1 tracking-tight uppercase">
                           Siguiente
                         </span>
-                      )}
+                      ) : null}
                     </div>
 
                     {/* Client and Service metadata */}
@@ -454,6 +485,18 @@ export default function DayAppointments({
                           Editar Cita
                         </button>
 
+                        {/* ATENDER (Si está por atender) */}
+                        {isPending && (
+                          <button
+                            onClick={() => handleStatusChange(apt.id, "in_progress")}
+                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">play_arrow</span>
+                            Iniciar Atención (En Silla)
+                          </button>
+                        )}
+
+                        {/* COBRAR / FINALIZAR (Si está en progreso o confirmada) */}
                         {!isCompleted && (
                           <button
                             onClick={() => handleStatusChange(apt.id, "completed")}
@@ -464,13 +507,14 @@ export default function DayAppointments({
                           </button>
                         )}
 
-                        {!isPending && (
+                        {/* VOLVER A ESPERA / CONFIRMADA (Si está en progreso o completada) */}
+                        {(isInProgress || isCompleted) && (
                           <button
                             onClick={() => handleStatusChange(apt.id, "confirmed")}
                             className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2 font-medium"
                           >
                             <span className="material-symbols-outlined text-[14px]">schedule</span>
-                            Reabrir / Confirmada
+                            Volver a Espera
                           </button>
                         )}
 
@@ -498,7 +542,7 @@ export default function DayAppointments({
                   </div>
                 </div>
 
-                {/* Lower Level: Price, Status Pill, and Actions (NO confusing border divider on mobile!) */}
+                {/* Lower Level: Price, Status Pill, and Actions */}
                 <div className="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
                   {/* Price */}
                   <span className="font-bold text-[#e5e1e4] text-base sm:text-base tracking-tight font-mono">
@@ -507,10 +551,12 @@ export default function DayAppointments({
 
                   {/* Status, Primary Action and Controls */}
                   <div className="flex items-center gap-2">
-                    {/* Semantic Status Badge */}
+                    {/* Semantic Status Badge for the 3 states */}
                     <span
-                      className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full font-semibold border transition-all ${
-                        isPending
+                      className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-semibold border transition-all ${
+                        isInProgress
+                          ? "bg-[#f3be65]/20 text-[#f3be65] border-[#f3be65]/40 shadow-[0_0_10px_rgba(243,190,101,0.25)]"
+                          : isPending
                           ? "bg-[#f59e0b]/15 text-[#f59e0b] border-[#f59e0b]/30 shadow-[0_0_8px_rgba(245,158,11,0.15)]"
                           : isCompleted
                           ? "bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30 shadow-[0_0_8px_rgba(34,197,94,0.15)]"
@@ -519,31 +565,48 @@ export default function DayAppointments({
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          isPending
-                            ? "bg-[#f59e0b] animate-pulse"
+                          isInProgress
+                            ? "bg-[#f3be65] animate-ping"
+                            : isPending
+                            ? "bg-[#f59e0b]"
                             : isCompleted
                             ? "bg-[#22c55e]"
                             : "bg-[#ef4444]"
                         }`}
                       ></span>
                       <span>
-                        {isPending
+                        {isInProgress
+                          ? "En Atención"
+                          : isPending
                           ? apt.status === "confirmed"
                             ? "Confirmada"
-                            : "Pendiente"
+                            : "En Espera"
                           : isCompleted
                           ? "Atendida"
                           : "Cancelada"}
                       </span>
                     </span>
 
-                    {/* Primary Action: Cobrar / Finalizar Button (if pending) */}
+                    {/* Primary Action 1: ATENDER (if pending) */}
                     {isPending && (
+                      <button
+                        onClick={() => handleStatusChange(apt.id, "in_progress")}
+                        disabled={isUpdating}
+                        className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#f3be65]/20 hover:bg-[#f3be65]/30 text-[#f3be65] border border-[#f3be65]/40 text-xs font-semibold transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 cursor-pointer shadow-sm hover:shadow-[0_0_12px_rgba(243,190,101,0.25)]"
+                        title="Iniciar atención y sentar al cliente en la silla del barbero"
+                      >
+                        <span className="material-symbols-outlined text-[15px]">play_arrow</span>
+                        <span>Atender</span>
+                      </button>
+                    )}
+
+                    {/* Primary Action 2: COBRAR / FINALIZAR (if in progress) */}
+                    {isInProgress && (
                       <button
                         onClick={() => handleStatusChange(apt.id, "completed")}
                         disabled={isUpdating}
-                        className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#22c55e]/20 hover:bg-[#22c55e]/30 text-[#22c55e] border border-[#22c55e]/40 text-xs font-semibold transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 cursor-pointer shadow-sm"
-                        title="Completar servicio y registrar cobro en caja"
+                        className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#22c55e]/20 hover:bg-[#22c55e]/30 text-[#22c55e] border border-[#22c55e]/40 text-xs font-semibold transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 cursor-pointer shadow-sm hover:shadow-[0_0_12px_rgba(34,197,94,0.25)]"
+                        title="Completar servicio, liberar silla y registrar cobro en caja"
                       >
                         <span className="material-symbols-outlined text-[15px]">payments</span>
                         <span className="hidden sm:inline">Cobrar / Finalizar</span>
@@ -599,17 +662,30 @@ export default function DayAppointments({
                             Editar Cita
                           </button>
 
+                          {/* ATENDER (Si está por atender) */}
+                          {isPending && (
+                            <button
+                              onClick={() => handleStatusChange(apt.id, "in_progress")}
+                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">play_arrow</span>
+                              Iniciar Atención (En Silla)
+                            </button>
+                          )}
+
+                          {/* COBRAR / FINALIZAR */}
                           {!isCompleted && (
                             <button
                               onClick={() => handleStatusChange(apt.id, "completed")}
                               className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2 font-medium"
                             >
-                              <span className="material-symbols-outlined text-[14px]">check</span>
-                              Marcar Atendida
+                              <span className="material-symbols-outlined text-[14px]">payments</span>
+                              Cobrar / Finalizar
                             </button>
                           )}
 
-                          {!isPending && (
+                          {/* VOLVER A ESPERA */}
+                          {(isInProgress || isCompleted) && (
                             <button
                               onClick={() => handleStatusChange(apt.id, "confirmed")}
                               className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2 font-medium"
@@ -617,7 +693,7 @@ export default function DayAppointments({
                               <span className="material-symbols-outlined text-[14px]">
                                 schedule
                               </span>
-                              Reabrir / Confirmada
+                              Volver a Espera
                             </button>
                           )}
 
@@ -802,10 +878,10 @@ export default function DayAppointments({
                     onChange={(e) => setEditStatus(e.target.value as Appointment["status"])}
                     className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
                   >
-                    <option value="confirmed">Confirmada</option>
-                    <option value="pending">Pendiente</option>
-                    <option value="completed">Atendida</option>
-                    <option value="cancelled">Cancelada</option>
+                    <option value="confirmed">Confirmada / En Espera</option>
+                    <option value="in_progress">✂️ En Atención (En Silla)</option>
+                    <option value="completed">✓ Atendida / Cobrada</option>
+                    <option value="cancelled">✕ Cancelada</option>
                   </select>
                 </div>
               </div>
