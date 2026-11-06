@@ -459,8 +459,8 @@ export default function DayAppointments({
                             onClick={() => handleStatusChange(apt.id, "completed")}
                             className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2 font-medium"
                           >
-                            <span className="material-symbols-outlined text-[14px]">check</span>
-                            Marcar Atendida
+                            <span className="material-symbols-outlined text-[14px]">payments</span>
+                            Cobrar / Finalizar
                           </button>
                         )}
 
@@ -537,16 +537,17 @@ export default function DayAppointments({
                       </span>
                     </span>
 
-                    {/* Primary Action: Atender Button (if pending) */}
+                    {/* Primary Action: Cobrar / Finalizar Button (if pending) */}
                     {isPending && (
                       <button
                         onClick={() => handleStatusChange(apt.id, "completed")}
                         disabled={isUpdating}
-                        className="px-3 py-1.5 rounded-xl bg-[#22c55e]/20 hover:bg-[#22c55e]/30 text-[#22c55e] border border-[#22c55e]/40 text-xs font-semibold transition-all flex items-center gap-1 disabled:opacity-50"
-                        title="Marcar como atendido y sumar a ingresos"
+                        className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#22c55e]/20 hover:bg-[#22c55e]/30 text-[#22c55e] border border-[#22c55e]/40 text-xs font-semibold transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 cursor-pointer shadow-sm"
+                        title="Completar servicio y registrar cobro en caja"
                       >
-                        <span className="material-symbols-outlined text-[15px]">check</span>
-                        <span>Atender</span>
+                        <span className="material-symbols-outlined text-[15px]">payments</span>
+                        <span className="hidden sm:inline">Cobrar / Finalizar</span>
+                        <span className="sm:hidden">Cobrar</span>
                       </button>
                     )}
 
