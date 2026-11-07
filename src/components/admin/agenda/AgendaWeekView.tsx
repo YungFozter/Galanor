@@ -7,6 +7,7 @@ import {
   getWeekDays,
   formatDateISO,
   getStatusStyle,
+  getAppointmentDelay,
 } from "./agendaUtils";
 
 interface AgendaWeekViewProps {
@@ -116,25 +117,63 @@ export function AgendaWeekView({
                   ) : (
                     dayAppointments.map((apt) => {
                       const style = getStatusStyle(apt.status);
+                      const delayInfo = getAppointmentDelay(apt.time, apt.date, apt.status, true);
+                      const isOverdue = delayInfo.isDelayed;
+
+                      const originBadge =
+                        apt.origin === "walkin"
+                          ? { icon: "⚡", label: "Presencial", color: "text-[#fbbf24]" }
+                          : apt.origin === "phone"
+                          ? { icon: "📞", label: "Llamada", color: "text-[#38bdf8]" }
+                          : { icon: "🌐", label: "Web", color: "text-[#38bdf8]" };
+
                       return (
                         <div
                           key={apt.id}
                           onClick={() => onSelectAppointment(apt)}
-                          className={`p-2.5 rounded-xl border border-[#4f4537]/30 hover:border-[#f3be65]/50 bg-[#201f21] hover:bg-[#252427] cursor-pointer transition-all space-y-1.5 shadow-sm group relative overflow-hidden`}
+                          className={`p-2.5 rounded-xl border border-[#4f4537]/30 hover:border-[#f3be65]/50 bg-[#201f21] hover:bg-[#252427] cursor-pointer transition-all space-y-1.5 shadow-sm group relative overflow-hidden ${
+                            isOverdue
+                              ? "border-[#ef4444]/40 bg-[#ef4444]/[0.05]"
+                              : apt.status === "in_progress"
+                              ? "border-[#f3be65]/40 bg-[#f3be65]/[0.05] ring-1 ring-[#f3be65]/30"
+                              : ""
+                          }`}
                         >
                           <div
-                            className={`absolute left-0 top-0 bottom-0 w-1 ${style.dot}`}
+                            className={`absolute left-0 top-0 bottom-0 w-1 ${
+                              isOverdue
+                                ? "bg-[#ef4444] animate-pulse"
+                                : apt.status === "in_progress"
+                                ? "bg-[#f3be65]"
+                                : style.dot
+                            }`}
                           />
 
-                          <div className="flex items-center justify-between pl-1">
-                            <span className="font-mono text-xs font-bold text-[#f3be65] bg-[#131315] px-1.5 py-0.5 rounded">
-                              {apt.time}
-                            </span>
-                            <span
-                              className={`text-[9px] px-1.5 py-0.2 rounded-full font-semibold ${style.text}`}
-                            >
-                              {style.label}
-                            </span>
+                          <div className="flex items-center justify-between pl-1 gap-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono text-xs font-bold text-[#f3be65] bg-[#131315] px-1.5 py-0.5 rounded">
+                                {apt.time}
+                              </span>
+                              <span
+                                className={`text-[10px] ${originBadge.color}`}
+                                title={`Origen: ${originBadge.label}`}
+                              >
+                                {originBadge.icon}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-1">
+                              {isOverdue && (
+                                <span className="text-[8px] font-bold px-1 rounded bg-[#ef4444]/20 text-[#f87171] border border-[#ef4444]/40 animate-pulse">
+                                  {delayInfo.label}
+                                </span>
+                              )}
+                              <span
+                                className={`text-[9px] px-1.5 py-0.2 rounded-full font-semibold ${style.text}`}
+                              >
+                                {style.label}
+                              </span>
+                            </div>
                           </div>
 
                           <div className="pl-1">

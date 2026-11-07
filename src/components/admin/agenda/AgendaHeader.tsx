@@ -18,13 +18,13 @@ export function AgendaHeader({
   onOpenNewModal,
   kpis,
 }: AgendaHeaderProps) {
-  const VIEW_TABS: Array<{ id: AgendaViewMode; label: string; icon: string }> = [
-    { id: "hoy", label: "Hoy (Columnas)", icon: "view_day" },
-    { id: "cronograma", label: "Cronograma (Gantt)", icon: "view_timeline" },
-    { id: "semana", label: "Semana", icon: "calendar_view_week" },
-    { id: "quincena", label: "15 Días", icon: "date_range" },
-    { id: "mes", label: "Mes", icon: "calendar_month" },
-    { id: "lista", label: "Lista", icon: "format_list_bulleted" },
+  const VIEW_TABS: Array<{ id: AgendaViewMode; label: string; fullLabel: string; icon: string }> = [
+    { id: "hoy", label: "Hoy", fullLabel: "Hoy (Columnas)", icon: "view_day" },
+    { id: "cronograma", label: "Gantt", fullLabel: "Cronograma (Gantt)", icon: "view_timeline" },
+    { id: "semana", label: "Semana", fullLabel: "Semana", icon: "calendar_view_week" },
+    { id: "quincena", label: "15 Días", fullLabel: "15 Días", icon: "date_range" },
+    { id: "mes", label: "Mes", fullLabel: "Mes", icon: "calendar_month" },
+    { id: "lista", label: "Lista", fullLabel: "Lista", icon: "format_list_bulleted" },
   ];
 
   return (
@@ -144,14 +144,15 @@ export function AgendaHeader({
               <button
                 key={tab.id}
                 onClick={() => onViewModeChange(tab.id)}
-                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   isActive
                     ? "bg-[#d4a24c] text-[#432c00] font-semibold shadow-md shadow-[#d4a24c]/20"
                     : "text-[#9c8f7e] hover:text-[#e5e1e4] hover:bg-[#201f21]"
                 }`}
               >
-                <span className="material-symbols-outlined text-[18px]">{tab.icon}</span>
-                <span>{tab.label}</span>
+                <span className="material-symbols-outlined text-[17px] sm:text-[18px]">{tab.icon}</span>
+                <span className="sm:hidden">{tab.label}</span>
+                <span className="hidden sm:inline">{tab.fullLabel}</span>
               </button>
             );
           })}

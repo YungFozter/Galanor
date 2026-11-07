@@ -119,15 +119,20 @@ export function AgendaListView({
                       <span className="font-semibold text-[#e5e1e4] group-hover:text-[#f3be65] transition-colors">
                         {apt.clientName}
                       </span>
-                      {apt.origin === "walkin" || apt.clientPhone === "N/A" ? (
-                        <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] border border-[#f3be65]/30">
+                      {apt.origin === "walkin" ? (
+                        <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#f59e0b]/15 text-[#fbbf24] border border-[#f59e0b]/30">
                           <span className="material-symbols-outlined text-[11px]">bolt</span>
-                          <span>Walk-in</span>
+                          <span>Presencial</span>
+                        </span>
+                      ) : apt.origin === "phone" ? (
+                        <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30">
+                          <span className="material-symbols-outlined text-[11px]">call</span>
+                          <span>Llamada</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30">
+                        <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#0284c7]/15 text-[#38bdf8] border border-[#0284c7]/30">
                           <span className="material-symbols-outlined text-[11px]">language</span>
-                          <span>Web</span>
+                          <span>Cita Web</span>
                         </span>
                       )}
                     </div>
