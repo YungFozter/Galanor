@@ -85,8 +85,21 @@ export function AgendaListView({
 
                   {/* Client */}
                   <td className="py-3.5 px-4">
-                    <div className="font-semibold text-[#e5e1e4] group-hover:text-[#f3be65] transition-colors">
-                      {apt.clientName}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-semibold text-[#e5e1e4] group-hover:text-[#f3be65] transition-colors">
+                        {apt.clientName}
+                      </span>
+                      {apt.origin === "walkin" || apt.clientPhone === "N/A" ? (
+                        <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] border border-[#f3be65]/30">
+                          <span className="material-symbols-outlined text-[11px]">bolt</span>
+                          <span>Walk-in</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30">
+                          <span className="material-symbols-outlined text-[11px]">language</span>
+                          <span>Web</span>
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 text-xs text-[#9c8f7e] mt-0.5">
                       <span>{apt.clientPhone}</span>

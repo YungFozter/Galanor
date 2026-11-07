@@ -204,6 +204,7 @@ function NewAttentionFormInner({
       time: activeTab === "walkin" ? getNowFormatted() : time,
       price: Number(price) || 0,
       status: activeTab === "walkin" ? status : status || "confirmed",
+      origin: isEditing && editingAppointment?.origin ? editingAppointment.origin : activeTab === "walkin" ? "walkin" : "web",
       notes: notes.trim() || undefined,
     };
 

@@ -115,6 +115,7 @@ export const INITIAL_APPOINTMENTS: Appointment[] = [
     time: "10:00",
     price: 95,
     status: "confirmed",
+    origin: "web",
     notes: "Cliente prefiere café espresso antes de iniciar.",
   },
   {
@@ -131,6 +132,7 @@ export const INITIAL_APPOINTMENTS: Appointment[] = [
     time: "11:00",
     price: 60,
     status: "confirmed",
+    origin: "web",
     notes: "Fade bajo con tijera arriba.",
   },
   {
@@ -146,6 +148,7 @@ export const INITIAL_APPOINTMENTS: Appointment[] = [
     time: "12:15",
     price: 45,
     status: "pending",
+    origin: "walkin",
     notes: "Piel sensible, toalla tibia moderada.",
   },
   {
@@ -161,6 +164,7 @@ export const INITIAL_APPOINTMENTS: Appointment[] = [
     time: "14:00",
     price: 50,
     status: "confirmed",
+    origin: "web",
     notes: "Cliente nuevo recomendado por Lucas.",
   },
   {
@@ -176,6 +180,7 @@ export const INITIAL_APPOINTMENTS: Appointment[] = [
     time: "16:00",
     price: 60,
     status: "completed",
+    origin: "walkin",
     notes: "Pago con QR confirmado.",
   },
   {
@@ -191,6 +196,7 @@ export const INITIAL_APPOINTMENTS: Appointment[] = [
     time: "17:30",
     price: 55,
     status: "confirmed",
+    origin: "web",
   },
   // Tomorrow's appointments (Mañana)
   {

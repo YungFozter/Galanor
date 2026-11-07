@@ -68,6 +68,8 @@ export type AppointmentStatus =
   | "cancelled"
   | "pending";
 
+export type AppointmentOrigin = "walkin" | "web" | "phone";
+
 export interface Appointment {
   id: string;
   tenantId?: string;
@@ -82,6 +84,7 @@ export interface Appointment {
   time: string;
   price: number;
   status: AppointmentStatus;
+  origin?: AppointmentOrigin;
   notes?: string;
 }
 

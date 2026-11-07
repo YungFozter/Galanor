@@ -161,6 +161,7 @@ export async function POST(request: Request) {
         time,
         price: Number(price) || 0,
         status: status || "confirmed",
+        origin: body.origin || (clientPhone === "N/A" ? "walkin" : "web"),
         notes: notes || undefined,
       },
     });

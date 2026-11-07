@@ -1,3 +1,6 @@
+import { AppointmentStatus, AppointmentOrigin } from "./models";
+export type { AppointmentStatus, AppointmentOrigin } from "./models";
+
 export type ServiceCategory = "all" | "haircut" | "beard" | "combo" | "treatment";
 
 export interface Service {
@@ -40,7 +43,8 @@ export interface Appointment {
   date: string;
   time: string;
   price: number;
-  status: "confirmed" | "completed" | "cancelled" | "pending";
+  status: AppointmentStatus;
+  origin?: AppointmentOrigin;
   notes?: string;
 }
 

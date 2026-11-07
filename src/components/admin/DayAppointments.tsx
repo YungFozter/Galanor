@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Appointment, Barber, Service } from "@/types/models";
+import { Appointment, Barber, Service, AppointmentOrigin } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
 import { useIsMounted } from "@/components/admin/agenda/agendaUtils";
 
@@ -50,6 +50,7 @@ export default function DayAppointments({
   const [editTime, setEditTime] = useState("10:00");
   const [editPrice, setEditPrice] = useState<number>(0);
   const [editStatus, setEditStatus] = useState<Appointment["status"]>("confirmed");
+  const [editOrigin, setEditOrigin] = useState<AppointmentOrigin>("web");
   const [editNotes, setEditNotes] = useState("");
 
   // Lock background scroll when quick edit modal is open (both PC and mobile)
@@ -216,6 +217,7 @@ export default function DayAppointments({
     setEditTime(apt.time || "10:00");
     setEditPrice(Number(apt.price) || 0);
     setEditStatus(apt.status);
+    setEditOrigin(apt.origin || (apt.clientPhone === "N/A" || apt.clientName?.toLowerCase().includes("mostrador") ? "walkin" : "web"));
     setEditNotes(apt.notes || "");
   };
 
@@ -246,6 +248,7 @@ export default function DayAppointments({
       time: editTime,
       price: Number(editPrice) || 0,
       status: editStatus,
+      origin: editOrigin,
       notes: editNotes.trim() || undefined,
     };
 
@@ -386,6 +389,12 @@ export default function DayAppointments({
             const isCompleted = apt.status === "completed";
             const isCancelled = apt.status === "cancelled";
 
+            const isWalkin =
+              apt.origin === "walkin" ||
+              apt.clientPhone === "N/A" ||
+              apt.clientName?.toLowerCase().includes("mostrador");
+            const isPhone = apt.origin === "phone";
+
             return (
               <div
                 key={apt.id}
@@ -436,9 +445,36 @@ export default function DayAppointments({
                         <span className="font-semibold text-[#e5e1e4] text-sm sm:text-base">
                           {apt.clientName}
                         </span>
-                        {apt.clientPhone && (
+                        {apt.clientPhone && apt.clientPhone !== "N/A" && (
                           <span className="text-xs text-[#9c8f7e] font-mono hidden sm:inline">
                             ({apt.clientPhone})
+                          </span>
+                        )}
+
+                        {/* Origin Badge (Fase 4: Distintivo de Origen) */}
+                        {isWalkin ? (
+                          <span
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] border border-[#f3be65]/35 tracking-tight shadow-sm"
+                            title="Cliente presencial por orden de llegada (Walk-in)"
+                          >
+                            <span className="material-symbols-outlined text-[12px]">bolt</span>
+                            <span>Presencial</span>
+                          </span>
+                        ) : isPhone ? (
+                          <span
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#c084fc]/15 text-[#c084fc] border border-[#c084fc]/35 tracking-tight shadow-sm"
+                            title="Reserva tomada por llamada telefónica"
+                          >
+                            <span className="material-symbols-outlined text-[12px]">call</span>
+                            <span>Llamada</span>
+                          </span>
+                        ) : (
+                          <span
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/35 tracking-tight shadow-sm"
+                            title="Cita agendada previamente por la web"
+                          >
+                            <span className="material-symbols-outlined text-[12px]">language</span>
+                            <span>Cita Web</span>
                           </span>
                         )}
                       </div>
@@ -840,8 +876,8 @@ export default function DayAppointments({
                 </div>
               </div>
 
-              {/* Row 3: Time, Price, Status */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Row 3: Time, Price, Status, Origin */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
                     Hora del Turno
@@ -886,6 +922,21 @@ export default function DayAppointments({
                     <option value="in_progress">✂️ En Atención (En Silla)</option>
                     <option value="completed">✓ Atendida / Cobrada</option>
                     <option value="cancelled">✕ Cancelada</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#d3c4b2] mb-1">
+                    Canal / Origen
+                  </label>
+                  <select
+                    value={editOrigin}
+                    onChange={(e) => setEditOrigin(e.target.value as AppointmentOrigin)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#201f21] border border-[#4f4537]/35 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                  >
+                    <option value="web">🌐 Cita Web</option>
+                    <option value="walkin">⚡ Presencial</option>
+                    <option value="phone">📞 Llamada</option>
                   </select>
                 </div>
               </div>

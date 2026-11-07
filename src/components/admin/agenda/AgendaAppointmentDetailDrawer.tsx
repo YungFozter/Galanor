@@ -119,9 +119,22 @@ export function AgendaAppointmentDetailDrawer({
               Información del Cliente
             </span>
             <div>
-              <h4 className="text-base font-bold text-[#e5e1e4]">
-                {appointment.clientName}
-              </h4>
+              <div className="flex items-center gap-2">
+                <h4 className="text-base font-bold text-[#e5e1e4]">
+                  {appointment.clientName}
+                </h4>
+                {appointment.origin === "walkin" || appointment.clientPhone === "N/A" ? (
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] border border-[#f3be65]/30">
+                    <span className="material-symbols-outlined text-[12px]">bolt</span>
+                    <span>Presencial</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30">
+                    <span className="material-symbols-outlined text-[12px]">language</span>
+                    <span>Cita Web</span>
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-[#d3c4b2] mt-0.5">{appointment.clientPhone}</p>
               {appointment.clientEmail && (
                 <p className="text-xs text-[#9c8f7e] mt-0.5">{appointment.clientEmail}</p>
