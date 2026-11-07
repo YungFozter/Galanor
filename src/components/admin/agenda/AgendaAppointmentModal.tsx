@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Appointment, Barber, Service } from "@/types/models";
+import { Appointment, AppointmentOrigin, Barber, Service } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
 import { AGENDA_TIME_SLOTS, formatDateISO, useIsMounted } from "./agendaUtils";
 
@@ -73,6 +73,9 @@ function AgendaAppointmentFormInner({
   const [status, setStatus] = useState<Appointment["status"]>(
     editingAppointment?.status || "confirmed"
   );
+  const [origin, setOrigin] = useState<AppointmentOrigin>(
+    editingAppointment?.origin || (isEditing ? "web" : "walkin")
+  );
   const [notes, setNotes] = useState(editingAppointment?.notes || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -111,6 +114,7 @@ function AgendaAppointmentFormInner({
       time,
       price: Number(price) || 0,
       status,
+      origin,
       notes: notes.trim() || undefined,
     };
 
@@ -195,6 +199,51 @@ function AgendaAppointmentFormInner({
               onChange={(e) => setClientEmail(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all"
             />
+          </div>
+        </div>
+
+        {/* Canal de Origen */}
+        <div>
+          <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+            Canal de Origen del Turno
+          </label>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => setOrigin("walkin")}
+              className={`py-2 px-2.5 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                origin === "walkin"
+                  ? "bg-[#f59e0b]/20 text-[#fbbf24] border-[#f59e0b]/50 shadow-sm"
+                  : "bg-[#131315] text-[#9c8f7e] border-[#4f4537]/30 hover:text-[#e5e1e4]"
+              }`}
+            >
+              <span>⚡</span>
+              <span>Presencial</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrigin("phone")}
+              className={`py-2 px-2.5 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                origin === "phone"
+                  ? "bg-[#38bdf8]/20 text-[#38bdf8] border-[#38bdf8]/50 shadow-sm"
+                  : "bg-[#131315] text-[#9c8f7e] border-[#4f4537]/30 hover:text-[#e5e1e4]"
+              }`}
+            >
+              <span>📞</span>
+              <span>Llamada</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrigin("web")}
+              className={`py-2 px-2.5 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                origin === "web"
+                  ? "bg-[#0284c7]/20 text-[#38bdf8] border-[#0284c7]/50 shadow-sm"
+                  : "bg-[#131315] text-[#9c8f7e] border-[#4f4537]/30 hover:text-[#e5e1e4]"
+              }`}
+            >
+              <span>🌐</span>
+              <span>Cita Web</span>
+            </button>
           </div>
         </div>
 
@@ -288,37 +337,35 @@ function AgendaAppointmentFormInner({
           </div>
         </div>
 
-        {/* Status Selection (only for editing or manual override) */}
-        {isEditing && (
-          <div>
-            <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
-              Estado de la Cita
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {(
-                [
-                  { id: "confirmed", label: "Confirmada" },
-                  { id: "in_progress", label: "En Silla" },
-                  { id: "completed", label: "Atendida" },
-                  { id: "cancelled", label: "Cancelada" },
-                ] as const
-              ).map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => setStatus(st.id)}
-                  className={`py-2 px-1 rounded-xl text-xs font-semibold border transition-all text-center ${
-                    status === st.id
-                      ? "bg-[#f3be65] text-[#432c00] border-[#f3be65] shadow-md shadow-[#f3be65]/20"
-                      : "bg-[#131315] text-[#9c8f7e] border-[#4f4537]/30 hover:text-[#e5e1e4]"
-                  }`}
-                >
-                  {st.label}
-                </button>
-              ))}
-            </div>
+        {/* Status Selection */}
+        <div>
+          <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
+            Estado del Turno
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {(
+              [
+                { id: "confirmed", label: "En Espera" },
+                { id: "in_progress", label: "En Silla" },
+                { id: "completed", label: "Atendido" },
+                { id: "cancelled", label: "Cancelado" },
+              ] as const
+            ).map((st) => (
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => setStatus(st.id)}
+                className={`py-2 px-1 rounded-xl text-xs font-semibold border transition-all text-center cursor-pointer ${
+                  status === st.id
+                    ? "bg-[#f3be65] text-[#432c00] border-[#f3be65] shadow-md shadow-[#f3be65]/20 font-bold"
+                    : "bg-[#131315] text-[#9c8f7e] border-[#4f4537]/30 hover:text-[#e5e1e4]"
+                }`}
+              >
+                {st.label}
+              </button>
+            ))}
           </div>
-        )}
+        </div>
 
         {/* Notes */}
         <div>

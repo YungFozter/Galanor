@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Appointment, Barber } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
-import { getStatusStyle, useIsMounted } from "./agendaUtils";
+import { getStatusStyle, useIsMounted, getAppointmentDelay } from "./agendaUtils";
 
 interface AgendaAppointmentDetailDrawerProps {
   appointment: Appointment | null;
@@ -48,9 +48,28 @@ export function AgendaAppointmentDetailDrawer({
   const style = getStatusStyle(appointment.status);
   const barber = barbers.find((b) => b.id === appointment.barberId);
 
+  // Fase 5: Detector de retraso
+  const delayInfo = getAppointmentDelay(
+    appointment.time,
+    appointment.date,
+    appointment.status,
+    isMounted
+  );
+
+  // Fase 3: Smart WhatsApp logic (ocultar en atendidas, canceladas o en atencion)
   const cleanPhone = (appointment.clientPhone || "").replace(/\D/g, "");
-  const waMessage = `Hola ${appointment.clientName}, te escribimos desde Galanor Barber Studio para confirmar los detalles de tu cita el día ${appointment.date} a las ${appointment.time} (${appointment.serviceName || "Corte de Autor"}). ¡Te esperamos!`;
-  const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMessage)}` : null;
+  let waLink: string | null = null;
+  if (
+    appointment.status !== "completed" &&
+    appointment.status !== "cancelled" &&
+    appointment.status !== "in_progress" &&
+    cleanPhone
+  ) {
+    const waMessage = delayInfo.isDelayed
+      ? `Hola ${appointment.clientName}, te escribimos de Galanor Barber Studio respecto a tu cita de hoy a las ${appointment.time} (${appointment.serviceName || "Servicio"}). ¿Todo en orden con tu llegada? ¡Te estamos esperando!`
+      : `Hola ${appointment.clientName}, te escribimos desde Galanor Barber Studio para confirmar los detalles de tu cita el día ${appointment.date} a las ${appointment.time} (${appointment.serviceName || "Corte de Autor"}). ¡Te esperamos!`;
+    waLink = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMessage)}`;
+  }
   const telLink = cleanPhone ? `tel:+${cleanPhone}` : null;
 
   return createPortal(
@@ -97,19 +116,40 @@ export function AgendaAppointmentDetailDrawer({
           <div className="p-4 rounded-2xl bg-[#201f21] border border-[#4f4537]/25 flex items-center justify-between">
             <div>
               <span className="text-[11px] text-[#9c8f7e] block">Horario Agendado</span>
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="font-mono text-base font-bold text-[#f3be65]">
+              <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                <span
+                  className={`font-mono text-base font-bold ${
+                    delayInfo.isDelayed ? "text-[#f87171]" : "text-[#f3be65]"
+                  }`}
+                >
                   {appointment.time} hrs
                 </span>
                 <span className="text-xs text-[#e5e1e4]">({appointment.date})</span>
+                {delayInfo.isDelayed && (
+                  <span
+                    className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#ef4444]/20 text-[#f87171] border border-[#ef4444]/40 animate-pulse"
+                    title={`Retraso acumulado de ${delayInfo.label}`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#ef4444] animate-ping" />
+                    <span>Atrasado ({delayInfo.label})</span>
+                  </span>
+                )}
               </div>
             </div>
 
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${style.bg} ${style.text} ${style.border}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                delayInfo.isDelayed
+                  ? "bg-[#ef4444]/20 text-[#f87171] border-[#ef4444]/45"
+                  : `${style.bg} ${style.text} ${style.border}`
+              }`}
             >
-              <span className={`w-2 h-2 rounded-full ${style.dot}`} />
-              <span>{style.label}</span>
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  delayInfo.isDelayed ? "bg-[#ef4444] animate-ping" : style.dot
+                }`}
+              />
+              <span>{delayInfo.isDelayed ? `Demorado (${delayInfo.label})` : style.label}</span>
             </span>
           </div>
 
@@ -119,17 +159,22 @@ export function AgendaAppointmentDetailDrawer({
               Información del Cliente
             </span>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h4 className="text-base font-bold text-[#e5e1e4]">
                   {appointment.clientName}
                 </h4>
                 {appointment.origin === "walkin" || appointment.clientPhone === "N/A" ? (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] border border-[#f3be65]/30">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] border border-[#f3be65]/35 shadow-sm">
                     <span className="material-symbols-outlined text-[12px]">bolt</span>
                     <span>Presencial</span>
                   </span>
+                ) : appointment.origin === "phone" ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#c084fc]/15 text-[#c084fc] border border-[#c084fc]/35 shadow-sm">
+                    <span className="material-symbols-outlined text-[12px]">call</span>
+                    <span>Llamada</span>
+                  </span>
                 ) : (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/35 shadow-sm">
                     <span className="material-symbols-outlined text-[12px]">language</span>
                     <span>Cita Web</span>
                   </span>
@@ -223,48 +268,81 @@ export function AgendaAppointmentDetailDrawer({
             </div>
           )}
 
-          {/* Status Transitions */}
+          {/* Status Transitions (Ciclo Operativo de Salón) */}
           <div className="space-y-2 pt-1">
             <span className="text-[11px] uppercase tracking-wider text-[#9c8f7e] font-semibold block">
-              Cambiar Estado
+              Cambiar Estado Operativo
             </span>
             <div className="grid grid-cols-2 gap-2">
+              {/* Si está por atender o pendiente: Botón primario para sentar en silla */}
+              {(appointment.status === "confirmed" || appointment.status === "pending") && (
+                <button
+                  onClick={() => {
+                    onUpdateStatus(appointment.id, "in_progress");
+                    onClose();
+                  }}
+                  className="py-2.5 px-3 rounded-xl bg-[#f3be65]/20 hover:bg-[#f3be65]/30 border border-[#f3be65]/40 text-[#f3be65] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                  title="Sentar cliente en la silla del barbero para iniciar atención"
+                >
+                  <span className="material-symbols-outlined text-[18px]">play_arrow</span>
+                  <span>Iniciar Atención</span>
+                </button>
+              )}
+
+              {/* Si está en atención o pendiente: Botón de Cobrar / Finalizar */}
               {appointment.status !== "completed" && (
                 <button
                   onClick={() => {
                     onUpdateStatus(appointment.id, "completed");
                     onClose();
                   }}
-                  className="py-2.5 px-3 rounded-xl bg-[#22c55e]/15 hover:bg-[#22c55e]/25 border border-[#22c55e]/30 text-[#22c55e] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+                  className="py-2.5 px-3 rounded-xl bg-[#22c55e]/15 hover:bg-[#22c55e]/25 border border-[#22c55e]/30 text-[#22c55e] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  title="Completar servicio, liberar silla y registrar cobro en caja"
                 >
-                  <span className="material-symbols-outlined text-[18px]">check_circle</span>
-                  <span>Marcar Atendida</span>
+                  <span className="material-symbols-outlined text-[18px]">payments</span>
+                  <span>Cobrar / Finalizar</span>
                 </button>
               )}
 
-              {appointment.status !== "confirmed" && (
+              {/* Si está en atención o completada: Permitir volver a espera */}
+              {(appointment.status === "in_progress" || appointment.status === "completed") && (
                 <button
                   onClick={() => {
                     onUpdateStatus(appointment.id, "confirmed");
                     onClose();
                   }}
-                  className="py-2.5 px-3 rounded-xl bg-[#f3be65]/15 hover:bg-[#f3be65]/25 border border-[#f3be65]/30 text-[#f3be65] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+                  className="py-2.5 px-3 rounded-xl bg-[#f59e0b]/15 hover:bg-[#f59e0b]/25 border border-[#f59e0b]/30 text-[#f59e0b] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[18px]">verified</span>
-                  <span>Confirmar</span>
+                  <span className="material-symbols-outlined text-[18px]">schedule</span>
+                  <span>Volver a Espera</span>
                 </button>
               )}
 
+              {/* Cancelar turno si no está cancelado */}
               {appointment.status !== "cancelled" && (
                 <button
                   onClick={() => {
                     onUpdateStatus(appointment.id, "cancelled");
                     onClose();
                   }}
-                  className="py-2.5 px-3 rounded-xl bg-[#ef4444]/15 hover:bg-[#ef4444]/25 border border-[#ef4444]/30 text-[#f87171] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+                  className="py-2.5 px-3 rounded-xl bg-[#ef4444]/15 hover:bg-[#ef4444]/25 border border-[#ef4444]/30 text-[#f87171] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[18px]">cancel</span>
-                  <span>Cancelar Cita</span>
+                  <span className="material-symbols-outlined text-[18px]">close</span>
+                  <span>Cancelar Turno</span>
+                </button>
+              )}
+
+              {/* Reactivar turno si está cancelado */}
+              {appointment.status === "cancelled" && (
+                <button
+                  onClick={() => {
+                    onUpdateStatus(appointment.id, "confirmed");
+                    onClose();
+                  }}
+                  className="py-2.5 px-3 rounded-xl bg-[#38bdf8]/15 hover:bg-[#38bdf8]/25 border border-[#38bdf8]/30 text-[#38bdf8] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[18px]">replay</span>
+                  <span>Reactivar Turno</span>
                 </button>
               )}
             </div>
