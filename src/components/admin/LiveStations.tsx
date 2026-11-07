@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Barber, Appointment } from "@/types/models";
+import { useIsMounted } from "@/components/admin/agenda/agendaUtils";
 
 export type StationStatus = "available" | "busy" | "off_duty" | "absent";
 
@@ -108,6 +109,8 @@ export default function LiveStations({
     off_duty: true,
   });
 
+  const isMounted = useIsMounted();
+
   const toggleSectionCollapse = (groupId: string) => {
     setCollapsedSections((prev) => ({
       ...prev,
@@ -125,15 +128,18 @@ export default function LiveStations({
     );
 
     // If not explicitly marked in_progress, check if a scheduled appointment is ongoing right now (+- 20m)
+    let timeAlignedApt: Appointment | undefined = undefined;
     const now = new Date();
-    const currentMins = now.getHours() * 60 + now.getMinutes();
-    const timeAlignedApt = appointments.find((a) => {
-      if (a.barberId !== barber.id) return false;
-      if (a.status !== "confirmed" && a.status !== "pending") return false;
-      const [h, m] = (a.time || "00:00").split(":").map(Number);
-      const slotMins = (h || 0) * 60 + (m || 0);
-      return Math.abs(slotMins - currentMins) <= 20;
-    });
+    if (isMounted) {
+      const currentMins = now.getHours() * 60 + now.getMinutes();
+      timeAlignedApt = appointments.find((a) => {
+        if (a.barberId !== barber.id) return false;
+        if (a.status !== "confirmed" && a.status !== "pending") return false;
+        const [h, m] = (a.time || "00:00").split(":").map(Number);
+        const slotMins = (h || 0) * 60 + (m || 0);
+        return Math.abs(slotMins - currentMins) <= 20;
+      });
+    }
 
     const activeApt = inProgressApt || timeAlignedApt;
 

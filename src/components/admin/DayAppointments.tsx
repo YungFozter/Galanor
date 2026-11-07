@@ -149,16 +149,16 @@ export default function DayAppointments({
     return true;
   });
 
-  // Identify current or next upcoming appointment
-  const now = new Date();
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
+  // Identify current or next upcoming appointment (hydration safe)
   let activeOrNextAppointmentId: string | null = null;
   // If there is any client currently in progress, highlight that one first
   const inProgressApt = appointments.find((a) => a.status === "in_progress");
   if (inProgressApt) {
     activeOrNextAppointmentId = inProgressApt.id;
-  } else {
+  } else if (isMounted) {
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
     const pendingAppointments = appointments
       .filter((a) => a.status === "confirmed" || a.status === "pending")
       .map((a) => {
@@ -276,7 +276,7 @@ export default function DayAppointments({
               Turnos del Día ({appointments.length})
             </h3>
           </div>
-          <p className="text-xs text-[#9c8f7e] mt-0.5">
+          <p className="text-xs text-[#9c8f7e] mt-0.5" suppressHydrationWarning>
             Control de turnos, orden de llegada y clientes en espera hoy
           </p>
         </div>
