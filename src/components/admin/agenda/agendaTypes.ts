@@ -5,6 +5,7 @@ export type AgendaViewMode = "hoy" | "cronograma" | "semana" | "quincena" | "mes
 export interface AgendaFilterState {
   barberId: string;
   status: string;
+  origin?: string;
   searchTerm: string;
 }
 

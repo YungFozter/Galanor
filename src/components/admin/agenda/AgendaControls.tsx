@@ -31,12 +31,14 @@ export function AgendaControls({
   const isFilterActive =
     filters.searchTerm !== "" ||
     filters.barberId !== "all" ||
-    filters.status !== "all";
+    filters.status !== "all" ||
+    (Boolean(filters.origin) && filters.origin !== "all");
 
   const handleClearFilters = () => {
     onFiltersChange({
       barberId: "all",
       status: "all",
+      origin: "all",
       searchTerm: "",
     });
   };
@@ -57,13 +59,13 @@ export function AgendaControls({
   return (
     <div className="p-4 rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 space-y-4 shadow-sm">
       {/* Top Row: Date Navigation & Fast Jump */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#4f4537]/20">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#4f4537]/20">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap">
           {/* Previous Button */}
           <button
             onClick={() => onNavigate(-1)}
             aria-label="Período anterior"
-            className="w-9 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] active:scale-95 border border-[#4f4537]/30 text-[#e5e1e4] flex items-center justify-center transition-all"
+            className="w-9 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] active:scale-95 border border-[#4f4537]/30 text-[#e5e1e4] flex items-center justify-center transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined text-[20px]">chevron_left</span>
           </button>
@@ -71,7 +73,7 @@ export function AgendaControls({
           {/* Hoy Button */}
           <button
             onClick={onJumpToday}
-            className="px-3.5 h-9 rounded-xl bg-[#201f21] hover:bg-[#f3be65]/10 hover:text-[#f3be65] active:scale-95 border border-[#4f4537]/30 text-xs font-semibold text-[#e5e1e4] flex items-center gap-1.5 transition-all"
+            className="px-3 h-9 rounded-xl bg-[#201f21] hover:bg-[#f3be65]/10 hover:text-[#f3be65] active:scale-95 border border-[#4f4537]/30 text-xs font-semibold text-[#e5e1e4] flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px] text-[#f3be65]">
               today
@@ -83,29 +85,31 @@ export function AgendaControls({
           <button
             onClick={() => onNavigate(1)}
             aria-label="Período siguiente"
-            className="w-9 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] active:scale-95 border border-[#4f4537]/30 text-[#e5e1e4] flex items-center justify-center transition-all"
+            className="w-9 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] active:scale-95 border border-[#4f4537]/30 text-[#e5e1e4] flex items-center justify-center transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined text-[20px]">chevron_right</span>
           </button>
 
           {/* Current Period Label */}
-          <div className="ml-2">
-            <h2 className="font-display text-base sm:text-lg font-semibold text-[#f3be65] tracking-wide">
+          <div className="ml-1 sm:ml-2">
+            <h2 className="font-display text-base sm:text-lg font-semibold text-[#f3be65] tracking-wide leading-tight">
               {dateLabel}
             </h2>
-            <span className="text-[11px] text-[#9c8f7e] block -mt-0.5 capitalize">
+            <span className="text-[11px] text-[#9c8f7e] block capitalize">
               Vista: {viewMode}
             </span>
           </div>
         </div>
 
         {/* Date Jump Native Input */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
-          <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#201f21] border border-[#4f4537]/30 text-xs text-[#d3c4b2] cursor-pointer hover:border-[#f3be65]/50 transition-all">
-            <span className="material-symbols-outlined text-[17px] text-[#f3be65]">
-              event
-            </span>
-            <span className="hidden sm:inline">Ir a fecha:</span>
+        <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end">
+          <label className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-3 py-1.5 rounded-xl bg-[#201f21] border border-[#4f4537]/30 text-xs text-[#d3c4b2] cursor-pointer hover:border-[#f3be65]/50 transition-all">
+            <div className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[17px] text-[#f3be65]">
+                event
+              </span>
+              <span>Ir a fecha:</span>
+            </div>
             <input
               type="date"
               value={isoValue}
@@ -117,7 +121,7 @@ export function AgendaControls({
       </div>
 
       {/* Bottom Row: Search & Filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
         {/* Search Input */}
         <div className="relative">
           <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#9c8f7e] text-[18px]">
@@ -135,7 +139,7 @@ export function AgendaControls({
           {filters.searchTerm && (
             <button
               onClick={() => onFiltersChange({ ...filters, searchTerm: "" })}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9c8f7e] hover:text-[#e5e1e4]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9c8f7e] hover:text-[#e5e1e4] cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">close</span>
             </button>
@@ -170,10 +174,26 @@ export function AgendaControls({
             className="w-full px-3 py-2 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all cursor-pointer"
           >
             <option value="all">Todos los estados</option>
-            <option value="confirmed">Confirmadas</option>
-            <option value="completed">Atendidas</option>
-            <option value="cancelled">Canceladas</option>
-            <option value="pending">Pendientes</option>
+            <option value="confirmed">⏳ En Espera (Confirmadas)</option>
+            <option value="in_progress">✂️ En Silla (En Atención)</option>
+            <option value="completed">✅ Atendidas / Cobradas</option>
+            <option value="cancelled">❌ Canceladas</option>
+          </select>
+        </div>
+
+        {/* Origin Channel Filter */}
+        <div>
+          <select
+            value={filters.origin || "all"}
+            onChange={(e) =>
+              onFiltersChange({ ...filters, origin: e.target.value })
+            }
+            className="w-full px-3 py-2 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all cursor-pointer"
+          >
+            <option value="all">Todos los canales</option>
+            <option value="walkin">⚡ Presencial (Walk-in)</option>
+            <option value="web">🌐 Cita Web</option>
+            <option value="phone">📞 Llamada Telefónica</option>
           </select>
         </div>
 
@@ -182,7 +202,7 @@ export function AgendaControls({
           {isFilterActive ? (
             <button
               onClick={handleClearFilters}
-              className="w-full h-full py-2 px-3 rounded-xl bg-[#ef4444]/10 hover:bg-[#ef4444]/20 border border-[#ef4444]/30 text-xs text-[#f87171] font-medium flex items-center justify-center gap-1.5 transition-all"
+              className="w-full py-2 px-3 rounded-xl bg-[#ef4444]/10 hover:bg-[#ef4444]/20 border border-[#ef4444]/30 text-xs text-[#f87171] font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">filter_alt_off</span>
               <span>Limpiar Filtros</span>
@@ -190,7 +210,7 @@ export function AgendaControls({
           ) : (
             <div className="text-[11px] text-[#9c8f7e] flex items-center gap-1.5 px-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
-              <span>Mostrando todos los registros del período</span>
+              <span className="truncate">Todos los registros activos</span>
             </div>
           )}
         </div>

@@ -34,6 +34,7 @@ export default function AdminAgendaPage() {
   const [filters, setFilters] = useState<AgendaFilterState>({
     barberId: "all",
     status: "all",
+    origin: "all",
     searchTerm: "",
   });
 
@@ -210,11 +211,15 @@ export default function AdminAgendaPage() {
     return appointments.filter((a) => {
       const matchBarber = filters.barberId === "all" || a.barberId === filters.barberId;
       const matchStatus = filters.status === "all" || a.status === filters.status;
+      const matchOrigin =
+        !filters.origin ||
+        filters.origin === "all" ||
+        (a.origin || "web") === filters.origin;
       const matchSearch =
         !filters.searchTerm ||
         a.clientName.toLowerCase().includes(filters.searchTerm.toLowerCase()) ||
         a.clientPhone.includes(filters.searchTerm);
-      return matchBarber && matchStatus && matchSearch;
+      return matchBarber && matchStatus && matchOrigin && matchSearch;
     });
   }, [appointments, filters]);
 
