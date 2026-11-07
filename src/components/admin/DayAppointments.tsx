@@ -33,6 +33,8 @@ export default function DayAppointments({
   onUpdateAppointment,
 }: DayAppointmentsProps) {
   const [filter, setFilter] = useState<AppointmentFilter>("all");
+  const [sortMode, setSortMode] = useState<"smart" | "time">("smart");
+  const [showFinished, setShowFinished] = useState<boolean>(true);
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
   const [menuPlacement, setMenuPlacement] = useState<Record<string, "up" | "down">>({});
   const [isUpdatingId, setIsUpdatingId] = useState<string | null>(null);
@@ -162,6 +164,49 @@ export default function DayAppointments({
     return true;
   });
 
+  // Helper to get priority score for queue prioritization (Fase 6: Priorización de la Cola Activa)
+  const getAppointmentPriority = (apt: Appointment): number => {
+    // 0: En Silla (Actualmente en atención - Máxima prioridad operativa)
+    if (apt.status === "in_progress") return 0;
+
+    // 1: Demorado (Requiere atención o contacto urgente de recepción)
+    const delay = getAppointmentDelay(apt.time, apt.date, apt.status, isMounted);
+    if (delay.isDelayed) return 1;
+
+    // 2: Próximos turnos / En espera de ser llamados
+    if (apt.status === "confirmed" || apt.status === "pending") return 2;
+
+    // 3: Atendidos / Cobrados (Historial ya concluido de la jornada)
+    if (apt.status === "completed") return 3;
+
+    // 4: Cancelados
+    return 4;
+  };
+
+  // Sorted list based on active sortMode
+  const sortedAppointments = [...filteredAppointments].sort((a, b) => {
+    if (sortMode === "smart") {
+      const pA = getAppointmentPriority(a);
+      const pB = getAppointmentPriority(b);
+      if (pA !== pB) return pA - pB;
+    }
+    // Sort by time within same priority tier or in chronological mode
+    const [hA, mA] = (a.time || "00:00").split(":").map(Number);
+    const [hB, mB] = (b.time || "00:00").split(":").map(Number);
+    return (hA * 60 + (mA || 0)) - (hB * 60 + (mB || 0));
+  });
+
+  // Active Queue vs Finished partitioning (for "Todos" smart view)
+  const activeAppointments = sortedAppointments.filter(
+    (a) => a.status === "in_progress" || a.status === "confirmed" || a.status === "pending"
+  );
+  const finishedAppointments = sortedAppointments.filter(
+    (a) => a.status === "completed" || a.status === "cancelled"
+  );
+  const finishedRevenue = finishedAppointments
+    .filter((a) => a.status === "completed")
+    .reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+
   // Identify current or next upcoming appointment (hydration safe)
   let activeOrNextAppointmentId: string | null = null;
   // If there is any client currently in progress, highlight that one first
@@ -289,6 +334,413 @@ export default function DayAppointments({
     }
   };
 
+  const renderAppointmentCard = (apt: Appointment, index: number, total: number) => {
+    const isHighlighted = apt.id === activeOrNextAppointmentId;
+    const isMenuOpen = activeMenuId === apt.id;
+    const isUpdating = isUpdatingId === apt.id;
+    const waLink = getWhatsAppLink(apt);
+    const placement =
+      menuPlacement[apt.id] || (total > 2 && index >= total - 2 ? "up" : "down");
+
+    const isInProgress = apt.status === "in_progress";
+    const isPending = apt.status === "confirmed" || apt.status === "pending";
+    const isCompleted = apt.status === "completed";
+    const isCancelled = apt.status === "cancelled";
+
+    // Fase 5: Detector Automático de Retraso (>= 15 min de retraso en citas pendientes hoy)
+    const delayInfo = getAppointmentDelay(apt.time, apt.date, apt.status, isMounted);
+    const isDelayed = delayInfo.isDelayed;
+
+    const isWalkin =
+      apt.origin === "walkin" ||
+      apt.clientPhone === "N/A" ||
+      apt.clientName?.toLowerCase().includes("mostrador");
+    const isPhone = apt.origin === "phone";
+
+    return (
+      <div
+        key={apt.id}
+        style={{ zIndex: isMenuOpen ? 50 : 1 }}
+        className={`transition-colors duration-150 relative rounded-2xl p-4 bg-[#201f21]/80 border border-[#4f4537]/35 shadow-md flex flex-col gap-3.5 sm:rounded-none sm:p-5 sm:bg-transparent sm:border-0 sm:shadow-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:bg-[#201f21]/60 last:sm:rounded-b-2xl ${
+          isInProgress
+            ? "border-l-4 border-l-[#f3be65] ring-1 ring-[#f3be65]/50 bg-gradient-to-r from-[#2c2214] via-[#201f21] to-[#201f21]"
+            : isDelayed
+            ? "border-l-4 border-l-[#ef4444] ring-1 ring-[#ef4444]/45 bg-gradient-to-r from-[#2c1313]/60 via-[#201f21] to-[#201f21]"
+            : isHighlighted && isPending
+            ? "border-l-4 border-l-[#f59e0b] ring-1 ring-[#f59e0b]/35 bg-gradient-to-r from-[#241e16] via-[#201f21] to-[#201f21]"
+            : isCompleted
+            ? "border-l-4 border-l-[#22c55e]/50 sm:border-l-0 opacity-85"
+            : isPending
+            ? "border-l-4 border-l-[#f59e0b]/50 sm:border-l-0"
+            : "border-l-4 border-l-[#ef4444]/40 sm:border-l-0 opacity-70"
+        }`}
+      >
+        {/* Upper Level: Time Badge + Client & Service Info (+ Menu button on mobile) */}
+        <div className="flex items-start sm:items-center justify-between sm:justify-start gap-3.5 w-full sm:w-auto">
+          <div className="flex items-start sm:items-center gap-3.5">
+            {/* Time Badge */}
+            <div className="flex flex-col items-center">
+              <div
+                className={`w-14 sm:w-16 text-center font-mono font-bold text-xs sm:text-sm py-1.5 sm:py-2 rounded-xl border transition-all ${
+                  isInProgress
+                    ? "text-[#f3be65] bg-[#2a2215] border-[#f3be65]/60 shadow-[0_0_12px_rgba(243,190,101,0.25)]"
+                    : isDelayed
+                    ? "text-[#f87171] bg-[#2a1414] border-[#ef4444]/50 shadow-[0_0_12px_rgba(239,68,68,0.25)]"
+                    : isHighlighted
+                    ? "text-[#f59e0b] bg-[#221c13] border-[#f59e0b]/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
+                    : "text-[#d3c4b2] bg-[#131315] border-[#4f4537]/30"
+                }`}
+              >
+                {apt.time}
+              </div>
+              {isInProgress ? (
+                <span className="text-[9px] sm:text-[10px] text-[#f3be65] font-semibold mt-1 tracking-tight uppercase flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping"></span>
+                  En Silla
+                </span>
+              ) : isDelayed ? (
+                <span className="text-[9px] sm:text-[10px] text-[#f87171] font-semibold mt-1 tracking-tight uppercase flex items-center gap-0.5 animate-pulse">
+                  <span className="material-symbols-outlined text-[11px]">schedule</span>
+                  Atrasado
+                </span>
+              ) : isHighlighted && isPending ? (
+                <span className="text-[9px] sm:text-[10px] text-[#f59e0b] font-semibold mt-1 tracking-tight uppercase">
+                  Siguiente
+                </span>
+              ) : null}
+            </div>
+
+            {/* Client and Service metadata */}
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-semibold text-[#e5e1e4] text-sm sm:text-base">
+                  {apt.clientName}
+                </span>
+                {apt.clientPhone && apt.clientPhone !== "N/A" && (
+                  <span className="text-xs text-[#9c8f7e] font-mono hidden sm:inline">
+                    ({apt.clientPhone})
+                  </span>
+                )}
+
+                {/* Origin Badge */}
+                {isWalkin ? (
+                  <span
+                    className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] border border-[#f3be65]/35 tracking-tight shadow-sm"
+                    title="Cliente presencial por orden de llegada (Walk-in)"
+                  >
+                    <span className="material-symbols-outlined text-[12px]">bolt</span>
+                    <span>Presencial</span>
+                  </span>
+                ) : isPhone ? (
+                  <span
+                    className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#c084fc]/15 text-[#c084fc] border border-[#c084fc]/35 tracking-tight shadow-sm"
+                    title="Reserva tomada por llamada telefónica"
+                  >
+                    <span className="material-symbols-outlined text-[12px]">call</span>
+                    <span>Llamada</span>
+                  </span>
+                ) : (
+                  <span
+                    className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/35 tracking-tight shadow-sm"
+                    title="Cita agendada previamente por la web"
+                  >
+                    <span className="material-symbols-outlined text-[12px]">language</span>
+                    <span>Cita Web</span>
+                  </span>
+                )}
+              </div>
+
+              <div className="text-xs text-[#9c8f7e] flex items-center gap-2 mt-0.5 sm:mt-1 flex-wrap">
+                <span className="text-[#d3c4b2] font-medium">{apt.serviceName}</span>
+                <span>•</span>
+                <span className="flex items-center gap-1 text-[#f3be65]">
+                  <span className="material-symbols-outlined text-[14px]">person</span>
+                  <span>{apt.barberName}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Quick Menu trigger */}
+          <div
+            className="sm:hidden relative"
+            data-menu-container
+            style={{ zIndex: isMenuOpen ? 60 : "auto" }}
+          >
+            <button
+              onClick={(e) => handleToggleMenu(e, apt.id, index, total)}
+              className="w-8 h-8 rounded-xl bg-[#18181a] hover:bg-[#252426] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/30 flex items-center justify-center transition-colors"
+              title="Opciones de la cita"
+            >
+              <span className="material-symbols-outlined text-[18px]">more_vert</span>
+            </button>
+
+            {/* Mobile Dropdown Menu */}
+            {isMenuOpen && (
+              <div
+                style={{ zIndex: 70 }}
+                className={`absolute right-0 w-48 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/60 shadow-[0_14px_40px_rgba(0,0,0,0.95)] py-1.5 text-xs animate-fade-in ${
+                  placement === "up" ? "bottom-full mb-1.5 origin-bottom-right" : "top-full mt-1.5 origin-top-right"
+                }`}
+              >
+                <div className="px-3 py-1 text-[10px] uppercase font-semibold text-[#9c8f7e] tracking-wider border-b border-[#4f4537]/20">
+                  Gestionar Cita
+                </div>
+
+                <button
+                  onClick={() => handleOpenEditModal(apt)}
+                  className="w-full text-left px-3 py-2 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
+                >
+                  <span className="material-symbols-outlined text-[16px]">edit</span>
+                  Editar Cita
+                </button>
+
+                {isPending && (
+                  <button
+                    onClick={() => handleStatusChange(apt.id, "in_progress")}
+                    className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">play_arrow</span>
+                    Iniciar Atención (En Silla)
+                  </button>
+                )}
+
+                {!isCompleted && (
+                  <button
+                    onClick={() => handleStatusChange(apt.id, "completed")}
+                    className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2 font-medium"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">payments</span>
+                    Cobrar / Finalizar
+                  </button>
+                )}
+
+                {(isInProgress || isCompleted) && (
+                  <button
+                    onClick={() => handleStatusChange(apt.id, "confirmed")}
+                    className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2 font-medium"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">schedule</span>
+                    Volver a Espera
+                  </button>
+                )}
+
+                {!isCancelled && (
+                  <button
+                    onClick={() => handleStatusChange(apt.id, "cancelled")}
+                    className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f87171] flex items-center gap-2 font-medium"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">close</span>
+                    Cancelar Turno
+                  </button>
+                )}
+
+                <div className="my-1 border-t border-[#4f4537]/20"></div>
+
+                <Link
+                  href={`/admin/agenda`}
+                  className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#d3c4b2] hover:text-[#e5e1e4] flex items-center gap-2 transition-colors font-medium"
+                >
+                  <span className="material-symbols-outlined text-[14px]">calendar_month</span>
+                  Ver en Calendario
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Lower Level: Price, Status Pill, and Actions */}
+        <div className="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
+          {/* Price */}
+          <span className="font-bold text-[#e5e1e4] text-base sm:text-base tracking-tight font-mono">
+            {formatPrice(apt.price)}
+          </span>
+
+          {/* Status, Primary Action and Controls */}
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-semibold border transition-all ${
+                isInProgress
+                  ? "bg-[#f3be65]/20 text-[#f3be65] border-[#f3be65]/40 shadow-[0_0_10px_rgba(243,190,101,0.25)]"
+                  : isDelayed
+                  ? "bg-[#ef4444]/20 text-[#f87171] border-[#ef4444]/45 shadow-[0_0_10px_rgba(239,68,68,0.25)]"
+                  : isPending
+                  ? "bg-[#f59e0b]/15 text-[#f59e0b] border-[#f59e0b]/30 shadow-[0_0_8px_rgba(245,158,11,0.15)]"
+                  : isCompleted
+                  ? "bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30 shadow-[0_0_8px_rgba(34,197,94,0.15)]"
+                  : "bg-[#ef4444]/15 text-[#f87171] border-[#ef4444]/30"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isInProgress
+                    ? "bg-[#f3be65] animate-ping"
+                    : isDelayed
+                    ? "bg-[#ef4444] animate-ping"
+                    : isPending
+                    ? "bg-[#f59e0b]"
+                    : isCompleted
+                    ? "bg-[#22c55e]"
+                    : "bg-[#ef4444]"
+                }`}
+              ></span>
+              <span>
+                {isInProgress
+                  ? "En Atención"
+                  : isDelayed
+                  ? `Demorado (${delayInfo.label})`
+                  : isPending
+                  ? apt.status === "confirmed"
+                    ? "Confirmada"
+                    : "En Espera"
+                  : isCompleted
+                  ? "Atendida"
+                  : "Cancelada"}
+              </span>
+            </span>
+
+            {/* Primary Action 1: ATENDER (if pending) */}
+            {isPending && (
+              <button
+                onClick={() => handleStatusChange(apt.id, "in_progress")}
+                disabled={isUpdating}
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#f3be65]/20 hover:bg-[#f3be65]/30 text-[#f3be65] border border-[#f3be65]/40 text-xs font-semibold transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 cursor-pointer shadow-sm hover:shadow-[0_0_12px_rgba(243,190,101,0.25)]"
+                title="Iniciar atención y sentar al cliente en la silla del barbero"
+              >
+                <span className="material-symbols-outlined text-[15px]">play_arrow</span>
+                <span>Atender</span>
+              </button>
+            )}
+
+            {/* Primary Action 2: COBRAR / FINALIZAR (if in progress) */}
+            {isInProgress && (
+              <button
+                onClick={() => handleStatusChange(apt.id, "completed")}
+                disabled={isUpdating}
+                className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#22c55e]/20 hover:bg-[#22c55e]/30 text-[#22c55e] border border-[#22c55e]/40 text-xs font-semibold transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 cursor-pointer shadow-sm hover:shadow-[0_0_12px_rgba(34,197,94,0.25)]"
+                title="Completar servicio, liberar silla y registrar cobro en caja"
+              >
+                <span className="material-symbols-outlined text-[15px]">payments</span>
+                <span className="hidden sm:inline">Cobrar / Finalizar</span>
+                <span className="sm:hidden">Cobrar</span>
+              </button>
+            )}
+
+            {/* WhatsApp Shortcut */}
+            {waLink && (
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
+                  isDelayed
+                    ? "bg-[#ef4444]/15 hover:bg-[#25D366]/20 text-[#f87171] hover:text-[#25D366] border border-[#ef4444]/40 hover:border-[#25D366]/40 shadow-sm"
+                    : "bg-[#201f21] hover:bg-[#25D366]/20 text-[#9c8f7e] hover:text-[#25D366] border border-[#4f4537]/25 hover:border-[#25D366]/40"
+                }`}
+                title={
+                  isDelayed
+                    ? `Contactar a ${apt.clientName} por retraso de ${delayInfo.label}`
+                    : "Enviar recordatorio por WhatsApp"
+                }
+              >
+                <span className="material-symbols-outlined text-[16px]">chat</span>
+              </a>
+            )}
+
+            {/* Desktop Quick Options Menu */}
+            <div
+              className="relative hidden sm:block"
+              data-menu-container
+              style={{ zIndex: isMenuOpen ? 60 : "auto" }}
+            >
+              <button
+                onClick={(e) => handleToggleMenu(e, apt.id, index, total)}
+                className="w-8 h-8 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/25 flex items-center justify-center transition-colors"
+                title="Más opciones del turno"
+              >
+                <span className="material-symbols-outlined text-[17px]">more_vert</span>
+              </button>
+
+              {/* Desktop Dropdown Menu */}
+              {isMenuOpen && (
+                <div
+                  style={{ zIndex: 70 }}
+                  className={`absolute right-0 w-48 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/60 shadow-[0_14px_40px_rgba(0,0,0,0.95)] py-1.5 text-xs animate-fade-in ${
+                    placement === "up" ? "bottom-full mb-1.5 origin-bottom-right" : "top-full mt-1.5 origin-top-right"
+                  }`}
+                >
+                  <div className="px-3 py-1 text-[10px] uppercase font-semibold text-[#9c8f7e] tracking-wider border-b border-[#4f4537]/20">
+                    Gestionar Cita
+                  </div>
+
+                  <button
+                    onClick={() => handleOpenEditModal(apt)}
+                    className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">edit</span>
+                    Editar Cita
+                  </button>
+
+                  {isPending && (
+                    <button
+                      onClick={() => handleStatusChange(apt.id, "in_progress")}
+                      className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
+                    >
+                      <span className="material-symbols-outlined text-[15px]">play_arrow</span>
+                      Iniciar Atención (En Silla)
+                    </button>
+                  )}
+
+                  {!isCompleted && (
+                    <button
+                      onClick={() => handleStatusChange(apt.id, "completed")}
+                      className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2 font-medium"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">payments</span>
+                      Cobrar / Finalizar
+                    </button>
+                  )}
+
+                  {(isInProgress || isCompleted) && (
+                    <button
+                      onClick={() => handleStatusChange(apt.id, "confirmed")}
+                      className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2 font-medium"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">
+                        schedule
+                      </span>
+                      Volver a Espera
+                    </button>
+                  )}
+
+                  {!isCancelled && (
+                    <button
+                      onClick={() => handleStatusChange(apt.id, "cancelled")}
+                      className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f87171] flex items-center gap-2 font-medium"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">close</span>
+                      Cancelar Turno
+                    </button>
+                  )}
+
+                  <div className="my-1 border-t border-[#4f4537]/20"></div>
+
+                  <Link
+                    href={`/admin/agenda`}
+                    className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#d3c4b2] hover:text-[#e5e1e4] flex items-center gap-2 transition-colors font-medium"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">calendar_month</span>
+                    Ver en Calendario
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 shadow-lg relative">
       {/* Header with Title and Filter Chips */}
@@ -380,6 +832,28 @@ export default function DayAppointments({
             </button>
           </div>
 
+          {/* Prioritization Mode Toggle (Fase 6: Priorización de la Cola Activa) */}
+          <button
+            onClick={() => setSortMode(sortMode === "smart" ? "time" : "smart")}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+              sortMode === "smart"
+                ? "bg-[#f3be65]/15 text-[#f3be65] border-[#f3be65]/40 hover:bg-[#f3be65]/25 shadow-sm"
+                : "bg-[#201f21] text-[#9c8f7e] border-[#4f4537]/30 hover:text-[#e5e1e4]"
+            }`}
+            title={
+              sortMode === "smart"
+                ? "Prioridad Inteligente Activa: En Silla y Demorados primero. Clic para ordenar por hora."
+                : "Orden Cronológico Activo: 09:00 a 21:00. Clic para activar Prioridad Inteligente."
+            }
+          >
+            <span className="material-symbols-outlined text-[15px]">
+              {sortMode === "smart" ? "bolt" : "schedule"}
+            </span>
+            <span className="hidden sm:inline">
+              {sortMode === "smart" ? "Cola Priorizada" : "Por Hora"}
+            </span>
+          </button>
+
           <Link
             href="/admin/agenda"
             className="text-xs text-[#f3be65] hover:text-[#ffb77b] hover:underline flex items-center gap-1 px-2.5 py-1.5 font-medium transition-colors"
@@ -391,7 +865,7 @@ export default function DayAppointments({
       </div>
 
       {/* Appointments List Body: "Card Islands" on Mobile, Tabular Rows on Desktop */}
-      {filteredAppointments.length === 0 ? (
+      {sortedAppointments.length === 0 ? (
         <div className="py-12 px-4 text-center">
           <span className="material-symbols-outlined text-[#4f4537] text-[42px] block mb-2">
             event_busy
@@ -402,428 +876,72 @@ export default function DayAppointments({
           {filter !== "all" && (
             <button
               onClick={() => setFilter("all")}
-              className="mt-3 text-xs text-[#f3be65] underline hover:text-[#ffb77b]"
+              className="mt-3 text-xs text-[#f3be65] underline hover:text-[#ffb77b] cursor-pointer"
             >
               Ver todos los turnos del día
             </button>
           )}
         </div>
+      ) : filter === "all" && sortMode === "smart" ? (
+        <div className="p-3.5 sm:p-0 space-y-3 sm:space-y-0 sm:divide-y sm:divide-[#4f4537]/20">
+          {/* Active Queue (En Silla, Demorados, En Espera / Por Atender) */}
+          {activeAppointments.length === 0 ? (
+            <div className="py-5 px-4 text-center bg-[#22c55e]/5 border-b border-[#4f4537]/20">
+              <div className="flex items-center justify-center gap-2 text-xs text-[#22c55e] font-medium">
+                <span className="material-symbols-outlined text-[18px]">task_alt</span>
+                <span>Toda la cola activa de hoy ha sido atendida. Turnos finalizados abajo.</span>
+              </div>
+            </div>
+          ) : (
+            activeAppointments.map((apt, index) =>
+              renderAppointmentCard(apt, index, activeAppointments.length)
+            )
+          )}
+
+          {/* Finished Appointments (Atendidos & Cancelados) with Divider & Collapsible */}
+          {finishedAppointments.length > 0 && (
+            <div>
+              <div className="py-2.5 px-4 sm:px-5 bg-[#171719]/90 border-t border-b border-[#4f4537]/25 flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[16px] text-[#22c55e]">
+                    check_circle
+                  </span>
+                  <span className="font-semibold uppercase tracking-wider text-[11px] text-[#d3c4b2]">
+                    Turnos Finalizados Hoy ({finishedAppointments.length})
+                  </span>
+                  {finishedRevenue > 0 && (
+                    <span className="text-[11px] text-[#9c8f7e] font-mono hidden sm:inline">
+                      • {formatPrice(finishedRevenue)} cobrados
+                    </span>
+                  )}
+                </div>
+                <button
+                  onClick={() => setShowFinished(!showFinished)}
+                  className="flex items-center gap-1 text-[11px] text-[#f3be65] hover:text-[#ffb77b] transition-colors cursor-pointer"
+                  title={showFinished ? "Ocultar turnos finalizados" : "Mostrar turnos finalizados"}
+                >
+                  <span>{showFinished ? "Ocultar" : "Mostrar"}</span>
+                  <span className="material-symbols-outlined text-[16px]">
+                    {showFinished ? "expand_less" : "expand_more"}
+                  </span>
+                </button>
+              </div>
+
+              {showFinished && (
+                <div className="space-y-3 sm:space-y-0 sm:divide-y sm:divide-[#4f4537]/20">
+                  {finishedAppointments.map((apt, index) =>
+                    renderAppointmentCard(apt, index, finishedAppointments.length)
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       ) : (
         <div className="p-3.5 sm:p-0 space-y-3 sm:space-y-0 sm:divide-y sm:divide-[#4f4537]/20">
-          {filteredAppointments.map((apt, index) => {
-            const isHighlighted = apt.id === activeOrNextAppointmentId;
-            const isMenuOpen = activeMenuId === apt.id;
-            const isUpdating = isUpdatingId === apt.id;
-            const waLink = getWhatsAppLink(apt);
-            const placement = menuPlacement[apt.id] || (filteredAppointments.length > 2 && index >= filteredAppointments.length - 2 ? "up" : "down");
-
-            const isInProgress = apt.status === "in_progress";
-            const isPending = apt.status === "confirmed" || apt.status === "pending";
-            const isCompleted = apt.status === "completed";
-            const isCancelled = apt.status === "cancelled";
-
-            // Fase 5: Detector Automático de Retraso (>= 15 min de retraso en citas pendientes hoy)
-            const delayInfo = getAppointmentDelay(apt.time, apt.date, apt.status, isMounted);
-            const isDelayed = delayInfo.isDelayed;
-
-            const isWalkin =
-              apt.origin === "walkin" ||
-              apt.clientPhone === "N/A" ||
-              apt.clientName?.toLowerCase().includes("mostrador");
-            const isPhone = apt.origin === "phone";
-
-            return (
-              <div
-                key={apt.id}
-                style={{ zIndex: isMenuOpen ? 50 : 1 }}
-                className={`transition-colors duration-150 relative rounded-2xl p-4 bg-[#201f21]/80 border border-[#4f4537]/35 shadow-md flex flex-col gap-3.5 sm:rounded-none sm:p-5 sm:bg-transparent sm:border-0 sm:shadow-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:bg-[#201f21]/60 last:sm:rounded-b-2xl ${
-                  isInProgress
-                    ? "border-l-4 border-l-[#f3be65] ring-1 ring-[#f3be65]/50 bg-gradient-to-r from-[#2c2214] via-[#201f21] to-[#201f21]"
-                    : isDelayed
-                    ? "border-l-4 border-l-[#ef4444] ring-1 ring-[#ef4444]/45 bg-gradient-to-r from-[#2c1313]/60 via-[#201f21] to-[#201f21]"
-                    : isHighlighted && isPending
-                    ? "border-l-4 border-l-[#f59e0b] ring-1 ring-[#f59e0b]/35 bg-gradient-to-r from-[#241e16] via-[#201f21] to-[#201f21]"
-                    : isCompleted
-                    ? "border-l-4 border-l-[#22c55e]/50 sm:border-l-0"
-                    : isPending
-                    ? "border-l-4 border-l-[#f59e0b]/50 sm:border-l-0"
-                    : "border-l-4 border-l-[#ef4444]/40 sm:border-l-0 opacity-75"
-                }`}
-              >
-                {/* Upper Level: Time Badge + Client & Service Info (+ Menu button on mobile) */}
-                <div className="flex items-start sm:items-center justify-between sm:justify-start gap-3.5 w-full sm:w-auto">
-                  <div className="flex items-start sm:items-center gap-3.5">
-                    {/* Time Badge */}
-                    <div className="flex flex-col items-center">
-                      <div
-                        className={`w-14 sm:w-16 text-center font-mono font-bold text-xs sm:text-sm py-1.5 sm:py-2 rounded-xl border transition-all ${
-                          isInProgress
-                            ? "text-[#f3be65] bg-[#2a2215] border-[#f3be65]/60 shadow-[0_0_12px_rgba(243,190,101,0.25)]"
-                            : isDelayed
-                            ? "text-[#f87171] bg-[#2a1414] border-[#ef4444]/50 shadow-[0_0_12px_rgba(239,68,68,0.25)]"
-                            : isHighlighted
-                            ? "text-[#f59e0b] bg-[#221c13] border-[#f59e0b]/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
-                            : "text-[#d3c4b2] bg-[#131315] border-[#4f4537]/30"
-                        }`}
-                      >
-                        {apt.time}
-                      </div>
-                      {isInProgress ? (
-                        <span className="text-[9px] sm:text-[10px] text-[#f3be65] font-semibold mt-1 tracking-tight uppercase flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping"></span>
-                          En Silla
-                        </span>
-                      ) : isDelayed ? (
-                        <span className="text-[9px] sm:text-[10px] text-[#f87171] font-semibold mt-1 tracking-tight uppercase flex items-center gap-0.5 animate-pulse">
-                          <span className="material-symbols-outlined text-[11px]">schedule</span>
-                          Atrasado
-                        </span>
-                      ) : isHighlighted && isPending ? (
-                        <span className="text-[9px] sm:text-[10px] text-[#f59e0b] font-semibold mt-1 tracking-tight uppercase">
-                          Siguiente
-                        </span>
-                      ) : null}
-                    </div>
-
-                    {/* Client and Service metadata */}
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-[#e5e1e4] text-sm sm:text-base">
-                          {apt.clientName}
-                        </span>
-                        {apt.clientPhone && apt.clientPhone !== "N/A" && (
-                          <span className="text-xs text-[#9c8f7e] font-mono hidden sm:inline">
-                            ({apt.clientPhone})
-                          </span>
-                        )}
-
-                        {/* Origin Badge (Fase 4: Distintivo de Origen) */}
-                        {isWalkin ? (
-                          <span
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] border border-[#f3be65]/35 tracking-tight shadow-sm"
-                            title="Cliente presencial por orden de llegada (Walk-in)"
-                          >
-                            <span className="material-symbols-outlined text-[12px]">bolt</span>
-                            <span>Presencial</span>
-                          </span>
-                        ) : isPhone ? (
-                          <span
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#c084fc]/15 text-[#c084fc] border border-[#c084fc]/35 tracking-tight shadow-sm"
-                            title="Reserva tomada por llamada telefónica"
-                          >
-                            <span className="material-symbols-outlined text-[12px]">call</span>
-                            <span>Llamada</span>
-                          </span>
-                        ) : (
-                          <span
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/35 tracking-tight shadow-sm"
-                            title="Cita agendada previamente por la web"
-                          >
-                            <span className="material-symbols-outlined text-[12px]">language</span>
-                            <span>Cita Web</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="text-xs text-[#9c8f7e] flex items-center gap-2 mt-0.5 sm:mt-1 flex-wrap">
-                        <span className="text-[#d3c4b2] font-medium">{apt.serviceName}</span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1 text-[#f3be65]">
-                          <span className="material-symbols-outlined text-[14px]">person</span>
-                          <span>{apt.barberName}</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Mobile Quick Menu trigger (positioned at top right of the card island) */}
-                  <div
-                    className="sm:hidden relative"
-                    data-menu-container
-                    style={{ zIndex: isMenuOpen ? 60 : "auto" }}
-                  >
-                    <button
-                      onClick={(e) => handleToggleMenu(e, apt.id, index, filteredAppointments.length)}
-                      className="w-8 h-8 rounded-xl bg-[#18181a] hover:bg-[#252426] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/30 flex items-center justify-center transition-colors"
-                      title="Opciones de la cita"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">more_vert</span>
-                    </button>
-
-                    {/* Mobile Dropdown Menu */}
-                    {isMenuOpen && (
-                      <div
-                        style={{ zIndex: 70 }}
-                        className={`absolute right-0 w-48 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/60 shadow-[0_14px_40px_rgba(0,0,0,0.95)] py-1.5 text-xs animate-fade-in ${
-                          placement === "up" ? "bottom-full mb-1.5 origin-bottom-right" : "top-full mt-1.5 origin-top-right"
-                        }`}
-                      >
-                        <div className="px-3 py-1 text-[10px] uppercase font-semibold text-[#9c8f7e] tracking-wider border-b border-[#4f4537]/20">
-                          Gestionar Cita
-                        </div>
-
-                        {/* EDITAR CITA DIRECTA (MODAL EN DASHBOARD) */}
-                        <button
-                          onClick={() => handleOpenEditModal(apt)}
-                          className="w-full text-left px-3 py-2 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
-                        >
-                          <span className="material-symbols-outlined text-[16px]">edit</span>
-                          Editar Cita
-                        </button>
-
-                        {/* ATENDER (Si está por atender) */}
-                        {isPending && (
-                          <button
-                            onClick={() => handleStatusChange(apt.id, "in_progress")}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">play_arrow</span>
-                            Iniciar Atención (En Silla)
-                          </button>
-                        )}
-
-                        {/* COBRAR / FINALIZAR (Si está en progreso o confirmada) */}
-                        {!isCompleted && (
-                          <button
-                            onClick={() => handleStatusChange(apt.id, "completed")}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2 font-medium"
-                          >
-                            <span className="material-symbols-outlined text-[14px]">payments</span>
-                            Cobrar / Finalizar
-                          </button>
-                        )}
-
-                        {/* VOLVER A ESPERA / CONFIRMADA (Si está en progreso o completada) */}
-                        {(isInProgress || isCompleted) && (
-                          <button
-                            onClick={() => handleStatusChange(apt.id, "confirmed")}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2 font-medium"
-                          >
-                            <span className="material-symbols-outlined text-[14px]">schedule</span>
-                            Volver a Espera
-                          </button>
-                        )}
-
-                        {!isCancelled && (
-                          <button
-                            onClick={() => handleStatusChange(apt.id, "cancelled")}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f87171] flex items-center gap-2 font-medium"
-                          >
-                            <span className="material-symbols-outlined text-[14px]">close</span>
-                            Cancelar Turno
-                          </button>
-                        )}
-
-                        <div className="my-1 border-t border-[#4f4537]/20"></div>
-
-                        <Link
-                          href={`/admin/agenda`}
-                          className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#d3c4b2] hover:text-[#e5e1e4] flex items-center gap-2 transition-colors font-medium"
-                        >
-                          <span className="material-symbols-outlined text-[14px]">calendar_month</span>
-                          Ver en Calendario
-                        </Link>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Lower Level: Price, Status Pill, and Actions */}
-                <div className="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
-                  {/* Price */}
-                  <span className="font-bold text-[#e5e1e4] text-base sm:text-base tracking-tight font-mono">
-                    {formatPrice(apt.price)}
-                  </span>
-
-                  {/* Status, Primary Action and Controls */}
-                  <div className="flex items-center gap-2">
-                    {/* Semantic Status Badge for the 3 states + Delayed Overdue State */}
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-semibold border transition-all ${
-                        isInProgress
-                          ? "bg-[#f3be65]/20 text-[#f3be65] border-[#f3be65]/40 shadow-[0_0_10px_rgba(243,190,101,0.25)]"
-                          : isDelayed
-                          ? "bg-[#ef4444]/20 text-[#f87171] border-[#ef4444]/45 shadow-[0_0_10px_rgba(239,68,68,0.25)]"
-                          : isPending
-                          ? "bg-[#f59e0b]/15 text-[#f59e0b] border-[#f59e0b]/30 shadow-[0_0_8px_rgba(245,158,11,0.15)]"
-                          : isCompleted
-                          ? "bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30 shadow-[0_0_8px_rgba(34,197,94,0.15)]"
-                          : "bg-[#ef4444]/15 text-[#f87171] border-[#ef4444]/30"
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          isInProgress
-                            ? "bg-[#f3be65] animate-ping"
-                            : isDelayed
-                            ? "bg-[#ef4444] animate-ping"
-                            : isPending
-                            ? "bg-[#f59e0b]"
-                            : isCompleted
-                            ? "bg-[#22c55e]"
-                            : "bg-[#ef4444]"
-                        }`}
-                      ></span>
-                      <span>
-                        {isInProgress
-                          ? "En Atención"
-                          : isDelayed
-                          ? `Demorado (${delayInfo.label})`
-                          : isPending
-                          ? apt.status === "confirmed"
-                            ? "Confirmada"
-                            : "En Espera"
-                          : isCompleted
-                          ? "Atendida"
-                          : "Cancelada"}
-                      </span>
-                    </span>
-
-                    {/* Primary Action 1: ATENDER (if pending) */}
-                    {isPending && (
-                      <button
-                        onClick={() => handleStatusChange(apt.id, "in_progress")}
-                        disabled={isUpdating}
-                        className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#f3be65]/20 hover:bg-[#f3be65]/30 text-[#f3be65] border border-[#f3be65]/40 text-xs font-semibold transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 cursor-pointer shadow-sm hover:shadow-[0_0_12px_rgba(243,190,101,0.25)]"
-                        title="Iniciar atención y sentar al cliente en la silla del barbero"
-                      >
-                        <span className="material-symbols-outlined text-[15px]">play_arrow</span>
-                        <span>Atender</span>
-                      </button>
-                    )}
-
-                    {/* Primary Action 2: COBRAR / FINALIZAR (if in progress) */}
-                    {isInProgress && (
-                      <button
-                        onClick={() => handleStatusChange(apt.id, "completed")}
-                        disabled={isUpdating}
-                        className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#22c55e]/20 hover:bg-[#22c55e]/30 text-[#22c55e] border border-[#22c55e]/40 text-xs font-semibold transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95 cursor-pointer shadow-sm hover:shadow-[0_0_12px_rgba(34,197,94,0.25)]"
-                        title="Completar servicio, liberar silla y registrar cobro en caja"
-                      >
-                        <span className="material-symbols-outlined text-[15px]">payments</span>
-                        <span className="hidden sm:inline">Cobrar / Finalizar</span>
-                        <span className="sm:hidden">Cobrar</span>
-                      </button>
-                    )}
-
-                    {/* WhatsApp Shortcut (if phone is available) */}
-                    {waLink && (
-                      <a
-                        href={waLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
-                          isDelayed
-                            ? "bg-[#ef4444]/15 hover:bg-[#25D366]/20 text-[#f87171] hover:text-[#25D366] border border-[#ef4444]/40 hover:border-[#25D366]/40 shadow-sm"
-                            : "bg-[#201f21] hover:bg-[#25D366]/20 text-[#9c8f7e] hover:text-[#25D366] border border-[#4f4537]/25 hover:border-[#25D366]/40"
-                        }`}
-                        title={
-                          isDelayed
-                            ? `Contactar a ${apt.clientName} por retraso de ${delayInfo.label}`
-                            : "Enviar recordatorio por WhatsApp"
-                        }
-                      >
-                        <span className="material-symbols-outlined text-[16px]">chat</span>
-                      </a>
-                    )}
-
-                    {/* Desktop Quick Options Menu (3 dots - hidden on mobile because placed on top right) */}
-                    <div
-                      className="relative hidden sm:block"
-                      data-menu-container
-                      style={{ zIndex: isMenuOpen ? 60 : "auto" }}
-                    >
-                      <button
-                        onClick={(e) => handleToggleMenu(e, apt.id, index, filteredAppointments.length)}
-                        className="w-8 h-8 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-[#9c8f7e] hover:text-[#e5e1e4] border border-[#4f4537]/25 flex items-center justify-center transition-colors"
-                        title="Más opciones del turno"
-                      >
-                        <span className="material-symbols-outlined text-[17px]">more_vert</span>
-                      </button>
-
-                      {/* Desktop Dropdown Menu */}
-                      {isMenuOpen && (
-                        <div
-                          style={{ zIndex: 70 }}
-                          className={`absolute right-0 w-48 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/60 shadow-[0_14px_40px_rgba(0,0,0,0.95)] py-1.5 text-xs animate-fade-in ${
-                            placement === "up" ? "bottom-full mb-1.5 origin-bottom-right" : "top-full mt-1.5 origin-top-right"
-                          }`}
-                        >
-                          <div className="px-3 py-1 text-[10px] uppercase font-semibold text-[#9c8f7e] tracking-wider border-b border-[#4f4537]/20">
-                            Gestionar Cita
-                          </div>
-
-                          {/* EDITAR CITA DIRECTA (MODAL EN DASHBOARD) */}
-                          <button
-                            onClick={() => handleOpenEditModal(apt)}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
-                          >
-                            <span className="material-symbols-outlined text-[15px]">edit</span>
-                            Editar Cita
-                          </button>
-
-                          {/* ATENDER (Si está por atender) */}
-                          {isPending && (
-                            <button
-                              onClick={() => handleStatusChange(apt.id, "in_progress")}
-                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f3be65] flex items-center gap-2 font-medium"
-                            >
-                              <span className="material-symbols-outlined text-[15px]">play_arrow</span>
-                              Iniciar Atención (En Silla)
-                            </button>
-                          )}
-
-                          {/* COBRAR / FINALIZAR */}
-                          {!isCompleted && (
-                            <button
-                              onClick={() => handleStatusChange(apt.id, "completed")}
-                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#22c55e] flex items-center gap-2 font-medium"
-                            >
-                              <span className="material-symbols-outlined text-[14px]">payments</span>
-                              Cobrar / Finalizar
-                            </button>
-                          )}
-
-                          {/* VOLVER A ESPERA */}
-                          {(isInProgress || isCompleted) && (
-                            <button
-                              onClick={() => handleStatusChange(apt.id, "confirmed")}
-                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f59e0b] flex items-center gap-2 font-medium"
-                            >
-                              <span className="material-symbols-outlined text-[14px]">
-                                schedule
-                              </span>
-                              Volver a Espera
-                            </button>
-                          )}
-
-                          {!isCancelled && (
-                            <button
-                              onClick={() => handleStatusChange(apt.id, "cancelled")}
-                              className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#f87171] flex items-center gap-2 font-medium"
-                            >
-                              <span className="material-symbols-outlined text-[14px]">close</span>
-                              Cancelar Turno
-                            </button>
-                          )}
-
-                          <div className="my-1 border-t border-[#4f4537]/20"></div>
-
-                          <Link
-                            href={`/admin/agenda`}
-                            className="w-full text-left px-3 py-1.5 hover:bg-[#2a2a2c] text-[#d3c4b2] hover:text-[#e5e1e4] flex items-center gap-2 transition-colors font-medium"
-                          >
-                            <span className="material-symbols-outlined text-[14px]">calendar_month</span>
-                            Ver en Calendario
-                          </Link>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {sortedAppointments.map((apt, index) =>
+            renderAppointmentCard(apt, index, sortedAppointments.length)
+          )}
         </div>
       )}
 
