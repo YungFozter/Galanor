@@ -12,6 +12,64 @@ export function useIsMounted(): boolean {
   );
 }
 
+export interface DelayInfo {
+  isDelayed: boolean;
+  diffMinutes: number;
+  label: string;
+}
+
+/**
+ * Calculates whether an appointment is delayed past a threshold (default 15 mins).
+ * Hydration-safe: returns default not delayed when not mounted or missing time.
+ */
+export function getAppointmentDelay(
+  timeStr: string | undefined,
+  dateStr: string | undefined,
+  status: Appointment["status"],
+  isMounted: boolean,
+  thresholdMinutes: number = 15
+): DelayInfo {
+  if (!isMounted || !timeStr) {
+    return { isDelayed: false, diffMinutes: 0, label: "" };
+  }
+
+  // Only appointments waiting to be attended (confirmed/pending) can be marked delayed
+  if (status !== "confirmed" && status !== "pending") {
+    return { isDelayed: false, diffMinutes: 0, label: "" };
+  }
+
+  // Only consider appointments scheduled for today
+  const todayStr = formatDateISO(new Date());
+  const aptDate = normalizeAppointmentDate(dateStr);
+  if (aptDate !== todayStr) {
+    return { isDelayed: false, diffMinutes: 0, label: "" };
+  }
+
+  const parts = timeStr.split(":");
+  const h = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  if (isNaN(h) || isNaN(m)) {
+    return { isDelayed: false, diffMinutes: 0, label: "" };
+  }
+
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const slotMinutes = h * 60 + m;
+  const diffMinutes = currentMinutes - slotMinutes;
+
+  if (diffMinutes >= thresholdMinutes) {
+    let label = `+${diffMinutes}m`;
+    if (diffMinutes >= 60) {
+      const hours = Math.floor(diffMinutes / 60);
+      const remainingMinutes = diffMinutes % 60;
+      label = remainingMinutes > 0 ? `+${hours}h ${remainingMinutes}m` : `+${hours}h`;
+    }
+    return { isDelayed: true, diffMinutes, label };
+  }
+
+  return { isDelayed: false, diffMinutes, label: "" };
+}
+
 export const AGENDA_TIME_SLOTS = [
   "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",
   "11:00", "11:30", "12:00", "12:30", "13:00", "13:30",

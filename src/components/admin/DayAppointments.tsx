@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Appointment, Barber, Service, AppointmentOrigin } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
-import { useIsMounted } from "@/components/admin/agenda/agendaUtils";
+import { useIsMounted, getAppointmentDelay } from "@/components/admin/agenda/agendaUtils";
 
 interface DayAppointmentsProps {
   appointments: Appointment[];
@@ -15,7 +15,7 @@ interface DayAppointmentsProps {
   onUpdateAppointment?: (appointment: Appointment) => Promise<void> | void;
 }
 
-type AppointmentFilter = "all" | "in_progress" | "pending" | "completed" | "cancelled";
+type AppointmentFilter = "all" | "in_progress" | "pending" | "delayed" | "completed" | "cancelled";
 
 const TIME_OPTIONS = [
   "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
@@ -131,11 +131,19 @@ export default function DayAppointments({
     setActiveMenuId(aptId);
   };
 
+  // Delayed appointments count (Fase 5: Detector Automático de Retraso >= 15 min)
+  const delayedAppointments = appointments.filter((apt) => {
+    const delay = getAppointmentDelay(apt.time, apt.date, apt.status, isMounted);
+    return delay.isDelayed;
+  });
+  const delayedCount = delayedAppointments.length;
+
   // Status counters
   const counts = {
     all: appointments.length,
     in_progress: appointments.filter((a) => a.status === "in_progress").length,
     pending: appointments.filter((a) => a.status === "confirmed" || a.status === "pending").length,
+    delayed: delayedCount,
     completed: appointments.filter((a) => a.status === "completed").length,
     cancelled: appointments.filter((a) => a.status === "cancelled").length,
   };
@@ -144,6 +152,10 @@ export default function DayAppointments({
   const filteredAppointments = appointments.filter((a) => {
     if (filter === "all") return true;
     if (filter === "in_progress") return a.status === "in_progress";
+    if (filter === "delayed") {
+      const delay = getAppointmentDelay(a.time, a.date, a.status, isMounted);
+      return delay.isDelayed;
+    }
     if (filter === "pending") return a.status === "confirmed" || a.status === "pending";
     if (filter === "completed") return a.status === "completed";
     if (filter === "cancelled") return a.status === "cancelled";
@@ -202,6 +214,13 @@ export default function DayAppointments({
     if (!apt.clientPhone) return null;
     const cleanPhone = apt.clientPhone.replace(/\D/g, "");
     if (!cleanPhone) return null;
+
+    // Fase 5: Mensaje personalizado para clientes con retraso
+    const delay = getAppointmentDelay(apt.time, apt.date, apt.status, isMounted);
+    if (delay.isDelayed) {
+      const message = `Hola ${apt.clientName}, te escribimos de Galanor Barber Studio. Tu cita de hoy estaba programada para las ${apt.time} (${apt.serviceName || "Servicio"}). ¿Todo en orden con tu llegada? ¡Te estamos esperando!`;
+      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+    }
 
     const message = `Hola ${apt.clientName}, te recordamos tu cita en la barbería para hoy a las ${apt.time} (${apt.serviceName || "Corte de cabello"}). ¡Te esperamos!`;
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
@@ -321,8 +340,22 @@ export default function DayAppointments({
               }`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#f59e0b]"></span>
-              Por Atender ({counts.pending})
+              <span>Por Atender ({counts.pending})</span>
             </button>
+            {counts.delayed > 0 && (
+              <button
+                onClick={() => setFilter("delayed")}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                  filter === "delayed"
+                    ? "bg-[#ef4444]/25 text-[#f87171] font-semibold border border-[#ef4444]/50 shadow-sm"
+                    : "text-[#f87171]/90 hover:text-[#f87171] hover:bg-[#ef4444]/10"
+                }`}
+                title="Filtrar citas con retraso superior a 15 minutos"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ef4444] animate-ping"></span>
+                <span>Demorados ({counts.delayed})</span>
+              </button>
+            )}
             <button
               onClick={() => setFilter("completed")}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
@@ -389,6 +422,10 @@ export default function DayAppointments({
             const isCompleted = apt.status === "completed";
             const isCancelled = apt.status === "cancelled";
 
+            // Fase 5: Detector Automático de Retraso (>= 15 min de retraso en citas pendientes hoy)
+            const delayInfo = getAppointmentDelay(apt.time, apt.date, apt.status, isMounted);
+            const isDelayed = delayInfo.isDelayed;
+
             const isWalkin =
               apt.origin === "walkin" ||
               apt.clientPhone === "N/A" ||
@@ -402,6 +439,8 @@ export default function DayAppointments({
                 className={`transition-colors duration-150 relative rounded-2xl p-4 bg-[#201f21]/80 border border-[#4f4537]/35 shadow-md flex flex-col gap-3.5 sm:rounded-none sm:p-5 sm:bg-transparent sm:border-0 sm:shadow-none sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:hover:bg-[#201f21]/60 last:sm:rounded-b-2xl ${
                   isInProgress
                     ? "border-l-4 border-l-[#f3be65] ring-1 ring-[#f3be65]/50 bg-gradient-to-r from-[#2c2214] via-[#201f21] to-[#201f21]"
+                    : isDelayed
+                    ? "border-l-4 border-l-[#ef4444] ring-1 ring-[#ef4444]/45 bg-gradient-to-r from-[#2c1313]/60 via-[#201f21] to-[#201f21]"
                     : isHighlighted && isPending
                     ? "border-l-4 border-l-[#f59e0b] ring-1 ring-[#f59e0b]/35 bg-gradient-to-r from-[#241e16] via-[#201f21] to-[#201f21]"
                     : isCompleted
@@ -420,6 +459,8 @@ export default function DayAppointments({
                         className={`w-14 sm:w-16 text-center font-mono font-bold text-xs sm:text-sm py-1.5 sm:py-2 rounded-xl border transition-all ${
                           isInProgress
                             ? "text-[#f3be65] bg-[#2a2215] border-[#f3be65]/60 shadow-[0_0_12px_rgba(243,190,101,0.25)]"
+                            : isDelayed
+                            ? "text-[#f87171] bg-[#2a1414] border-[#ef4444]/50 shadow-[0_0_12px_rgba(239,68,68,0.25)]"
                             : isHighlighted
                             ? "text-[#f59e0b] bg-[#221c13] border-[#f59e0b]/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
                             : "text-[#d3c4b2] bg-[#131315] border-[#4f4537]/30"
@@ -431,6 +472,11 @@ export default function DayAppointments({
                         <span className="text-[9px] sm:text-[10px] text-[#f3be65] font-semibold mt-1 tracking-tight uppercase flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping"></span>
                           En Silla
+                        </span>
+                      ) : isDelayed ? (
+                        <span className="text-[9px] sm:text-[10px] text-[#f87171] font-semibold mt-1 tracking-tight uppercase flex items-center gap-0.5 animate-pulse">
+                          <span className="material-symbols-outlined text-[11px]">schedule</span>
+                          Atrasado
                         </span>
                       ) : isHighlighted && isPending ? (
                         <span className="text-[9px] sm:text-[10px] text-[#f59e0b] font-semibold mt-1 tracking-tight uppercase">
@@ -591,11 +637,13 @@ export default function DayAppointments({
 
                   {/* Status, Primary Action and Controls */}
                   <div className="flex items-center gap-2">
-                    {/* Semantic Status Badge for the 3 states */}
+                    {/* Semantic Status Badge for the 3 states + Delayed Overdue State */}
                     <span
                       className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-semibold border transition-all ${
                         isInProgress
                           ? "bg-[#f3be65]/20 text-[#f3be65] border-[#f3be65]/40 shadow-[0_0_10px_rgba(243,190,101,0.25)]"
+                          : isDelayed
+                          ? "bg-[#ef4444]/20 text-[#f87171] border-[#ef4444]/45 shadow-[0_0_10px_rgba(239,68,68,0.25)]"
                           : isPending
                           ? "bg-[#f59e0b]/15 text-[#f59e0b] border-[#f59e0b]/30 shadow-[0_0_8px_rgba(245,158,11,0.15)]"
                           : isCompleted
@@ -607,6 +655,8 @@ export default function DayAppointments({
                         className={`w-1.5 h-1.5 rounded-full ${
                           isInProgress
                             ? "bg-[#f3be65] animate-ping"
+                            : isDelayed
+                            ? "bg-[#ef4444] animate-ping"
                             : isPending
                             ? "bg-[#f59e0b]"
                             : isCompleted
@@ -617,6 +667,8 @@ export default function DayAppointments({
                       <span>
                         {isInProgress
                           ? "En Atención"
+                          : isDelayed
+                          ? `Demorado (${delayInfo.label})`
                           : isPending
                           ? apt.status === "confirmed"
                             ? "Confirmada"
@@ -660,8 +712,16 @@ export default function DayAppointments({
                         href={waLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-8 h-8 rounded-xl bg-[#201f21] hover:bg-[#25D366]/20 text-[#9c8f7e] hover:text-[#25D366] border border-[#4f4537]/25 hover:border-[#25D366]/40 flex items-center justify-center transition-all"
-                        title="Enviar recordatorio por WhatsApp"
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
+                          isDelayed
+                            ? "bg-[#ef4444]/15 hover:bg-[#25D366]/20 text-[#f87171] hover:text-[#25D366] border border-[#ef4444]/40 hover:border-[#25D366]/40 shadow-sm"
+                            : "bg-[#201f21] hover:bg-[#25D366]/20 text-[#9c8f7e] hover:text-[#25D366] border border-[#4f4537]/25 hover:border-[#25D366]/40"
+                        }`}
+                        title={
+                          isDelayed
+                            ? `Contactar a ${apt.clientName} por retraso de ${delayInfo.label}`
+                            : "Enviar recordatorio por WhatsApp"
+                        }
                       >
                         <span className="material-symbols-outlined text-[16px]">chat</span>
                       </a>

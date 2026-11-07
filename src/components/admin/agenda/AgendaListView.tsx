@@ -3,7 +3,7 @@
 import React from "react";
 import { Appointment } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
-import { getStatusStyle } from "./agendaUtils";
+import { getStatusStyle, useIsMounted, getAppointmentDelay } from "./agendaUtils";
 
 interface AgendaListViewProps {
   appointments: Appointment[];
@@ -20,6 +20,8 @@ export function AgendaListView({
   onOpenEditModal,
   onDeleteAppointment,
 }: AgendaListViewProps) {
+  const isMounted = useIsMounted();
+
   if (appointments.length === 0) {
     return (
       <div className="p-12 text-center text-[#9c8f7e] bg-[#1b1b1d] rounded-2xl border border-[#4f4537]/20 space-y-2">
@@ -44,6 +46,14 @@ export function AgendaListView({
     if (!apt.clientPhone) return null;
     const cleanPhone = apt.clientPhone.replace(/\D/g, "");
     if (!cleanPhone) return null;
+
+    // Fase 5: Mensaje personalizado si tiene retraso detectado
+    const delay = getAppointmentDelay(apt.time, apt.date, apt.status, isMounted);
+    if (delay.isDelayed) {
+      const msg = `Hola ${apt.clientName}, te escribimos de Galanor Barber Studio respecto a tu cita de hoy a las ${apt.time} (${apt.serviceName || "Servicio"}). ¿Todo en orden con tu llegada? ¡Te estamos esperando!`;
+      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+    }
+
     const msg = `Hola ${apt.clientName}, te recordamos tu cita de barbería para la fecha ${apt.date} a las ${apt.time} (${apt.serviceName || "Servicio"}). ¡Te esperamos!`;
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
   };
@@ -65,21 +75,41 @@ export function AgendaListView({
           <tbody className="divide-y divide-[#4f4537]/20 text-[#e5e1e4]">
             {appointments.map((apt) => {
               const style = getStatusStyle(apt.status);
+              const delay = getAppointmentDelay(apt.time, apt.date, apt.status, isMounted);
               const waLink = getWhatsAppLink(apt);
 
               return (
                 <tr
                   key={apt.id}
                   onClick={() => onSelectAppointment(apt)}
-                  className="hover:bg-[#201f21]/80 cursor-pointer transition-colors group"
+                  className={`cursor-pointer transition-colors group ${
+                    delay.isDelayed
+                      ? "bg-[#271515]/30 hover:bg-[#271515]/50 border-l-2 border-l-[#ef4444]"
+                      : "hover:bg-[#201f21]/80"
+                  }`}
                 >
                   {/* Date & Time */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#f3be65] bg-[#131315] px-2 py-0.5 rounded border border-[#4f4537]/30">
+                      <span
+                        className={`font-mono text-xs font-bold px-2 py-0.5 rounded border ${
+                          delay.isDelayed
+                            ? "text-[#f87171] bg-[#2a1414] border-[#ef4444]/50 shadow-[0_0_8px_rgba(239,68,68,0.2)]"
+                            : "text-[#f3be65] bg-[#131315] border-[#4f4537]/30"
+                        }`}
+                      >
                         {apt.time}
                       </span>
                       <span className="text-xs text-[#d3c4b2]">{apt.date}</span>
+                      {delay.isDelayed && (
+                        <span
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#ef4444]/20 text-[#f87171] border border-[#ef4444]/40 animate-pulse"
+                          title={`Retraso acumulado de ${delay.label}`}
+                        >
+                          <span className="w-1 h-1 rounded-full bg-[#ef4444] animate-ping" />
+                          <span>Retraso ({delay.label})</span>
+                        </span>
+                      )}
                     </div>
                   </td>
 
