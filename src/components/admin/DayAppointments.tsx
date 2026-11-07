@@ -194,6 +194,10 @@ export default function DayAppointments({
   };
 
   const getWhatsAppLink = (apt: Appointment) => {
+    // Fase 3: Solo mostrar recordatorio en citas pendientes (se oculta en completadas, cobradas, canceladas y en atencion)
+    if (apt.status === "completed" || apt.status === "cancelled" || apt.status === "in_progress") {
+      return null;
+    }
     if (!apt.clientPhone) return null;
     const cleanPhone = apt.clientPhone.replace(/\D/g, "");
     if (!cleanPhone) return null;
