@@ -60,6 +60,7 @@ export async function GET(request: Request) {
         a.time,
         a.price,
         a.status,
+        a.origin,
         a.notes
       FROM appointments a
       LEFT JOIN services s ON a.service_id = s.id
@@ -97,6 +98,7 @@ export async function POST(request: Request) {
       time,
       price,
       status,
+      origin,
       notes,
     } = body;
 
@@ -111,9 +113,9 @@ export async function POST(request: Request) {
     if (isDbConfigured) {
       await sql`
         INSERT INTO appointments (
-          id, tenant_id, client_name, client_phone, client_email, service_id, barber_id, date, time, price, status, notes
+          id, tenant_id, client_name, client_phone, client_email, service_id, barber_id, date, time, price, status, origin, notes
         ) VALUES (
-          ${appointmentId}, ${tenantId}, ${clientName}, ${clientPhone}, ${clientEmail || null}, ${serviceId}, ${barberId}, ${normalizedDate}, ${time}, ${price}, ${status || "confirmed"}, ${notes || null}
+          ${appointmentId}, ${tenantId}, ${clientName}, ${clientPhone}, ${clientEmail || null}, ${serviceId}, ${barberId}, ${normalizedDate}, ${time}, ${price}, ${status || "confirmed"}, ${origin || "web"}, ${notes || null}
         )
       `;
 
@@ -188,6 +190,7 @@ export async function PATCH(request: Request) {
       date,
       time,
       price,
+      origin,
       notes,
     } = body;
     const tenantId = await getCurrentTenantId();
@@ -208,6 +211,7 @@ export async function PATCH(request: Request) {
         barberId !== undefined ||
         time !== undefined ||
         price !== undefined ||
+        origin !== undefined ||
         notes !== undefined ||
         normalizedDate !== undefined
       ) {
@@ -223,6 +227,7 @@ export async function PATCH(request: Request) {
             time = COALESCE(${time}, time),
             price = COALESCE(${price}, price),
             status = COALESCE(${status}, status),
+            origin = COALESCE(${origin}, origin),
             notes = COALESCE(${notes}, notes)
           WHERE id = ${id} AND tenant_id = ${tenantId}
         `;
