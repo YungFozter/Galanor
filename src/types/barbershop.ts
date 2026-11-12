@@ -1,5 +1,5 @@
-import { AppointmentStatus, AppointmentOrigin } from "./models";
-export type { AppointmentStatus, AppointmentOrigin } from "./models";
+import { AppointmentStatus, AppointmentOrigin, Barber } from "./models";
+export type { AppointmentStatus, AppointmentOrigin, Barber } from "./models";
 
 export type ServiceCategory = "all" | "haircut" | "beard" | "combo" | "treatment";
 
@@ -11,18 +11,6 @@ export interface Service {
   price: number;
   category: ServiceCategory;
   popular?: boolean;
-}
-
-export interface Barber {
-  id: string;
-  name: string;
-  role: string;
-  experienceYears: number;
-  rating: number;
-  reviewCount: number;
-  avatar: string;
-  specialties: string[];
-  bio: string;
 }
 
 export interface TimeSlot {

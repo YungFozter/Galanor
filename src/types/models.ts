@@ -44,6 +44,13 @@ export interface Barber {
   specialties: string[];
   bio: string;
   commissionRate?: number;
+  productCommissionRate?: number;
+  phone?: string;
+  email?: string;
+  chairId?: string;
+  chairName?: string;
+  status?: "available" | "busy" | "away" | "off_duty";
+  schedule?: Record<string, { active: boolean; start: string; end: string }>;
   isActive?: boolean;
 }
 

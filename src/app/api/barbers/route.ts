@@ -26,18 +26,26 @@ export async function GET(request: Request) {
         avatar, 
         specialties, 
         bio,
-        commission_rate as "commissionRate"
+        commission_rate as "commissionRate",
+        phone,
+        email,
+        chair_id as "chairId",
+        chair_id as "chairName",
+        status,
+        is_active as "isActive",
+        schedule
       FROM barbers 
       WHERE tenant_id = ${tenantId}
-      ORDER BY rating DESC
+      ORDER BY 
+        CASE WHEN status = 'available' THEN 1
+             WHEN status = 'busy' THEN 2
+             WHEN status = 'away' THEN 3
+             ELSE 4 END,
+        rating DESC
     `;
 
-    if (!Array.isArray(rows)) {
+    if (!Array.isArray(rows) || rows.length === 0) {
       return NextResponse.json(tenantId === "tenant-galanor" ? MOCK_BARBERS : []);
-    }
-
-    if (rows.length === 0 && tenantId === "tenant-galanor") {
-      return NextResponse.json(MOCK_BARBERS);
     }
 
     return NextResponse.json(rows as Barber[]);
@@ -50,7 +58,19 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, role, experienceYears, specialties, bio, avatar, commissionRate } = body;
+    const {
+      name,
+      role,
+      experienceYears,
+      specialties,
+      bio,
+      avatar,
+      commissionRate,
+      phone,
+      email,
+      chairId,
+      status,
+    } = body;
     const tenantId = await getCurrentTenantId();
     const barberId = `barb-${Date.now().toString(36)}`;
 
@@ -65,34 +85,148 @@ export async function POST(request: Request) {
       avatar ||
       "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80";
 
+    const finalStatus = status || "available";
+    const finalCommission = commissionRate || 50;
+    const finalSpecs = Array.isArray(specialties) && specialties.length > 0
+      ? specialties
+      : ["Fade de Precisión", "Estilismo Clásico"];
+
     if (isDbConfigured) {
       await sql`
         INSERT INTO barbers (
-          id, tenant_id, name, role, experience_years, rating, review_count, avatar, specialties, bio, commission_rate
+          id, tenant_id, name, role, experience_years, rating, review_count, 
+          avatar, specialties, bio, commission_rate, phone, email, chair_id, status, is_active
         ) VALUES (
-          ${barberId}, ${tenantId}, ${name}, ${role}, ${experienceYears || 2}, 5.0, 0, ${defaultAvatar}, ${specialties || ["Corte Clásico"]}, ${bio || ""}, ${commissionRate || 50}
+          ${barberId}, ${tenantId}, ${name}, ${role}, ${experienceYears || 3}, 5.0, 0, 
+          ${defaultAvatar}, ${finalSpecs}, ${bio || ""}, ${finalCommission}, 
+          ${phone || ""}, ${email || ""}, ${chairId || "Silla Flotante"}, ${finalStatus}, true
         )
       `;
     }
 
+    const newBarber: Barber = {
+      id: barberId,
+      tenantId,
+      name,
+      role,
+      experienceYears: experienceYears || 3,
+      rating: 5.0,
+      reviewCount: 0,
+      avatar: defaultAvatar,
+      specialties: finalSpecs,
+      bio: bio || "",
+      commissionRate: finalCommission,
+      phone: phone || "",
+      email: email || "",
+      chairId: chairId || "Silla Flotante",
+      chairName: chairId || "Silla Flotante",
+      status: finalStatus,
+      isActive: true,
+    };
+
     return NextResponse.json({
       success: true,
-      barber: {
-        id: barberId,
-        tenantId,
-        name,
-        role,
-        experienceYears,
-        rating: 5.0,
-        reviewCount: 0,
-        avatar: defaultAvatar,
-        specialties,
-        bio,
-        commissionRate,
-      },
+      barber: newBarber,
     });
   } catch (error) {
     console.error("Error creating barber in Neon:", error);
     return NextResponse.json({ error: "Error al agregar barbero" }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    const {
+      id,
+      name,
+      role,
+      experienceYears,
+      specialties,
+      bio,
+      avatar,
+      commissionRate,
+      phone,
+      email,
+      chairId,
+      status,
+      isActive,
+    } = body;
+
+    if (!id) {
+      return NextResponse.json({ error: "ID del barbero es requerido" }, { status: 400 });
+    }
+
+    if (isDbConfigured) {
+      // Dynamic update fields
+      if (status !== undefined) {
+        await sql`UPDATE barbers SET status = ${status} WHERE id = ${id}`;
+      }
+      if (name !== undefined) {
+        await sql`UPDATE barbers SET name = ${name} WHERE id = ${id}`;
+      }
+      if (role !== undefined) {
+        await sql`UPDATE barbers SET role = ${role} WHERE id = ${id}`;
+      }
+      if (experienceYears !== undefined) {
+        await sql`UPDATE barbers SET experience_years = ${experienceYears} WHERE id = ${id}`;
+      }
+      if (commissionRate !== undefined) {
+        await sql`UPDATE barbers SET commission_rate = ${commissionRate} WHERE id = ${id}`;
+      }
+      if (phone !== undefined) {
+        await sql`UPDATE barbers SET phone = ${phone} WHERE id = ${id}`;
+      }
+      if (email !== undefined) {
+        await sql`UPDATE barbers SET email = ${email} WHERE id = ${id}`;
+      }
+      if (chairId !== undefined) {
+        await sql`UPDATE barbers SET chair_id = ${chairId} WHERE id = ${id}`;
+      }
+      if (avatar !== undefined) {
+        await sql`UPDATE barbers SET avatar = ${avatar} WHERE id = ${id}`;
+      }
+      if (bio !== undefined) {
+        await sql`UPDATE barbers SET bio = ${bio} WHERE id = ${id}`;
+      }
+      if (specialties !== undefined && Array.isArray(specialties)) {
+        await sql`UPDATE barbers SET specialties = ${specialties} WHERE id = ${id}`;
+      }
+      if (isActive !== undefined) {
+        await sql`UPDATE barbers SET is_active = ${isActive} WHERE id = ${id}`;
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Barbero actualizado correctamente",
+    });
+  } catch (error) {
+    console.error("Error updating barber in Neon:", error);
+    return NextResponse.json({ error: "Error al actualizar barbero" }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json({ error: "ID del barbero es requerido" }, { status: 400 });
+    }
+
+    if (isDbConfigured) {
+      // Soft-delete to preserve booking and invoice historical integrity
+      await sql`UPDATE barbers SET is_active = false, status = 'off_duty' WHERE id = ${id}`;
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Barbero dado de baja correctamente",
+    });
+  } catch (error) {
+    console.error("Error deactivating barber in Neon:", error);
+    return NextResponse.json({ error: "Error al dar de baja al barbero" }, { status: 500 });
   }
 }
