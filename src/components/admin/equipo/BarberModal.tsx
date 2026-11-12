@@ -557,3 +557,4 @@ export const BarberModal: React.FC<BarberModalProps> = ({
     </div>
   );
 };
+

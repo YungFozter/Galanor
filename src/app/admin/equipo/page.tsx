@@ -7,6 +7,7 @@ import { BarberTeamHeader } from "@/components/admin/equipo/BarberTeamHeader";
 import { BarberTeamKpis } from "@/components/admin/equipo/BarberTeamKpis";
 import { BarberCard } from "@/components/admin/equipo/BarberCard";
 import { BarberModal } from "@/components/admin/equipo/BarberModal";
+import { BarberDetailDrawer } from "@/components/admin/equipo/BarberDetailDrawer";
 import { toast } from "sonner";
 
 export default function AdminEquipoPage() {
@@ -49,6 +50,9 @@ export default function AdminEquipoPage() {
     // Optimistic local update
     setBarbers((prev) =>
       prev.map((b) => (b.id === barberId ? { ...b, status: newStatus } : b))
+    );
+    setSelectedBarber((prev) =>
+      prev && prev.id === barberId ? { ...prev, status: newStatus } : prev
     );
 
     try {
@@ -283,6 +287,19 @@ export default function AdminEquipoPage() {
         barberToEdit={editingBarber}
         onSaveSuccess={handleSaveSuccess}
         onDeactivateSuccess={handleDeactivateSuccess}
+      />
+
+      {/* Step 5: Technical Folio & Detail Drawer for Barber */}
+      <BarberDetailDrawer
+        barber={selectedBarber}
+        isOpen={Boolean(selectedBarber)}
+        onClose={() => setSelectedBarber(null)}
+        onEditClick={(b) => {
+          setSelectedBarber(null);
+          setEditingBarber(b);
+          setIsModalOpen(true);
+        }}
+        onStatusChange={handleStatusChange}
       />
     </div>
   );
