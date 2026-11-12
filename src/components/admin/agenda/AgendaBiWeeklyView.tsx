@@ -157,6 +157,9 @@ export function AgendaBiWeeklyView({
                 ) : (
                   dayApts.slice(0, 4).map((apt) => {
                     const style = getStatusStyle(apt.status);
+                    const originIcon =
+                      apt.origin === "walkin" ? "⚡" : apt.origin === "phone" ? "📞" : "🌐";
+
                     return (
                       <div
                         key={apt.id}
@@ -167,6 +170,9 @@ export function AgendaBiWeeklyView({
                           <span
                             className={`w-1.5 h-1.5 rounded-full shrink-0 ${style.dot}`}
                           />
+                          <span className="text-[9px] shrink-0" title={`Canal: ${apt.origin || "web"}`}>
+                            {originIcon}
+                          </span>
                           <span className="font-mono text-[10px] text-[#9c8f7e]">
                             {apt.time}
                           </span>

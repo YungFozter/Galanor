@@ -70,12 +70,16 @@ export function AgendaHeader({
               calendar_month
             </span>
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
+          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
             <span className="text-xl sm:text-2xl font-bold font-mono text-[#e5e1e4]">
               {kpis.totalCount}
             </span>
             <span className="text-[11px] text-[#9c8f7e]">
-              ({kpis.confirmedCount} activas)
+              ({kpis.confirmedCount} espera
+              {kpis.inProgressCount > 0 ? (
+                <span className="text-[#f3be65] font-semibold"> • {kpis.inProgressCount} en silla</span>
+              ) : null}
+              )
             </span>
           </div>
         </div>
@@ -95,7 +99,7 @@ export function AgendaHeader({
           </div>
         </div>
 
-        {/* KPI 3: Completed vs Cancelled */}
+        {/* KPI 3: Completed vs Cancelled / Demoras */}
         <div className="p-3.5 sm:p-4 rounded-xl bg-[#1b1b1d] border border-[#4f4537]/30 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[#9c8f7e]">
             <span className="text-[11px] font-medium tracking-wide">Atendidas / Eficacia</span>
@@ -103,13 +107,19 @@ export function AgendaHeader({
               task_alt
             </span>
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
+          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
             <span className="text-xl sm:text-2xl font-bold font-mono text-[#60a5fa]">
               {kpis.completedCount}
             </span>
-            <span className="text-[11px] text-[#ef4444]/90 font-medium">
-              ({kpis.cancelledCount} canceladas)
-            </span>
+            {kpis.delayedCount > 0 ? (
+              <span className="text-[11px] text-[#f87171] font-bold animate-pulse">
+                ({kpis.delayedCount} con retraso)
+              </span>
+            ) : (
+              <span className="text-[11px] text-[#ef4444]/90 font-medium">
+                ({kpis.cancelledCount} canceladas)
+              </span>
+            )}
           </div>
         </div>
 

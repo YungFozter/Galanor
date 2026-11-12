@@ -100,6 +100,9 @@ export function AgendaMonthView({
                 <div className="space-y-1 my-1 flex-1 overflow-hidden">
                   {dayApts.slice(0, 3).map((apt) => {
                     const style = getStatusStyle(apt.status);
+                    const originIcon =
+                      apt.origin === "walkin" ? "⚡" : apt.origin === "phone" ? "📞" : "🌐";
+
                     return (
                       <div
                         key={apt.id}
@@ -108,11 +111,11 @@ export function AgendaMonthView({
                           onSelectAppointment(apt);
                         }}
                         className={`px-1.5 py-0.5 rounded text-[10px] flex items-center gap-1 truncate cursor-pointer transition-all hover:scale-[1.02] border ${style.bg} ${style.border}`}
-                        title={`${apt.time} - ${apt.clientName} (${apt.serviceName})`}
+                        title={`${apt.time} - ${apt.clientName} (${apt.serviceName || "Servicio"})`}
                       >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${style.dot}`}
-                        />
+                        <span className="text-[9px] shrink-0" title={`Canal: ${apt.origin || "web"}`}>
+                          {originIcon}
+                        </span>
                         <span className="font-mono text-[9px] font-bold text-[#e5e1e4]">
                           {apt.time}
                         </span>

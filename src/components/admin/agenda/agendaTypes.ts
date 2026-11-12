@@ -12,8 +12,10 @@ export interface AgendaFilterState {
 export interface AgendaKpis {
   totalCount: number;
   confirmedCount: number;
+  inProgressCount: number;
   completedCount: number;
   cancelledCount: number;
+  delayedCount: number;
   projectedRevenue: number;
   completedRevenue: number;
   occupancyRate: number;

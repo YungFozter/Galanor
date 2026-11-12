@@ -295,8 +295,14 @@ export function calculatePeriodKpis(
   const confirmedCount = appointments.filter(
     (a) => a.status === "confirmed" || a.status === "pending"
   ).length;
+  const inProgressCount = appointments.filter((a) => a.status === "in_progress").length;
   const completedCount = appointments.filter((a) => a.status === "completed").length;
   const cancelledCount = appointments.filter((a) => a.status === "cancelled").length;
+
+  const delayedCount = appointments.filter((a) => {
+    const delay = getAppointmentDelay(a.time, a.date, a.status, true);
+    return delay.isDelayed;
+  }).length;
 
   const projectedRevenue = appointments
     .filter((a) => a.status !== "cancelled")
@@ -310,14 +316,16 @@ export function calculatePeriodKpis(
   const maxPossibleSlots = Math.max(1, activeChairs * 9);
   const occupancyRate = Math.min(
     100,
-    Math.round(((confirmedCount + completedCount) / maxPossibleSlots) * 100)
+    Math.round(((confirmedCount + inProgressCount + completedCount) / maxPossibleSlots) * 100)
   );
 
   return {
     totalCount,
     confirmedCount,
+    inProgressCount,
     completedCount,
     cancelledCount,
+    delayedCount,
     projectedRevenue,
     completedRevenue,
     occupancyRate,
