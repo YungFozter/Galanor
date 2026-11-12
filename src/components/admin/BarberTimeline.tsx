@@ -958,13 +958,15 @@ export default function BarberTimeline({
           </span>
         </div>
 
-        <Link
-          href="/admin/agenda"
-          className="text-xs text-[#f3be65] hover:text-[#ffb77b] hover:underline flex items-center gap-1 font-semibold self-start sm:self-auto"
-        >
-          <span>Ir a Agenda Completa</span>
-          <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-        </Link>
+        {!hideHeaderNav && (
+          <Link
+            href="/admin/agenda"
+            className="text-xs text-[#f3be65] hover:text-[#ffb77b] hover:underline flex items-center gap-1 font-semibold self-start sm:self-auto"
+          >
+            <span>Ir a Agenda Completa</span>
+            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </Link>
+        )}
       </div>
 
       {/* Internal Modals / Drawers when not handled by a parent */}

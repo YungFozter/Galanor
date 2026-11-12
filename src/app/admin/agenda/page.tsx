@@ -25,6 +25,7 @@ export default function AdminAgendaPage() {
   const [barbers, setBarbers] = useState<Barber[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // View & Date state
   const [viewMode, setViewMode] = useState<AgendaViewMode>("hoy");
@@ -90,10 +91,28 @@ export default function AdminAgendaPage() {
     };
     window.addEventListener("galanor:appointment-updated", handleAppointmentUpdated);
 
+    // Periodic silent sync every 45s when tab is active
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        loadData();
+      }
+    }, 45000);
+
     return () => {
       ignore = true;
+      clearInterval(interval);
       window.removeEventListener("galanor:appointment-updated", handleAppointmentUpdated);
     };
+  }, [loadData]);
+
+  // Manual fast sync
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await loadData();
+    } finally {
+      setIsRefreshing(false);
+    }
   }, [loadData]);
 
   // Date Navigation
@@ -253,6 +272,8 @@ export default function AdminAgendaPage() {
         barbers={barbers}
         filters={filters}
         onFiltersChange={setFilters}
+        onRefresh={handleRefresh}
+        isRefreshing={isRefreshing}
       />
 
       {/* Main View Area */}

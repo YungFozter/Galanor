@@ -15,6 +15,8 @@ interface AgendaControlsProps {
   barbers: Barber[];
   filters: AgendaFilterState;
   onFiltersChange: (newFilters: AgendaFilterState) => void;
+  onRefresh?: () => Promise<void> | void;
+  isRefreshing?: boolean;
 }
 
 export function AgendaControls({
@@ -27,6 +29,8 @@ export function AgendaControls({
   barbers,
   filters,
   onFiltersChange,
+  onRefresh,
+  isRefreshing = false,
 }: AgendaControlsProps) {
   const isFilterActive =
     filters.searchTerm !== "" ||
@@ -101,9 +105,30 @@ export function AgendaControls({
           </div>
         </div>
 
-        {/* Date Jump Native Input */}
-        <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end">
-          <label className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-3 py-1.5 rounded-xl bg-[#201f21] border border-[#4f4537]/30 text-xs text-[#d3c4b2] cursor-pointer hover:border-[#f3be65]/50 transition-all">
+        {/* Right side: Sync button and Date Jump Native Input */}
+        <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end flex-wrap sm:flex-nowrap">
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={() => onRefresh()}
+              disabled={isRefreshing}
+              className="px-3 h-8 sm:h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] active:scale-95 border border-[#4f4537]/30 text-xs font-semibold text-[#e5e1e4] flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
+              title="Sincronizar turnos en tiempo real"
+            >
+              <span
+                className={`material-symbols-outlined text-[16px] text-[#f3be65] ${
+                  isRefreshing ? "animate-spin" : ""
+                }`}
+              >
+                sync
+              </span>
+              <span className="hidden sm:inline">
+                {isRefreshing ? "Sincronizando..." : "Sincronizar"}
+              </span>
+            </button>
+          )}
+
+          <label className="flex-1 sm:flex-initial flex items-center justify-between sm:justify-start gap-2 px-3 py-1.5 rounded-xl bg-[#201f21] border border-[#4f4537]/30 text-xs text-[#d3c4b2] cursor-pointer hover:border-[#f3be65]/50 transition-all">
             <div className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[17px] text-[#f3be65]">
                 event
