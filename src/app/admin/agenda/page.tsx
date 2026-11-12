@@ -357,6 +357,10 @@ export default function AdminAgendaPage() {
               selectedBarberId={filters.barberId}
               onSelectAppointment={(apt) => setSelectedAppointmentDetail(apt)}
               onSlotClick={handleSlotClick}
+              onSelectDay={(dayDate) => {
+                setCurrentDate(dayDate);
+                setViewMode("hoy");
+              }}
             />
           )}
 

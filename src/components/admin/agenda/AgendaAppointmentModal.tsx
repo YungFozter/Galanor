@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Appointment, AppointmentOrigin, Barber, Service } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
-import { AGENDA_TIME_SLOTS, formatDateISO, useIsMounted } from "./agendaUtils";
+import { AGENDA_TIME_SLOTS, formatDateISO, useIsMounted, calculateEndTime } from "./agendaUtils";
 
 interface AgendaAppointmentModalProps {
   isOpen: boolean;
@@ -79,6 +79,10 @@ function AgendaAppointmentFormInner({
   const [notes, setNotes] = useState(editingAppointment?.notes || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  const selectedService = services.find((s) => s.id === serviceId);
+  const duration = selectedService?.durationMinutes || 45;
+  const calculatedEndTime = calculateEndTime(time, duration);
 
   const handleServiceChange = (newServiceId: string) => {
     setServiceId(newServiceId);
@@ -334,6 +338,24 @@ function AgendaAppointmentFormInner({
               onChange={(e) => setPrice(Number(e.target.value))}
               className="w-full px-3 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all font-mono font-bold"
             />
+          </div>
+        </div>
+
+        {/* Schedule & Duration Estimation Band */}
+        <div className="p-3 rounded-xl bg-[#201f21] border border-[#4f4537]/30 flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[#f3be65] text-[18px]">
+              timelapse
+            </span>
+            <span className="text-[#9c8f7e]">
+              Duración prevista:{" "}
+              <strong className="text-[#e5e1e4] font-semibold">{duration} min</strong>
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 font-mono text-[11px] bg-[#131315] px-2.5 py-1 rounded-lg border border-[#4f4537]/30">
+            <span className="text-[#f3be65] font-bold">{time}</span>
+            <span className="text-[#9c8f7e]">➔</span>
+            <span className="text-[#22c55e] font-bold">{calculatedEndTime} hrs</span>
           </div>
         </div>
 

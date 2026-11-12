@@ -70,6 +70,22 @@ export function getAppointmentDelay(
   return { isDelayed: false, diffMinutes, label: "" };
 }
 
+/**
+ * Calculates end time string "HH:MM" given a start time "HH:MM" and duration in minutes.
+ */
+export function calculateEndTime(timeStr?: string, durationMinutes: number = 45): string {
+  if (!timeStr) return "10:45";
+  const parts = timeStr.split(":");
+  const h = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  if (isNaN(h) || isNaN(m)) return timeStr;
+
+  const totalMinutes = h * 60 + m + durationMinutes;
+  const endH = Math.floor(totalMinutes / 60) % 24;
+  const endM = totalMinutes % 60;
+  return `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
+}
+
 export const AGENDA_TIME_SLOTS = [
   "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",
   "11:00", "11:30", "12:00", "12:30", "13:00", "13:30",

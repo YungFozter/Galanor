@@ -3,9 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import Link from "next/link";
 import { Appointment, Barber } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
-import { getStatusStyle, useIsMounted, getAppointmentDelay } from "./agendaUtils";
+import { getStatusStyle, useIsMounted, getAppointmentDelay, calculateEndTime } from "./agendaUtils";
 
 interface AgendaAppointmentDetailDrawerProps {
   appointment: Appointment | null;
@@ -122,7 +123,7 @@ export function AgendaAppointmentDetailDrawer({
                     delayInfo.isDelayed ? "text-[#f87171]" : "text-[#f3be65]"
                   }`}
                 >
-                  {appointment.time} hrs
+                  {appointment.time} – {calculateEndTime(appointment.time, 45)} hrs
                 </span>
                 <span className="text-xs text-[#e5e1e4]">({appointment.date})</span>
                 {delayInfo.isDelayed && (
@@ -209,6 +210,18 @@ export function AgendaAppointmentDetailDrawer({
                 </a>
               )}
             </div>
+
+            {/* Link to Client History */}
+            <div className="pt-2 border-t border-[#4f4537]/20 flex items-center justify-end">
+              <Link
+                href={`/admin/clientes?search=${encodeURIComponent(appointment.clientName)}`}
+                className="text-[11px] text-[#f3be65] hover:text-[#ffb77b] hover:underline flex items-center gap-1 font-medium cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[15px]">person_search</span>
+                <span>Ver ficha del cliente en Clientes</span>
+                <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
+              </Link>
+            </div>
           </div>
 
           {/* Service & Barber Block */}
@@ -222,7 +235,9 @@ export function AgendaAppointmentDetailDrawer({
                 <span className="text-sm font-semibold text-[#e5e1e4] block">
                   {appointment.serviceName || "Corte de Autor"}
                 </span>
-                <span className="text-xs text-[#9c8f7e]">Duración aprox: 45 min</span>
+                <span className="text-xs text-[#9c8f7e]">
+                  Duración: ~45 min • Finaliza: ~{calculateEndTime(appointment.time, 45)} hrs
+                </span>
               </div>
               <span className="font-mono text-base font-bold text-[#f3be65]">
                 {formatPrice(appointment.price)}

@@ -17,6 +17,7 @@ interface AgendaWeekViewProps {
   selectedBarberId: string;
   onSelectAppointment: (appointment: Appointment) => void;
   onSlotClick: (slot: { dateStr: string; time: string; barberId: string }) => void;
+  onSelectDay?: (date: Date) => void;
 }
 
 const SPANISH_WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -28,6 +29,7 @@ export function AgendaWeekView({
   selectedBarberId,
   onSelectAppointment,
   onSlotClick,
+  onSelectDay,
 }: AgendaWeekViewProps) {
   const weekDays = getWeekDays(currentDate);
   const todayStr = formatDateISO(new Date());
@@ -61,18 +63,20 @@ export function AgendaWeekView({
               >
                 {/* Day Header */}
                 <div
-                  className={`p-3 border-b border-[#4f4537]/20 text-center flex flex-col items-center justify-between gap-1 sticky top-0 z-10 ${
+                  onClick={() => onSelectDay && onSelectDay(day)}
+                  className={`p-3 border-b border-[#4f4537]/20 text-center flex flex-col items-center justify-between gap-1 sticky top-0 z-10 cursor-pointer group hover:bg-[#201f21] transition-colors ${
                     isToday
                       ? "bg-[#201f21] border-b-2 border-b-[#f3be65]"
                       : "bg-[#131315]"
                   }`}
+                  title="Toca para ver la jornada de este día en detalle"
                 >
-                  <span className="text-[11px] uppercase tracking-wider font-semibold text-[#9c8f7e]">
+                  <span className="text-[11px] uppercase tracking-wider font-semibold text-[#9c8f7e] group-hover:text-[#f3be65] transition-colors">
                     {SPANISH_WEEKDAYS[day.getDay()]}
                   </span>
 
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-transform group-hover:scale-105 ${
                       isToday
                         ? "bg-[#f3be65] text-[#432c00] shadow-md shadow-[#f3be65]/30"
                         : "text-[#e5e1e4]"
