@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Appointment, AppointmentOrigin, Barber, Service } from "@/types/models";
+import { Appointment, AppointmentOrigin, Barber, Client, Service } from "@/types/models";
 import { formatPrice } from "@/lib/utils";
 import { AGENDA_TIME_SLOTS, formatDateISO, useIsMounted, calculateEndTime } from "./agendaUtils";
 
@@ -11,6 +11,7 @@ interface AgendaAppointmentModalProps {
   onClose: () => void;
   barbers: Barber[];
   services: Service[];
+  existingAppointments?: Appointment[];
   editingAppointment?: Appointment | null;
   initialSlot?: { dateStr: string; time: string; barberId: string } | null;
   onSave: (payload: Partial<Appointment>) => Promise<boolean | void>;
@@ -20,6 +21,7 @@ interface FormInnerProps {
   onClose: () => void;
   barbers: Barber[];
   services: Service[];
+  existingAppointments?: Appointment[];
   editingAppointment?: Appointment | null;
   initialSlot?: { dateStr: string; time: string; barberId: string } | null;
   onSave: (payload: Partial<Appointment>) => Promise<boolean | void>;
@@ -29,6 +31,7 @@ function AgendaAppointmentFormInner({
   onClose,
   barbers,
   services,
+  existingAppointments,
   editingAppointment,
   initialSlot,
   onSave,
@@ -79,6 +82,41 @@ function AgendaAppointmentFormInner({
   const [notes, setNotes] = useState(editingAppointment?.notes || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [existingClients, setExistingClients] = useState<Client[]>([]);
+  const [showClientSuggestions, setShowClientSuggestions] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/clients")
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) setExistingClients(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  const filteredClientSuggestions = clientName.trim().length >= 2
+    ? existingClients.filter(
+        (c) =>
+          c.name.toLowerCase().includes(clientName.toLowerCase()) ||
+          c.phone.includes(clientName)
+      ).slice(0, 4)
+    : [];
+
+  const handleSelectClient = (c: Client) => {
+    setClientName(c.name);
+    setClientPhone(c.phone);
+    if (c.email) setClientEmail(c.email);
+    setShowClientSuggestions(false);
+  };
+
+  const conflictAppointment = existingAppointments?.find(
+    (a) =>
+      a.date === date &&
+      a.time === time &&
+      a.barberId === barberId &&
+      a.status !== "cancelled" &&
+      (!editingAppointment || a.id !== editingAppointment.id)
+  );
 
   const selectedService = services.find((s) => s.id === serviceId);
   const duration = selectedService?.durationMinutes || 45;
@@ -94,8 +132,9 @@ function AgendaAppointmentFormInner({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clientName.trim() || !clientPhone.trim() || !serviceId || !barberId) {
-      setErrorMessage("Por favor completa todos los campos requeridos.");
+    const finalPhone = clientPhone.trim() || (origin === "walkin" ? "N/A" : "");
+    if (!clientName.trim() || !finalPhone || !serviceId || !barberId) {
+      setErrorMessage("Por favor completa los campos requeridos (nombre, teléfono, servicio y barbero).");
       return;
     }
 
@@ -108,7 +147,7 @@ function AgendaAppointmentFormInner({
     const payload: Partial<Appointment> = {
       ...(isEditing && editingAppointment ? { id: editingAppointment.id } : {}),
       clientName: clientName.trim(),
-      clientPhone: clientPhone.trim(),
+      clientPhone: finalPhone,
       clientEmail: clientEmail.trim() || undefined,
       serviceId,
       serviceName: serv?.name || "Servicio",
@@ -163,7 +202,7 @@ function AgendaAppointmentFormInner({
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Client Name */}
-        <div>
+        <div className="relative">
           <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
             Nombre Completo del Cliente *
           </label>
@@ -172,21 +211,64 @@ function AgendaAppointmentFormInner({
             required
             placeholder="Ej: Marcelo Díaz"
             value={clientName}
-            onChange={(e) => setClientName(e.target.value)}
+            onFocus={() => setShowClientSuggestions(true)}
+            onChange={(e) => {
+              setClientName(e.target.value);
+              setShowClientSuggestions(true);
+            }}
             className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all"
           />
+
+          {/* Autocomplete suggestions for registered clients */}
+          {showClientSuggestions && filteredClientSuggestions.length > 0 && (
+            <div className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-[#1e1d20] border border-[#f3be65]/40 rounded-xl shadow-2xl p-1.5 space-y-1">
+              <div className="px-2 py-1 text-[10px] text-[#f3be65] uppercase font-bold flex items-center gap-1">
+                <span className="material-symbols-outlined text-[13px]">person_search</span>
+                <span>Clientes Registrados en Salón:</span>
+              </div>
+              {filteredClientSuggestions.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => handleSelectClient(c)}
+                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#2a292d] flex items-center justify-between text-xs text-[#e5e1e4] transition-colors cursor-pointer group"
+                >
+                  <div>
+                    <span className="font-semibold group-hover:text-[#f3be65] transition-colors">
+                      {c.name}
+                    </span>
+                    <span className="text-[11px] text-[#9c8f7e] block">{c.phone}</span>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#f3be65]/15 text-[#f3be65] border border-[#f3be65]/30 font-medium">
+                    {c.totalVisits || 1} visitas
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Client Phone & Email */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-[#d3c4b2] block mb-1 font-medium">
-              Teléfono / WhatsApp *
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs text-[#d3c4b2] font-medium">
+                Teléfono / WhatsApp *
+              </label>
+              {origin === "walkin" && (
+                <button
+                  type="button"
+                  onClick={() => setClientPhone("N/A")}
+                  className="text-[10px] text-[#f3be65] hover:underline cursor-pointer"
+                >
+                  Sin teléfono (Walk-in)
+                </button>
+              )}
+            </div>
             <input
               type="tel"
-              required
-              placeholder="+591 7123 4567"
+              required={origin !== "walkin"}
+              placeholder={origin === "walkin" ? "+591 ... o 'N/A'" : "+591 7123 4567"}
               value={clientPhone}
               onChange={(e) => setClientPhone(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] transition-all"
@@ -285,7 +367,7 @@ function AgendaAppointmentFormInner({
               <option value="">Seleccionar barbero</option>
               {barbers.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.name}
+                  {b.name} ({b.role.split("&")[0].trim()})
                 </option>
               ))}
             </select>
@@ -358,6 +440,22 @@ function AgendaAppointmentFormInner({
             <span className="text-[#22c55e] font-bold">{calculatedEndTime} hrs</span>
           </div>
         </div>
+
+        {/* Conflict / Overlap Alert Banner */}
+        {conflictAppointment && (
+          <div className="p-3 rounded-xl bg-[#f59e0b]/15 border border-[#f59e0b]/40 text-[#fbbf24] text-xs flex items-start gap-2.5 animate-pulse">
+            <span className="material-symbols-outlined text-[18px] shrink-0 text-[#f59e0b]">
+              warning
+            </span>
+            <div>
+              <strong className="block text-[#f3be65]">Aviso de Sobreturno:</strong>
+              <p className="mt-0.5 leading-relaxed text-[#e5e1e4]">
+                {barbers.find((b) => b.id === barberId)?.name || "El barbero"} ya tiene asignada una cita a las{" "}
+                <span className="font-mono font-bold text-[#f3be65]">{time} hrs</span> ({conflictAppointment.clientName} • {conflictAppointment.serviceName || "Servicio"}). Al guardar, se registrará como sobreturno simultáneo.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Status Selection */}
         <div>
@@ -438,6 +536,7 @@ export function AgendaAppointmentModal({
   onClose,
   barbers,
   services,
+  existingAppointments,
   editingAppointment,
   initialSlot,
   onSave,
@@ -484,6 +583,7 @@ export function AgendaAppointmentModal({
           onClose={onClose}
           barbers={barbers}
           services={services}
+          existingAppointments={existingAppointments}
           editingAppointment={editingAppointment}
           initialSlot={initialSlot}
           onSave={onSave}

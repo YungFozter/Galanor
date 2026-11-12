@@ -192,6 +192,10 @@ export default function AdminAgendaPage() {
           };
           setAppointments((prev) => [newApt, ...prev]);
         }
+
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("galanor:appointment-updated"));
+        }
       }
     } catch (err) {
       console.error("Error saving appointment:", err);
@@ -218,6 +222,10 @@ export default function AdminAgendaPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: newStatus }),
       });
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("galanor:appointment-updated"));
+      }
 
       if (newStatus === "in_progress") {
         toast.info(`Turno en marcha: ${clientName} sentado en silla`, {
@@ -254,6 +262,9 @@ export default function AdminAgendaPage() {
       await fetch(`/api/appointments?id=${id}`, {
         method: "DELETE",
       });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("galanor:appointment-updated"));
+      }
       toast.success("Turno eliminado permanentemente", {
         description: `Se eliminó la cita de ${clientName}`,
       });
@@ -397,6 +408,7 @@ export default function AdminAgendaPage() {
         onClose={() => setIsModalOpen(false)}
         barbers={barbers}
         services={services}
+        existingAppointments={appointments}
         editingAppointment={editingAppointment}
         initialSlot={selectedSlotForNew}
         onSave={handleSaveAppointment}
