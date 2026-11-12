@@ -19,6 +19,8 @@ import { AgendaListView } from "@/components/admin/agenda/AgendaListView";
 import BarberTimeline from "@/components/admin/BarberTimeline";
 import { AgendaAppointmentModal } from "@/components/admin/agenda/AgendaAppointmentModal";
 import { AgendaAppointmentDetailDrawer } from "@/components/admin/agenda/AgendaAppointmentDetailDrawer";
+import { AgendaPrintSheet } from "@/components/admin/agenda/AgendaPrintSheet";
+import { toast } from "sonner";
 
 export default function AdminAgendaPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -110,6 +112,11 @@ export default function AdminAgendaPage() {
     setIsRefreshing(true);
     try {
       await loadData();
+      toast.success("Agenda sincronizada", {
+        description: "Turnos y estados actualizados en tiempo real",
+      });
+    } catch {
+      toast.error("Error al sincronizar agenda");
     } finally {
       setIsRefreshing(false);
     }
@@ -165,6 +172,10 @@ export default function AdminAgendaPage() {
 
       const data = await res.json();
       if (data.success) {
+        toast.success(isUpdate ? "Cita actualizada correctamente" : "Turno agendado con éxito", {
+          description: `${payload.clientName} • ${payload.time} hrs`,
+        });
+
         if (isUpdate) {
           setAppointments((prev) =>
             prev.map((a) => (a.id === payload.id ? { ...a, ...payload } : a))
@@ -185,12 +196,16 @@ export default function AdminAgendaPage() {
       }
     } catch (err) {
       console.error("Error saving appointment:", err);
+      toast.error("Ocurrió un error al guardar la cita");
       throw err;
     }
   };
 
-  // Update Status (Confirmed, Completed, Cancelled)
+  // Update Status (Confirmed, In Progress, Completed, Cancelled)
   const handleUpdateStatus = async (id: string, newStatus: Appointment["status"]) => {
+    const targetApt = appointments.find((a) => a.id === id);
+    const clientName = targetApt?.clientName || "Cliente";
+
     setAppointments((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a))
     );
@@ -204,13 +219,33 @@ export default function AdminAgendaPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: newStatus }),
       });
+
+      if (newStatus === "in_progress") {
+        toast.info(`Turno en marcha: ${clientName} sentado en silla`, {
+          description: `Servicio con ${targetApt?.barberName || "barbero"}`,
+        });
+      } else if (newStatus === "completed") {
+        toast.success(`Cita cobrada y finalizada: ${clientName}`, {
+          description: targetApt?.price
+            ? `Cobro registrado: Bs. ${Number(targetApt.price).toFixed(2)}`
+            : undefined,
+        });
+      } else if (newStatus === "cancelled") {
+        toast.error(`Cita cancelada: ${clientName}`);
+      } else if (newStatus === "confirmed") {
+        toast(`Turno de ${clientName} en espera`);
+      }
     } catch (err) {
       console.error("Error updating appointment status:", err);
+      toast.error("Error al actualizar estado del turno");
     }
   };
 
   // Delete Appointment permanently
   const handleDeleteAppointment = async (id: string) => {
+    const targetApt = appointments.find((a) => a.id === id);
+    const clientName = targetApt?.clientName || "Cliente";
+
     setAppointments((prev) => prev.filter((a) => a.id !== id));
     if (selectedAppointmentDetail?.id === id) {
       setSelectedAppointmentDetail(null);
@@ -220,8 +255,12 @@ export default function AdminAgendaPage() {
       await fetch(`/api/appointments?id=${id}`, {
         method: "DELETE",
       });
+      toast.success("Turno eliminado permanentemente", {
+        description: `Se eliminó la cita de ${clientName}`,
+      });
     } catch (err) {
       console.error("Error deleting appointment:", err);
+      toast.error("Error al eliminar la cita");
     }
   };
 
@@ -383,6 +422,13 @@ export default function AdminAgendaPage() {
         onUpdateStatus={handleUpdateStatus}
         onEdit={(apt) => handleOpenEditModal(apt)}
         onDelete={handleDeleteAppointment}
+      />
+
+      {/* Printable Sheet for Physical Reception / Barbers */}
+      <AgendaPrintSheet
+        appointments={filteredAppointments}
+        dateLabel={dateLabel}
+        barbers={barbers}
       />
     </div>
   );

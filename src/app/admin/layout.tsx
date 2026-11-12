@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { Toaster } from "sonner";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminMobileNav } from "@/components/admin/AdminMobileNav";
@@ -58,6 +59,16 @@ export default function AdminLayout({
 
         {/* Global In-Place New Attention / Appointment Modal */}
         <NewAttentionModal />
+
+        {/* Global Toast Notifications */}
+        <Toaster
+          theme="dark"
+          richColors
+          position="top-right"
+          toastOptions={{
+            className: "!bg-[#1b1b1d] !border-[#4f4537]/40 !text-[#e5e1e4] !shadow-2xl",
+          }}
+        />
       </div>
     </NewAttentionModalProvider>
   );

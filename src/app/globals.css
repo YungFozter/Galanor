@@ -715,3 +715,49 @@ h3,
     filter: none !important;
   }
 }
+
+/* Print Styles for Operational Sheets */
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 1cm;
+    size: A4 portrait;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  nav,
+  header,
+  aside,
+  button,
+  .no-print,
+  .no-print-area {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    color: #111111 !important;
+  }
+  .print-table th,
+  .print-table td {
+    border: 1px solid #d1d5db !important;
+    padding: 6px 8px !important;
+    text-align: left !important;
+    color: #111111 !important;
+    background: transparent !important;
+  }
+  .print-table th {
+    background-color: #f3f4f6 !important;
+    font-weight: 700 !important;
+  }
+}

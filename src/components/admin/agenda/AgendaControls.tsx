@@ -128,6 +128,19 @@ export function AgendaControls({
             </button>
           )}
 
+          {/* Print Day Manifest */}
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="px-3 h-8 sm:h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] active:scale-95 border border-[#4f4537]/30 text-xs font-semibold text-[#e5e1e4] flex items-center gap-1.5 transition-all cursor-pointer"
+            title="Imprimir hoja de ruta del día"
+          >
+            <span className="material-symbols-outlined text-[16px] text-[#f3be65]">
+              print
+            </span>
+            <span className="hidden sm:inline">Imprimir</span>
+          </button>
+
           <label className="flex-1 sm:flex-initial flex items-center justify-between sm:justify-start gap-2 px-3 py-1.5 rounded-xl bg-[#201f21] border border-[#4f4537]/30 text-xs text-[#d3c4b2] cursor-pointer hover:border-[#f3be65]/50 transition-all">
             <div className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[17px] text-[#f3be65]">
