@@ -2,15 +2,20 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Barber } from "@/types/models";
-import { TeamFilterState, TeamKpisData } from "@/types/barberTeam";
+import { TeamFilterState, TeamKpisData, BarberWorkStatus } from "@/types/barberTeam";
 import { BarberTeamHeader } from "@/components/admin/equipo/BarberTeamHeader";
 import { BarberTeamKpis } from "@/components/admin/equipo/BarberTeamKpis";
+import { BarberCard } from "@/components/admin/equipo/BarberCard";
+import { toast } from "sonner";
 
 export default function AdminEquipoPage() {
   const [barbers, setBarbers] = useState<Barber[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedBarber, setSelectedBarber] = useState<Barber | null>(null);
+  const [editingBarber, setEditingBarber] = useState<Barber | null>(null);
+
   const [name, setName] = useState("");
   const [role, setRole] = useState("Barbero Especialista");
   const [experienceYears, setExperienceYears] = useState(3);
@@ -33,6 +38,7 @@ export default function AdminEquipoPage() {
       if (Array.isArray(data)) setBarbers(data);
     } catch (err) {
       console.error("Error loading barbers:", err);
+      toast.error("Error al cargar equipo de barberos");
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -42,6 +48,30 @@ export default function AdminEquipoPage() {
   useEffect(() => {
     loadBarbers();
   }, [loadBarbers]);
+
+  // Handle live status toggle directly by the Jefe
+  const handleStatusChange = async (barberId: string, newStatus: BarberWorkStatus) => {
+    // Optimistic local update
+    setBarbers((prev) =>
+      prev.map((b) => (b.id === barberId ? { ...b, status: newStatus } : b))
+    );
+
+    try {
+      const res = await fetch("/api/barbers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: barberId, status: newStatus }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.error || "Error al actualizar estado");
+      }
+    } catch (err) {
+      console.error("Error updating barber status:", err);
+      loadBarbers(true);
+      throw err;
+    }
+  };
 
   // Dynamic specialties extraction for header filter dropdown
   const uniqueSpecialties = useMemo(() => {
@@ -247,88 +277,21 @@ export default function AdminEquipoPage() {
         /* Team Cards Grid */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredBarbers.map((barber) => (
-            <div
+            <BarberCard
               key={barber.id}
-              className="p-6 rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 hover:border-[#f3be65]/40 transition-all flex flex-col justify-between space-y-4 shadow-md"
-            >
-              <div>
-                <div className="flex items-center gap-4">
-                  <img
-                    src={barber.avatar}
-                    alt={barber.name}
-                    className="w-16 h-16 rounded-xl object-cover border border-[#4f4537]/40 shadow-inner"
-                  />
-                  <div>
-                    <h3 className="font-serif text-lg font-semibold text-[#e5e1e4]">
-                      {barber.name}
-                    </h3>
-                    <p className="text-xs text-[#f3be65] font-medium">{barber.role}</p>
-                    <div className="flex items-center gap-2 text-xs text-[#9c8f7e] mt-1">
-                      <span className="flex items-center gap-0.5 text-[#f3be65] font-semibold">
-                        ★ {barber.rating}
-                      </span>
-                      <span>•</span>
-                      <span>{barber.experienceYears} años exp.</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Commission and Shift info */}
-                <div className="mt-4 p-3 rounded-xl bg-[#201f21] border border-[#4f4537]/20 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="text-[#9c8f7e] block text-[10px] uppercase font-semibold">
-                      Comisión Pactada
-                    </span>
-                    <span className="font-semibold text-[#e5e1e4]">
-                      {barber.commissionRate || 50}% sobre servicios
-                    </span>
-                  </div>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-                      barber.status === "busy"
-                        ? "bg-amber-400/10 text-amber-400 border-amber-400/30"
-                        : barber.status === "away"
-                        ? "bg-orange-400/10 text-orange-400 border-orange-400/30"
-                        : barber.status === "off_duty"
-                        ? "bg-[#353437]/50 text-[#9c8f7e] border-[#4f4537]/30"
-                        : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                    }`}
-                  >
-                    {barber.status === "busy"
-                      ? "En Servicio"
-                      : barber.status === "away"
-                      ? "En Pausa"
-                      : barber.status === "off_duty"
-                      ? "Fuera de Turno"
-                      : "Disponible"}
-                  </span>
-                </div>
-
-                {/* Specialties */}
-                <div className="mt-4">
-                  <span className="text-[11px] uppercase tracking-wider text-[#9c8f7e] block mb-1.5 font-medium">
-                    Especialidades
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {barber.specialties?.map((spec, i) => (
-                      <span
-                        key={i}
-                        className="px-2.5 py-1 rounded-lg bg-[#131315] border border-[#4f4537]/30 text-xs text-[#d3c4b2]"
-                      >
-                        {spec}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-[#4f4537]/20 flex items-center justify-between text-xs">
-                <span className="text-[#9c8f7e]">Reseñas verificadas: {barber.reviewCount}</span>
-                <button className="text-[#f3be65] hover:underline font-medium">
-                  Editar perfil
-                </button>
-              </div>
-            </div>
+              barber={barber}
+              onViewProfile={(b) => setSelectedBarber(b)}
+              onEditProfile={(b) => {
+                setEditingBarber(b);
+                setName(b.name);
+                setRole(b.role);
+                setExperienceYears(b.experienceYears);
+                setCommissionRate(b.commissionRate || 50);
+                setSpecialties(b.specialties?.join(", ") || "");
+                setIsModalOpen(true);
+              }}
+              onStatusChange={handleStatusChange}
+            />
           ))}
         </div>
       )}

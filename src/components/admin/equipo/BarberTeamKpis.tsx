@@ -121,3 +121,4 @@ export const BarberTeamKpis: React.FC<BarberTeamKpisProps> = ({ kpis }) => {
     </div>
   );
 };
+

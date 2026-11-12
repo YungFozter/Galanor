@@ -191,3 +191,4 @@ export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
     </div>
   );
 };
+
