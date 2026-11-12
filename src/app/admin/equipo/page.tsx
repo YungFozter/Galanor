@@ -6,6 +6,7 @@ import { TeamFilterState, TeamKpisData, BarberWorkStatus } from "@/types/barberT
 import { BarberTeamHeader } from "@/components/admin/equipo/BarberTeamHeader";
 import { BarberTeamKpis } from "@/components/admin/equipo/BarberTeamKpis";
 import { BarberCard } from "@/components/admin/equipo/BarberCard";
+import { BarberModal } from "@/components/admin/equipo/BarberModal";
 import { toast } from "sonner";
 
 export default function AdminEquipoPage() {
@@ -15,12 +16,6 @@ export default function AdminEquipoPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBarber, setSelectedBarber] = useState<Barber | null>(null);
   const [editingBarber, setEditingBarber] = useState<Barber | null>(null);
-
-  const [name, setName] = useState("");
-  const [role, setRole] = useState("Barbero Especialista");
-  const [experienceYears, setExperienceYears] = useState(3);
-  const [commissionRate, setCommissionRate] = useState(50);
-  const [specialties, setSpecialties] = useState("Fade de Precisión, Barba");
 
   const [filters, setFilters] = useState<TeamFilterState>({
     search: "",
@@ -158,36 +153,20 @@ export default function AdminEquipoPage() {
     });
   }, [barbers, filters]);
 
-  const handleCreateBarber = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-
-    const specsArray = specialties
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    try {
-      const res = await fetch("/api/barbers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          role,
-          experienceYears,
-          commissionRate,
-          specialties: specsArray,
-        }),
-      });
-      const data = await res.json();
-      if (data.success && data.barber) {
-        setBarbers((prev) => [data.barber, ...prev]);
-        setIsModalOpen(false);
-        setName("");
-      }
-    } catch (err) {
-      console.error("Error creating barber:", err);
+  const handleSaveSuccess = (savedBarber: Barber, isEdit: boolean) => {
+    if (isEdit) {
+      setBarbers((prev) =>
+        prev.map((b) => (b.id === savedBarber.id ? savedBarber : b))
+      );
+    } else {
+      setBarbers((prev) => [savedBarber, ...prev]);
     }
+    setEditingBarber(null);
+  };
+
+  const handleDeactivateSuccess = (barberId: string) => {
+    setBarbers((prev) => prev.filter((b) => b.id !== barberId));
+    setEditingBarber(null);
   };
 
   return (
@@ -196,7 +175,10 @@ export default function AdminEquipoPage() {
       <BarberTeamHeader
         filters={filters}
         onFilterChange={setFilters}
-        onOpenAddModal={() => setIsModalOpen(true)}
+        onOpenAddModal={() => {
+          setEditingBarber(null);
+          setIsModalOpen(true);
+        }}
         onRefresh={() => loadBarbers(true)}
         isRefreshing={isRefreshing}
         specialtiesList={uniqueSpecialties}
@@ -283,11 +265,6 @@ export default function AdminEquipoPage() {
               onViewProfile={(b) => setSelectedBarber(b)}
               onEditProfile={(b) => {
                 setEditingBarber(b);
-                setName(b.name);
-                setRole(b.role);
-                setExperienceYears(b.experienceYears);
-                setCommissionRate(b.commissionRate || 50);
-                setSpecialties(b.specialties?.join(", ") || "");
                 setIsModalOpen(true);
               }}
               onStatusChange={handleStatusChange}
@@ -296,104 +273,17 @@ export default function AdminEquipoPage() {
         </div>
       )}
 
-      {/* Add Barber Modal (Basic fallback until Step 4) */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1b1b1d] border border-[#4f4537]/40 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#4f4537]/20 pb-3">
-              <h3 className="font-serif text-lg font-semibold text-[#e5e1e4]">
-                Registrar Nuevo Barbero
-              </h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-[#9c8f7e] hover:text-[#e5e1e4]"
-              >
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateBarber} className="space-y-4">
-              <div>
-                <label className="text-xs text-[#d3c4b2] block mb-1">Nombre Completo *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ej: Nicolás Barraza"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs text-[#d3c4b2] block mb-1">Rol / Especialidad *</label>
-                <input
-                  type="text"
-                  required
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs text-[#d3c4b2] block mb-1">Años Experiencia</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="40"
-                    value={experienceYears}
-                    onChange={(e) => setExperienceYears(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs text-[#d3c4b2] block mb-1">Comisión (%)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={commissionRate}
-                    onChange={(e) => setCommissionRate(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs text-[#d3c4b2] block mb-1">
-                  Especialidades (separadas por coma)
-                </label>
-                <input
-                  type="text"
-                  value={specialties}
-                  onChange={(e) => setSpecialties(e.target.value)}
-                  placeholder="Low Fade, Ritual de Barba, Tijera"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#201f21] text-xs text-[#d3c4b2] hover:text-[#e5e1e4]"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#d4a24c] hover:bg-[#f3be65] text-[#432c00] text-xs font-semibold shadow-md shadow-[#d4a24c]/20"
-                >
-                  Guardar Barbero
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Step 4: Full Barber Management Modal for Jefe */}
+      <BarberModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingBarber(null);
+        }}
+        barberToEdit={editingBarber}
+        onSaveSuccess={handleSaveSuccess}
+        onDeactivateSuccess={handleDeactivateSuccess}
+      />
     </div>
   );
 }

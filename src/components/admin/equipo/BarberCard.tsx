@@ -377,3 +377,4 @@ export const BarberCard: React.FC<BarberCardProps> = ({
     </div>
   );
 };
+
