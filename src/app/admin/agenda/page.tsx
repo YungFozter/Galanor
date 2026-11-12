@@ -13,7 +13,6 @@ import { AgendaHeader } from "@/components/admin/agenda/AgendaHeader";
 import { AgendaControls } from "@/components/admin/agenda/AgendaControls";
 import { AgendaDayView } from "@/components/admin/agenda/AgendaDayView";
 import { AgendaWeekView } from "@/components/admin/agenda/AgendaWeekView";
-import { AgendaBiWeeklyView } from "@/components/admin/agenda/AgendaBiWeeklyView";
 import { AgendaMonthView } from "@/components/admin/agenda/AgendaMonthView";
 import { AgendaListView } from "@/components/admin/agenda/AgendaListView";
 import BarberTimeline from "@/components/admin/BarberTimeline";
@@ -357,21 +356,6 @@ export default function AdminAgendaPage() {
               appointments={filteredAppointments}
               selectedBarberId={filters.barberId}
               onSelectAppointment={(apt) => setSelectedAppointmentDetail(apt)}
-              onSlotClick={handleSlotClick}
-            />
-          )}
-
-          {viewMode === "quincena" && (
-            <AgendaBiWeeklyView
-              currentDate={currentDate}
-              barbers={barbers}
-              appointments={filteredAppointments}
-              selectedBarberId={filters.barberId}
-              onSelectAppointment={(apt) => setSelectedAppointmentDetail(apt)}
-              onSelectDay={(dayDate) => {
-                setCurrentDate(dayDate);
-                setViewMode("hoy");
-              }}
               onSlotClick={handleSlotClick}
             />
           )}

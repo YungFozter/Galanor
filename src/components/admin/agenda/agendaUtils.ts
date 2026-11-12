@@ -152,18 +152,6 @@ export function getWeekDays(currentDate: Date): Date[] {
   return days;
 }
 
-export function getBiWeeklyDays(currentDate: Date): Date[] {
-  const d = new Date(currentDate);
-  d.setHours(12, 0, 0, 0);
-  const days: Date[] = [];
-  for (let i = 0; i < 15; i++) {
-    const nextDay = new Date(d);
-    nextDay.setDate(d.getDate() + i);
-    days.push(nextDay);
-  }
-  return days;
-}
-
 export function getMonthCalendarWeeks(currentDate: Date): DayCellData[][] {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -233,9 +221,6 @@ export function navigateDate(
     case "semana":
       next.setDate(next.getDate() + direction * 7);
       break;
-    case "quincena":
-      next.setDate(next.getDate() + direction * 15);
-      break;
     case "mes":
       next.setMonth(next.getMonth() + direction);
       break;
@@ -268,16 +253,6 @@ export function formatDateLabel(currentDate: Date, view: AgendaViewMode): string
       return `${start.getDate()} – ${end.getDate()} de ${SPANISH_MONTHS[start.getMonth()]} ${start.getFullYear()}`;
     }
     return `${start.getDate()} ${SPANISH_MONTHS[start.getMonth()].slice(0, 3)} – ${end.getDate()} ${SPANISH_MONTHS[end.getMonth()].slice(0, 3)} ${end.getFullYear()}`;
-  }
-
-  if (view === "quincena") {
-    const biweek = getBiWeeklyDays(d);
-    const start = biweek[0];
-    const end = biweek[14];
-    if (start.getMonth() === end.getMonth()) {
-      return `Quincena: ${start.getDate()} – ${end.getDate()} de ${SPANISH_MONTHS[start.getMonth()]} ${start.getFullYear()}`;
-    }
-    return `Quincena: ${start.getDate()} ${SPANISH_MONTHS[start.getMonth()].slice(0, 3)} – ${end.getDate()} ${SPANISH_MONTHS[end.getMonth()].slice(0, 3)} ${end.getFullYear()}`;
   }
 
   if (view === "mes") {

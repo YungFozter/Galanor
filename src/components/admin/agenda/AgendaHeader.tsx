@@ -22,7 +22,6 @@ export function AgendaHeader({
     { id: "hoy", label: "Hoy", fullLabel: "Hoy (Columnas)", icon: "view_day" },
     { id: "cronograma", label: "Gantt", fullLabel: "Cronograma (Gantt)", icon: "view_timeline" },
     { id: "semana", label: "Semana", fullLabel: "Semana", icon: "calendar_view_week" },
-    { id: "quincena", label: "15 Días", fullLabel: "15 Días", icon: "date_range" },
     { id: "mes", label: "Mes", fullLabel: "Mes", icon: "calendar_month" },
     { id: "lista", label: "Lista", fullLabel: "Lista", icon: "format_list_bulleted" },
   ];
