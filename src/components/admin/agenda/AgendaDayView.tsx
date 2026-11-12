@@ -154,100 +154,135 @@ export function AgendaDayView({
 
                   {/* Barber Slots for this Time */}
                   {displayedBarbers.map((barber) => {
-                    const apt = dayAppointments.find(
+                    const slotApts = dayAppointments.filter(
                       (a) => a.barberId === barber.id && a.time === slotTime
                     );
 
-                    if (apt) {
-                      const style = getStatusStyle(apt.status);
-                      const delayInfo = getAppointmentDelay(apt.time, apt.date, apt.status, true);
-                      const isOverdue = delayInfo.isDelayed;
-
-                      const originBadge = apt.origin === "walkin"
-                        ? { label: "Presencial", icon: "⚡", bg: "bg-[#f59e0b]/15 text-[#fbbf24] border-[#f59e0b]/30" }
-                        : apt.origin === "phone"
-                        ? { label: "Llamada", icon: "📞", bg: "bg-[#38bdf8]/15 text-[#38bdf8] border-[#38bdf8]/30" }
-                        : { label: "Cita Web", icon: "🌐", bg: "bg-[#0284c7]/15 text-[#38bdf8] border-[#0284c7]/30" };
-
+                    if (slotApts.length > 0) {
                       return (
                         <div
                           key={`${barber.id}-${slotTime}`}
-                          onClick={() => onSelectAppointment(apt)}
-                          className={`p-2.5 sm:p-3 border-b border-r border-[#4f4537]/20 cursor-pointer transition-all hover:brightness-110 relative group ${
-                            isOverdue
-                              ? "bg-[#ef4444]/[0.08] hover:bg-[#ef4444]/[0.12]"
-                              : apt.status === "in_progress"
-                              ? "bg-[#f3be65]/[0.08] hover:bg-[#f3be65]/[0.12] ring-1 ring-[#f3be65]/40"
-                              : style.bg
-                          }`}
+                          className="p-1.5 sm:p-2 border-b border-r border-[#4f4537]/20 flex flex-col gap-1.5 bg-[#171719]/40 relative group/slot min-h-[64px]"
                         >
-                          {/* Left Accent Bar */}
-                          <div
-                            className={`absolute left-0 top-0 bottom-0 w-1 ${
-                              isOverdue
-                                ? "bg-[#ef4444] animate-pulse"
-                                : apt.status === "in_progress"
-                                ? "bg-[#f3be65]"
-                                : style.dot
-                            }`}
-                          />
-
-                          <div className="flex items-start justify-between gap-1.5 pl-1.5">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-xs font-bold text-[#e5e1e4] block truncate group-hover:text-[#f3be65] transition-colors">
-                                  {apt.clientName}
-                                </span>
-                                <span
-                                  className={`inline-flex items-center gap-0.5 text-[9px] px-1.5 py-0.5 rounded-md font-semibold border ${originBadge.bg}`}
-                                  title={`Canal de origen: ${originBadge.label}`}
-                                >
-                                  <span>{originBadge.icon}</span>
-                                  <span className="hidden sm:inline">{originBadge.label}</span>
-                                </span>
-                              </div>
-                              <span className="text-[11px] text-[#d3c4b2] block truncate mt-0.5">
-                                {apt.serviceName || "Servicio"}
+                          {slotApts.length > 1 && (
+                            <div className="flex items-center justify-between px-2 py-0.5 rounded-lg bg-[#f59e0b]/15 text-[#fbbf24] border border-[#f59e0b]/30 text-[10px] font-semibold animate-pulse">
+                              <span className="flex items-center gap-1">
+                                <span className="material-symbols-outlined text-[12px]">warning</span>
+                                <span>Sobreturno ({slotApts.length})</span>
                               </span>
-                              <span className="text-[10px] text-[#9c8f7e] block mt-0.5">
-                                {apt.clientPhone}
-                              </span>
-                            </div>
-
-                            <div className="text-right shrink-0">
-                              <span className="font-mono text-xs font-bold text-[#f3be65] block">
-                                {formatPrice(apt.price)}
-                              </span>
-                              <div className="flex flex-col items-end gap-1 mt-1">
-                                {isOverdue && (
-                                  <span
-                                    className="text-[9px] px-1.5 py-0.5 rounded-md font-bold bg-[#ef4444]/25 text-[#f87171] border border-[#ef4444]/40 animate-pulse"
-                                    title={`Atrasado por ${delayInfo.label}`}
-                                  >
-                                    ⏱ {delayInfo.label}
-                                  </span>
-                                )}
-                                <span
-                                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-semibold border inline-flex items-center gap-1 ${
-                                    isOverdue
-                                      ? "bg-[#ef4444]/20 text-[#f87171] border-[#ef4444]/40"
-                                      : `${style.text} ${style.border}`
-                                  }`}
-                                >
-                                  {apt.status === "in_progress" && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping" />
-                                  )}
-                                  <span>{style.label}</span>
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {apt.notes && (
-                            <div className="mt-1.5 text-[10px] text-[#9c8f7e] italic truncate pl-1.5 border-t border-[#4f4537]/20 pt-1">
-                              💬 {apt.notes}
+                              <span className="font-mono text-[9px]">Mismo horario</span>
                             </div>
                           )}
+
+                          {slotApts.map((apt) => {
+                            const style = getStatusStyle(apt.status);
+                            const delayInfo = getAppointmentDelay(apt.time, apt.date, apt.status, true);
+                            const isOverdue = delayInfo.isDelayed;
+
+                            const originBadge = apt.origin === "walkin"
+                              ? { label: "Presencial", icon: "⚡", bg: "bg-[#f59e0b]/15 text-[#fbbf24] border-[#f59e0b]/30" }
+                              : apt.origin === "phone"
+                              ? { label: "Llamada", icon: "📞", bg: "bg-[#38bdf8]/15 text-[#38bdf8] border-[#38bdf8]/30" }
+                              : { label: "Cita Web", icon: "🌐", bg: "bg-[#0284c7]/15 text-[#38bdf8] border-[#0284c7]/30" };
+
+                            return (
+                              <div
+                                key={apt.id}
+                                onClick={() => onSelectAppointment(apt)}
+                                className={`p-2.5 rounded-xl border border-[#4f4537]/25 cursor-pointer transition-all hover:brightness-110 relative group ${
+                                  isOverdue
+                                    ? "bg-[#ef4444]/[0.08] hover:bg-[#ef4444]/[0.12] border-[#ef4444]/40"
+                                    : apt.status === "in_progress"
+                                    ? "bg-[#f3be65]/[0.08] hover:bg-[#f3be65]/[0.12] ring-1 ring-[#f3be65]/40 border-[#f3be65]/40"
+                                    : style.bg
+                                }`}
+                              >
+                                {/* Left Accent Bar */}
+                                <div
+                                  className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-xl ${
+                                    isOverdue
+                                      ? "bg-[#ef4444] animate-pulse"
+                                      : apt.status === "in_progress"
+                                      ? "bg-[#f3be65]"
+                                      : style.dot
+                                  }`}
+                                />
+
+                                <div className="flex items-start justify-between gap-1.5 pl-1.5">
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className="text-xs font-bold text-[#e5e1e4] block truncate group-hover:text-[#f3be65] transition-colors">
+                                        {apt.clientName}
+                                      </span>
+                                      <span
+                                        className={`inline-flex items-center gap-0.5 text-[9px] px-1.5 py-0.5 rounded-md font-semibold border ${originBadge.bg}`}
+                                        title={`Canal de origen: ${originBadge.label}`}
+                                      >
+                                        <span>{originBadge.icon}</span>
+                                        <span className="hidden sm:inline">{originBadge.label}</span>
+                                      </span>
+                                    </div>
+                                    <span className="text-[11px] text-[#d3c4b2] block truncate mt-0.5">
+                                      {apt.serviceName || "Servicio"}
+                                    </span>
+                                    <span className="text-[10px] text-[#9c8f7e] block mt-0.5">
+                                      {apt.clientPhone}
+                                    </span>
+                                  </div>
+
+                                  <div className="text-right shrink-0">
+                                    <span className="font-mono text-xs font-bold text-[#f3be65] block">
+                                      {formatPrice(apt.price)}
+                                    </span>
+                                    <div className="flex flex-col items-end gap-1 mt-1">
+                                      {isOverdue && (
+                                        <span
+                                          className="text-[9px] px-1.5 py-0.5 rounded-md font-bold bg-[#ef4444]/25 text-[#f87171] border border-[#ef4444]/40 animate-pulse"
+                                          title={`Atrasado por ${delayInfo.label}`}
+                                        >
+                                          ⏱ {delayInfo.label}
+                                        </span>
+                                      )}
+                                      <span
+                                        className={`text-[9px] px-1.5 py-0.5 rounded-full font-semibold border inline-flex items-center gap-1 ${
+                                          isOverdue
+                                            ? "bg-[#ef4444]/20 text-[#f87171] border-[#ef4444]/40"
+                                            : `${style.text} ${style.border}`
+                                        }`}
+                                      >
+                                        {apt.status === "in_progress" && (
+                                          <span className="w-1.5 h-1.5 rounded-full bg-[#f3be65] animate-ping" />
+                                        )}
+                                        <span>{style.label}</span>
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {apt.notes && (
+                                  <div className="mt-1.5 text-[10px] text-[#9c8f7e] italic truncate pl-1.5 border-t border-[#4f4537]/20 pt-1">
+                                    💬 {apt.notes}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+
+                          {/* Quick Add Extra Slot Button on Hover */}
+                          <button
+                            onClick={() =>
+                              onSlotClick({
+                                dateStr: currentDateStr,
+                                time: slotTime,
+                                barberId: barber.id,
+                              })
+                            }
+                            className="opacity-0 group-hover/slot:opacity-100 transition-opacity py-1 rounded-lg bg-[#201f21] hover:bg-[#2a2a2c] text-[10px] text-[#9c8f7e] hover:text-[#f3be65] flex items-center justify-center gap-1 cursor-pointer border border-[#4f4537]/30"
+                            title="Añadir sobreturno en este mismo horario"
+                          >
+                            <span className="material-symbols-outlined text-[13px]">add</span>
+                            <span>Sobreturno</span>
+                          </button>
                         </div>
                       );
                     }

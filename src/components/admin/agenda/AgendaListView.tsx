@@ -185,33 +185,71 @@ export function AgendaListView({
                       className="inline-flex items-center gap-1.5"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {apt.status === "confirmed" && (
+                      {/* Estado: Iniciar Atención (En Silla) si está en espera */}
+                      {(apt.status === "confirmed" || apt.status === "pending") && (
                         <button
-                          onClick={() => onUpdateStatus(apt.id, "completed")}
-                          className="p-1.5 rounded-lg bg-[#22c55e]/15 hover:bg-[#22c55e]/25 text-[#22c55e] transition-colors"
-                          title="Marcar como Atendida"
+                          onClick={() => onUpdateStatus(apt.id, "in_progress")}
+                          className="p-1.5 rounded-lg bg-[#f3be65]/20 hover:bg-[#f3be65]/30 text-[#f3be65] border border-[#f3be65]/40 transition-colors cursor-pointer"
+                          title="Sentar en silla (Iniciar atención)"
                         >
                           <span className="material-symbols-outlined text-[17px]">
-                            check_circle
+                            play_arrow
                           </span>
                         </button>
                       )}
 
-                      {apt.status !== "cancelled" && (
+                      {/* Estado: Cobrar / Finalizar si está en atención o en espera */}
+                      {apt.status === "in_progress" && (
+                        <button
+                          onClick={() => onUpdateStatus(apt.id, "completed")}
+                          className="p-1.5 rounded-lg bg-[#22c55e]/20 hover:bg-[#22c55e]/30 text-[#22c55e] border border-[#22c55e]/40 transition-colors cursor-pointer"
+                          title="Cobrar y finalizar turno"
+                        >
+                          <span className="material-symbols-outlined text-[17px]">
+                            payments
+                          </span>
+                        </button>
+                      )}
+
+                      {/* Volver a espera si está en silla o completada */}
+                      {(apt.status === "completed" || apt.status === "in_progress") && (
+                        <button
+                          onClick={() => onUpdateStatus(apt.id, "confirmed")}
+                          className="p-1.5 rounded-lg bg-[#f59e0b]/15 hover:bg-[#f59e0b]/25 text-[#f59e0b] border border-[#f59e0b]/30 transition-colors cursor-pointer"
+                          title="Regresar a sala de espera"
+                        >
+                          <span className="material-symbols-outlined text-[17px]">
+                            schedule
+                          </span>
+                        </button>
+                      )}
+
+                      {/* Cancelar / Reactivar */}
+                      {apt.status === "cancelled" ? (
+                        <button
+                          onClick={() => onUpdateStatus(apt.id, "confirmed")}
+                          className="p-1.5 rounded-lg bg-[#38bdf8]/15 hover:bg-[#38bdf8]/25 text-[#38bdf8] border border-[#38bdf8]/30 transition-colors cursor-pointer"
+                          title="Reactivar cita cancelada"
+                        >
+                          <span className="material-symbols-outlined text-[17px]">
+                            replay
+                          </span>
+                        </button>
+                      ) : (
                         <button
                           onClick={() => onUpdateStatus(apt.id, "cancelled")}
-                          className="p-1.5 rounded-lg bg-[#ef4444]/15 hover:bg-[#ef4444]/25 text-[#f87171] transition-colors"
+                          className="p-1.5 rounded-lg bg-[#ef4444]/15 hover:bg-[#ef4444]/25 text-[#f87171] border border-[#ef4444]/30 transition-colors cursor-pointer"
                           title="Cancelar Cita"
                         >
                           <span className="material-symbols-outlined text-[17px]">
-                            cancel
+                            close
                           </span>
                         </button>
                       )}
 
                       <button
                         onClick={() => onOpenEditModal(apt)}
-                        className="p-1.5 rounded-lg bg-[#201f21] hover:bg-[#2a2a2c] text-[#d3c4b2] transition-colors"
+                        className="p-1.5 rounded-lg bg-[#201f21] hover:bg-[#2a2a2c] text-[#d3c4b2] border border-[#4f4537]/30 transition-colors cursor-pointer"
                         title="Editar Cita"
                       >
                         <span className="material-symbols-outlined text-[17px]">
@@ -229,7 +267,7 @@ export function AgendaListView({
                             onDeleteAppointment(apt.id);
                           }
                         }}
-                        className="p-1.5 rounded-lg bg-[#201f21] hover:bg-red-500/20 text-[#9c8f7e] hover:text-red-400 transition-colors"
+                        className="p-1.5 rounded-lg bg-[#201f21] hover:bg-red-500/20 text-[#9c8f7e] hover:text-red-400 border border-[#4f4537]/30 transition-colors cursor-pointer"
                         title="Eliminar registro"
                       >
                         <span className="material-symbols-outlined text-[17px]">
