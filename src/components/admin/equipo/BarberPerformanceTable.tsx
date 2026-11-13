@@ -362,3 +362,4 @@ export const BarberPerformanceTable: React.FC<BarberPerformanceTableProps> = ({
     </div>
   );
 };
+

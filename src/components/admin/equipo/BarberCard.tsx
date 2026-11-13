@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Barber } from "@/types/models";
-import { BarberWorkStatus } from "@/types/barberTeam";
+import { BarberWorkStatus, SHIFT_DEFINITIONS } from "@/types/barberTeam";
 import { toast } from "sonner";
 
 interface BarberCardProps {
@@ -23,12 +23,16 @@ export const BarberCard: React.FC<BarberCardProps> = ({
 
   const status = barber.status || "available";
   const chairName = barber.chairName || barber.chairId || "Silla Asignada";
+  const shiftType = barber.shiftType || "full";
+  const shiftDef = SHIFT_DEFINITIONS[shiftType] || SHIFT_DEFINITIONS.full;
+  const shiftHours = barber.shiftHours || shiftDef.hours;
+
   const phone = barber.phone || "+591 7000 0000";
   const cleanPhone = phone.replace(/[^0-9]/g, "");
 
   // Pre-formatted WhatsApp link for direct communication
   const whatsappMessage = encodeURIComponent(
-    `Hola ${barber.name}, te escribo desde la administración de Galanor.`
+    `Hola ${barber.name}, te escribo desde la administración de Galanor respecto a tu turno en ${chairName}.`
   );
   const whatsappUrl = `https://wa.me/${cleanPhone}?text=${whatsappMessage}`;
 
@@ -57,10 +61,10 @@ export const BarberCard: React.FC<BarberCardProps> = ({
   const turnCount = status === "off_duty" ? "0 / 0" : status === "busy" ? "7 / 8" : "6 / 8";
   const turnLabel =
     status === "off_duty"
-      ? "Franco Semanal"
+      ? "Turno concluido"
       : status === "busy"
       ? "En servicio ahora"
-      : "2 libres hoy";
+      : "Disponible en silla";
 
   const isBusy = status === "busy";
   const isOffDuty = status === "off_duty";
@@ -75,12 +79,33 @@ export const BarberCard: React.FC<BarberCardProps> = ({
           : "border-[#4f4537]/30 hover:border-[#f3be65]/40 hover:shadow-xl hover:shadow-[#d4a24c]/5"
       }`}
     >
-      <div className="flex flex-col gap-4">
-        {/* Top Card Row: Chair & Status Badge */}
-        <div className="flex items-center justify-between gap-2">
-          <span className="px-2.5 py-1 rounded-lg bg-[#201f21] border border-[#4f4537]/30 text-[#f3be65] text-[11px] font-semibold tracking-wider uppercase truncate">
-            {chairName}
-          </span>
+      <div className="flex flex-col gap-3.5">
+        {/* Top Card Row: Chair + Shift Badge + Interactive Status */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="px-2.5 py-1 rounded-lg bg-[#201f21] border border-[#4f4537]/30 text-[#f3be65] text-[11px] font-semibold tracking-wider uppercase truncate">
+              {chairName}
+            </span>
+
+            {/* Shift Badge: Mañana / Tarde / Completa */}
+            <span
+              className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border flex items-center gap-1 shrink-0 ${
+                shiftType === "morning"
+                  ? "bg-amber-400/10 text-amber-300 border-amber-400/30"
+                  : shiftType === "afternoon"
+                  ? "bg-indigo-400/10 text-indigo-300 border-indigo-400/30"
+                  : shiftType === "flexible"
+                  ? "bg-purple-400/10 text-purple-300 border-purple-400/30"
+                  : "bg-[#201f21] text-[#d3c4b2] border-[#4f4537]/30"
+              }`}
+              title={`Franja de turno: ${shiftHours}`}
+            >
+              <span className="material-symbols-outlined text-[12px]">
+                {shiftDef.icon}
+              </span>
+              <span>{shiftDef.shortLabel}</span>
+            </span>
+          </div>
 
           {/* Interactive Live Status Pill with Quick Dropdown */}
           <div className="relative">
@@ -173,6 +198,31 @@ export const BarberCard: React.FC<BarberCardProps> = ({
               </>
             )}
           </div>
+        </div>
+
+        {/* Shift Schedule Banner (Shared Chair info) */}
+        <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#131315] border border-[#4f4537]/25 text-[11px] text-[#9c8f7e]">
+          <span className="flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-[14px] text-[#f3be65]">
+              schedule
+            </span>
+            <span>Turno: <strong className="text-[#e5e1e4] font-mono">{shiftHours}</strong></span>
+          </span>
+          {shiftType === "morning" && (
+            <span className="text-[10px] text-amber-400 font-medium">
+              Relevo a las 14:30
+            </span>
+          )}
+          {shiftType === "afternoon" && (
+            <span className="text-[10px] text-indigo-400 font-medium">
+              Toma silla 14:30
+            </span>
+          )}
+          {shiftType === "full" && (
+            <span className="text-[10px] text-emerald-400 font-medium">
+              Puesto Fijo
+            </span>
+          )}
         </div>
 
         {/* Profile Info */}
@@ -352,6 +402,30 @@ export const BarberCard: React.FC<BarberCardProps> = ({
           <span className="material-symbols-outlined text-[17px]">edit</span>
         </button>
 
+        {/* Quick Shift Handover / Relevo de Silla Button for Jefe */}
+        <button
+          type="button"
+          onClick={() => {
+            const nextStatus = status === "available" ? "off_duty" : "available";
+            handleStatusSelect(nextStatus);
+            toast.info(
+              nextStatus === "available"
+                ? `${barber.name} activado en ${chairName} (Relevo)`
+                : `${barber.name} liberó ${chairName} (Fin de turno)`
+            );
+          }}
+          title={
+            status === "available"
+              ? "Ceder/Liberar silla (Efectuar relevo)"
+              : "Activar barbero en la silla (Iniciar turno)"
+          }
+          className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
+        >
+          <span className="material-symbols-outlined text-[18px]">
+            swap_horiz
+          </span>
+        </button>
+
         {/* Quick Pause / Play Toggle for Jefe */}
         <button
           type="button"
@@ -377,4 +451,3 @@ export const BarberCard: React.FC<BarberCardProps> = ({
     </div>
   );
 };
-

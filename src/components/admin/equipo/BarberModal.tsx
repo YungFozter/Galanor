@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Barber } from "@/types/models";
-import { BarberWorkStatus } from "@/types/barberTeam";
+import { BarberWorkStatus, BarberShiftType } from "@/types/barberTeam";
 import { toast } from "sonner";
 
 interface BarberModalProps {
@@ -77,6 +77,8 @@ export const BarberModal: React.FC<BarberModalProps> = ({
   const [phone, setPhone] = useState("+591 ");
   const [email, setEmail] = useState("");
   const [chairName, setChairName] = useState(CHAIR_PRESETS[0]);
+  const [shiftType, setShiftType] = useState<BarberShiftType>("full");
+  const [shiftHours, setShiftHours] = useState("09:00 - 20:00");
   const [experienceYears, setExperienceYears] = useState(3);
   const [commissionRate, setCommissionRate] = useState(50);
   const [productCommissionRate, setProductCommissionRate] = useState(15);
@@ -100,6 +102,8 @@ export const BarberModal: React.FC<BarberModalProps> = ({
       setPhone(barberToEdit.phone || "+591 ");
       setEmail(barberToEdit.email || "");
       setChairName(barberToEdit.chairName || barberToEdit.chairId || CHAIR_PRESETS[0]);
+      setShiftType(barberToEdit.shiftType || "full");
+      setShiftHours(barberToEdit.shiftHours || "09:00 - 20:00");
       setExperienceYears(barberToEdit.experienceYears || 3);
       setCommissionRate(barberToEdit.commissionRate ?? 50);
       setProductCommissionRate(barberToEdit.productCommissionRate ?? 15);
@@ -117,6 +121,8 @@ export const BarberModal: React.FC<BarberModalProps> = ({
       setPhone("+591 ");
       setEmail("");
       setChairName(CHAIR_PRESETS[0]);
+      setShiftType("full");
+      setShiftHours("09:00 - 20:00");
       setExperienceYears(3);
       setCommissionRate(50);
       setProductCommissionRate(15);
@@ -165,6 +171,8 @@ export const BarberModal: React.FC<BarberModalProps> = ({
         email: email.trim(),
         chairId: chairName,
         chairName: chairName,
+        shiftType,
+        shiftHours,
         experienceYears: Number(experienceYears) || 2,
         commissionRate: Number(commissionRate) || 50,
         productCommissionRate: Number(productCommissionRate) || 15,
@@ -362,15 +370,15 @@ export const BarberModal: React.FC<BarberModalProps> = ({
             </div>
           </div>
 
-          {/* Section: Chair & Initial Status */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Section: Chair, Shift & Initial Status */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="text-xs text-[#d3c4b2] block mb-1">Silla Asignada</label>
               <div className="relative">
                 <select
                   value={chairName}
                   onChange={(e) => setChairName(e.target.value)}
-                  className="w-full h-10 appearance-none pl-3.5 pr-8 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] cursor-pointer"
+                  className="w-full h-10 appearance-none pl-3 pr-7 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] cursor-pointer"
                 >
                   {CHAIR_PRESETS.map((chair) => (
                     <option key={chair} value={chair}>
@@ -378,7 +386,33 @@ export const BarberModal: React.FC<BarberModalProps> = ({
                     </option>
                   ))}
                 </select>
-                <span className="material-symbols-outlined text-[#9c8f7e] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px]">
+                <span className="material-symbols-outlined text-[#9c8f7e] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[17px]">
+                  expand_more
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs text-[#d3c4b2] block mb-1">Franja de Turno</label>
+              <div className="relative">
+                <select
+                  value={shiftType}
+                  onChange={(e) => {
+                    const st = e.target.value as BarberShiftType;
+                    setShiftType(st);
+                    if (st === "morning") setShiftHours("09:00 - 14:30");
+                    else if (st === "afternoon") setShiftHours("14:30 - 20:30");
+                    else if (st === "full") setShiftHours("09:00 - 20:00");
+                    else setShiftHours("Rotativo");
+                  }}
+                  className="w-full h-10 appearance-none pl-3 pr-7 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] cursor-pointer"
+                >
+                  <option value="morning">🌅 Mañana (09:00-14:30)</option>
+                  <option value="afternoon">🌇 Tarde (14:30-20:30)</option>
+                  <option value="full">⚡ Completa (09:00-20:00)</option>
+                  <option value="flexible">🔄 Rotativo / Relevo</option>
+                </select>
+                <span className="material-symbols-outlined text-[#9c8f7e] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[17px]">
                   expand_more
                 </span>
               </div>
@@ -390,19 +424,29 @@ export const BarberModal: React.FC<BarberModalProps> = ({
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as BarberWorkStatus)}
-                  className="w-full h-10 appearance-none pl-3.5 pr-8 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] cursor-pointer"
+                  className="w-full h-10 appearance-none pl-3 pr-7 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs text-[#e5e1e4] focus:outline-none focus:border-[#f3be65] cursor-pointer"
                 >
                   <option value="available">🟢 Disponible en Turno</option>
                   <option value="busy">🟡 En Servicio</option>
-                  <option value="away">⏸️ En Pausa Temporal</option>
+                  <option value="away">⏸️ En Pausa</option>
                   <option value="off_duty">⚪ Fuera de Turno</option>
                 </select>
-                <span className="material-symbols-outlined text-[#9c8f7e] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px]">
+                <span className="material-symbols-outlined text-[#9c8f7e] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[17px]">
                   expand_more
                 </span>
               </div>
             </div>
           </div>
+
+          {/* Shared Chair Shift Notice */}
+          {(shiftType === "morning" || shiftType === "afternoon") && (
+            <div className="p-3 rounded-xl bg-[#201f21] border border-[#d4a24c]/30 flex items-center gap-2.5 text-xs text-[#f3be65]">
+              <span className="material-symbols-outlined text-[18px]">sync_alt</span>
+              <span>
+                <strong>Puesto Compartido por Turnos:</strong> La silla física se rota entre el barbero del Turno Mañana (09:00 - 14:30) y el del Turno Tarde (14:30 - 20:30) sin colisión de horarios en la agenda.
+              </span>
+            </div>
+          )}
 
           {/* Section: Economic Pact (Commissions - Jefe Only) */}
           <div className="p-4 rounded-xl bg-[#201f21] border border-[#4f4537]/30 space-y-3">

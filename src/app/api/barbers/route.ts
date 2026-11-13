@@ -31,6 +31,8 @@ export async function GET(request: Request) {
         email,
         chair_id as "chairId",
         chair_id as "chairName",
+        shift_type as "shiftType",
+        shift_hours as "shiftHours",
         status,
         is_active as "isActive",
         schedule
@@ -70,6 +72,8 @@ export async function POST(request: Request) {
       email,
       chairId,
       status,
+      shiftType,
+      shiftHours,
     } = body;
     const tenantId = await getCurrentTenantId();
     const barberId = `barb-${Date.now().toString(36)}`;
@@ -95,11 +99,13 @@ export async function POST(request: Request) {
       await sql`
         INSERT INTO barbers (
           id, tenant_id, name, role, experience_years, rating, review_count, 
-          avatar, specialties, bio, commission_rate, phone, email, chair_id, status, is_active
+          avatar, specialties, bio, commission_rate, phone, email, chair_id, status, is_active,
+          shift_type, shift_hours
         ) VALUES (
           ${barberId}, ${tenantId}, ${name}, ${role}, ${experienceYears || 3}, 5.0, 0, 
           ${defaultAvatar}, ${finalSpecs}, ${bio || ""}, ${finalCommission}, 
-          ${phone || ""}, ${email || ""}, ${chairId || "Silla Flotante"}, ${finalStatus}, true
+          ${phone || ""}, ${email || ""}, ${chairId || "Silla Flotante"}, ${finalStatus}, true,
+          ${shiftType || "full"}, ${shiftHours || "09:00 - 19:00"}
         )
       `;
     }
@@ -120,6 +126,8 @@ export async function POST(request: Request) {
       email: email || "",
       chairId: chairId || "Silla Flotante",
       chairName: chairId || "Silla Flotante",
+      shiftType: shiftType || "full",
+      shiftHours: shiftHours || "09:00 - 19:00",
       status: finalStatus,
       isActive: true,
     };
@@ -151,6 +159,8 @@ export async function PATCH(request: Request) {
       chairId,
       status,
       isActive,
+      shiftType,
+      shiftHours,
     } = body;
 
     if (!id) {
@@ -194,6 +204,12 @@ export async function PATCH(request: Request) {
       }
       if (isActive !== undefined) {
         await sql`UPDATE barbers SET is_active = ${isActive} WHERE id = ${id}`;
+      }
+      if (shiftType !== undefined) {
+        await sql`UPDATE barbers SET shift_type = ${shiftType} WHERE id = ${id}`;
+      }
+      if (shiftHours !== undefined) {
+        await sql`UPDATE barbers SET shift_hours = ${shiftHours} WHERE id = ${id}`;
       }
     }
 

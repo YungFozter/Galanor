@@ -49,6 +49,8 @@ export interface Barber {
   email?: string;
   chairId?: string;
   chairName?: string;
+  shiftType?: "morning" | "afternoon" | "full" | "flexible";
+  shiftHours?: string;
   status?: "available" | "busy" | "away" | "off_duty";
   schedule?: Record<string, { active: boolean; start: string; end: string }>;
   isActive?: boolean;

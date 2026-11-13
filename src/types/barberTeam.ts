@@ -7,6 +7,47 @@ import { Barber } from "./models";
 
 export type BarberWorkStatus = "available" | "busy" | "away" | "off_duty";
 
+export type BarberShiftType = "morning" | "afternoon" | "full" | "flexible";
+
+export interface ShiftDefinition {
+  type: BarberShiftType;
+  label: string;
+  shortLabel: string;
+  hours: string; // ej. "09:00 - 14:30"
+  icon: string;
+}
+
+export const SHIFT_DEFINITIONS: Record<BarberShiftType, ShiftDefinition> = {
+  morning: {
+    type: "morning",
+    label: "Turno Mañana",
+    shortLabel: "MAÑANA",
+    hours: "09:00 - 14:30",
+    icon: "wb_sunny",
+  },
+  afternoon: {
+    type: "afternoon",
+    label: "Turno Tarde",
+    shortLabel: "TARDE",
+    hours: "14:30 - 20:30",
+    icon: "wb_twilight",
+  },
+  full: {
+    type: "full",
+    label: "Jornada Completa",
+    shortLabel: "COMPLETA",
+    hours: "09:00 - 20:00",
+    icon: "schedule",
+  },
+  flexible: {
+    type: "flexible",
+    label: "Rotativo / Relevo",
+    shortLabel: "RELEVO",
+    hours: "Rotativo",
+    icon: "sync_alt",
+  },
+};
+
 export interface BarberDaySchedule {
   active: boolean;
   start: string; // ej. "09:00"

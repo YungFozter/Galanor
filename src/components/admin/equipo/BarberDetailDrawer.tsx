@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Barber } from "@/types/models";
-import { BarberWorkStatus, BarberPortfolioItem } from "@/types/barberTeam";
+import { BarberWorkStatus, BarberPortfolioItem, SHIFT_DEFINITIONS } from "@/types/barberTeam";
 import { toast } from "sonner";
 
 interface BarberDetailDrawerProps {
@@ -46,16 +46,6 @@ const DEFAULT_PORTFOLIO: BarberPortfolioItem[] = [
   },
 ];
 
-const WEEK_DAYS = [
-  { key: "lunes", label: "Lunes", schedule: "09:00 - 19:00", active: true },
-  { key: "martes", label: "Martes", schedule: "09:00 - 19:00", active: true },
-  { key: "miercoles", label: "Miércoles", schedule: "09:00 - 19:00", active: true },
-  { key: "jueves", label: "Jueves", schedule: "09:00 - 19:00", active: true },
-  { key: "viernes", label: "Viernes", schedule: "09:00 - 20:00", active: true },
-  { key: "sabado", label: "Sábado", schedule: "09:00 - 20:00", active: true },
-  { key: "domingo", label: "Domingo", schedule: "Franco Semanal", active: false },
-];
-
 export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
   barber,
   isOpen,
@@ -88,6 +78,9 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
 
   const status = barber.status || "available";
   const chairName = barber.chairName || barber.chairId || "Silla Asignada";
+  const shiftType = barber.shiftType || "full";
+  const shiftDef = SHIFT_DEFINITIONS[shiftType] || SHIFT_DEFINITIONS.full;
+  const shiftHours = barber.shiftHours || shiftDef.hours;
   const commissionRate = barber.commissionRate || 50;
   const phone = barber.phone || "+591 7000 0000";
   const cleanPhone = phone.replace(/[^0-9]/g, "");
@@ -147,9 +140,25 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
             </div>
 
             <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="px-2 py-0.5 rounded-md bg-[#131315] border border-[#4f4537]/30 text-[10px] uppercase font-semibold text-[#f3be65] tracking-wider">
                   {chairName}
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border flex items-center gap-1 ${
+                    shiftType === "morning"
+                      ? "bg-amber-400/10 text-amber-300 border-amber-400/30"
+                      : shiftType === "afternoon"
+                      ? "bg-indigo-400/10 text-indigo-300 border-indigo-400/30"
+                      : shiftType === "flexible"
+                      ? "bg-purple-400/10 text-purple-300 border-purple-400/30"
+                      : "bg-[#131315] text-[#d3c4b2] border-[#4f4537]/30"
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[12px]">
+                    {shiftDef.icon}
+                  </span>
+                  <span>{shiftDef.label}</span>
                 </span>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
@@ -270,6 +279,112 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
           {/* TAB 1: RESUMEN & CONTACTO */}
           {activeTab === "resumen" && (
             <div className="space-y-6">
+              {/* Puesto Físico & Relevo de Turno (Hot-Chair Station) */}
+              <div className="p-4 rounded-2xl bg-[#201f21] border border-[#4f4537]/30 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[18px] text-[#f3be65]">
+                      chair
+                    </span>
+                    <span className="text-xs uppercase tracking-wider text-[#e5e1e4] font-semibold">
+                      Puesto Físico Asignado & Relevo
+                    </span>
+                  </div>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#131315] border border-[#4f4537]/30 text-[11px] font-semibold text-[#f3be65]">
+                    {chairName}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-[#131315] border border-[#4f4537]/25 space-y-1">
+                    <span className="text-[10px] uppercase tracking-wider text-[#9c8f7e] block">
+                      Franja Horaria de Turno
+                    </span>
+                    <div className="flex items-center gap-1.5 text-[#e5e1e4] font-medium">
+                      <span className="material-symbols-outlined text-[16px] text-[#f3be65]">
+                        {shiftDef.icon}
+                      </span>
+                      <span className="font-semibold">{shiftDef.label}</span>
+                    </div>
+                    <div className="font-mono text-xs text-[#d3c4b2]">{shiftHours}</div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-[#131315] border border-[#4f4537]/25 space-y-1">
+                    <span className="text-[10px] uppercase tracking-wider text-[#9c8f7e] block">
+                      Dinámica de Relevo en Silla
+                    </span>
+                    <div className="text-[11px] text-[#d3c4b2] leading-tight">
+                      {shiftType === "morning" && (
+                        <span>
+                          Releva a las <strong>14:30</strong>. Entrega el puesto desinfectado y con toallas limpias al colega de la tarde.
+                        </span>
+                      )}
+                      {shiftType === "afternoon" && (
+                        <span>
+                          Ingresa a las <strong>14:30</strong>. Verifica inventario, navajas y toma posesión de la silla limpia.
+                        </span>
+                      )}
+                      {shiftType === "full" && (
+                        <span>Jornada completa. Uso continuo y prioritario de la estación durante todo el día comercial.</span>
+                      )}
+                      {shiftType === "flexible" && (
+                        <span>Horario rotativo según la demanda del día y asignaciones de recepción.</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Fast handover action button for Jefe */}
+                <div className="pt-2 border-t border-[#4f4537]/20 flex items-center justify-between gap-3 flex-wrap">
+                  <div className="text-[11px] text-[#9c8f7e]">
+                    Estado en estación:{" "}
+                    <strong
+                      className={
+                        status === "off_duty"
+                          ? "text-[#9c8f7e]"
+                          : status === "busy"
+                          ? "text-amber-400"
+                          : "text-emerald-400"
+                      }
+                    >
+                      {status === "off_duty"
+                        ? "Fuera de turno (Puesto liberado)"
+                        : status === "busy"
+                        ? "En servicio con cliente"
+                        : "Disponible en el puesto"}
+                    </strong>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextStatus: BarberWorkStatus =
+                        status === "off_duty" ? "available" : "off_duty";
+                      onStatusChange(barber.id, nextStatus);
+                      toast.success(
+                        nextStatus === "available"
+                          ? `${barber.name} ingresó a ${chairName} (Disponible)`
+                          : `Relevo efectuado: ${barber.name} liberó ${chairName}`
+                      );
+                    }}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                      status === "off_duty"
+                        ? "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+                        : "bg-[#2a2a2c] hover:bg-[#353437] text-[#f3be65] border-[#4f4537]/40"
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[15px]">
+                      {status === "off_duty" ? "login" : "swap_horiz"}
+                    </span>
+                    <span>
+                      {status === "off_duty"
+                        ? "Habilitar Turno en Silla"
+                        : "Efectuar Relevo / Liberar"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               {/* Quick Communication Box */}
               <div className="p-4 rounded-2xl bg-[#201f21] border border-[#4f4537]/30 space-y-3">
                 <span className="text-xs uppercase tracking-wider text-[#f3be65] font-semibold block">
@@ -405,21 +520,35 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                       Carga Horaria Semanal
                     </span>
                     <span className="font-serif text-lg font-semibold text-[#e5e1e4]">
-                      48 Horas Programadas
+                      {shiftType === "morning"
+                        ? "33 Horas Semanales"
+                        : shiftType === "afternoon"
+                        ? "36 Horas Semanales"
+                        : shiftType === "flexible"
+                        ? "Horario Rotativo"
+                        : "48 Horas Semanales"}
                     </span>
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-semibold">
-                  Turno Regular
+                  {shiftDef.label}
                 </span>
               </div>
 
               {/* Weekly Schedule Days List */}
               <div className="space-y-2">
                 <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-semibold block mb-2">
-                  Jornada Semanal (Lunes a Domingo)
+                  Jornada Semanal ({shiftDef.label}: {shiftHours})
                 </span>
-                {WEEK_DAYS.map((day) => (
+                {[
+                  { key: "lunes", label: "Lunes", schedule: shiftHours, active: true },
+                  { key: "martes", label: "Martes", schedule: shiftHours, active: true },
+                  { key: "miercoles", label: "Miércoles", schedule: shiftHours, active: true },
+                  { key: "jueves", label: "Jueves", schedule: shiftHours, active: true },
+                  { key: "viernes", label: "Viernes", schedule: shiftHours, active: true },
+                  { key: "sabado", label: "Sábado", schedule: shiftHours, active: true },
+                  { key: "domingo", label: "Domingo", schedule: "Franco Semanal", active: false },
+                ].map((day) => (
                   <div
                     key={day.key}
                     className="p-3.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 flex items-center justify-between text-xs"
