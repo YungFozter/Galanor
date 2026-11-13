@@ -10,6 +10,8 @@ interface BarberTeamHeaderProps {
   onRefresh: () => void;
   isRefreshing?: boolean;
   specialtiesList?: string[];
+  activeOnShift?: number;
+  totalChairs?: number;
 }
 
 export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
@@ -28,6 +30,8 @@ export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
     "Colorimetría & Matices",
     "Ritual Spa & Ozono",
   ],
+  activeOnShift = 4,
+  totalChairs = 5,
 }) => {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onFilterChange({ ...filters, search: e.target.value });
@@ -57,6 +61,11 @@ export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
     filters.search !== "" ||
     filters.status !== "all" ||
     (filters.specialty !== "all" && filters.specialty !== "");
+
+  const capacityPct = Math.min(
+    100,
+    Math.round(((activeOnShift || 0) / (totalChairs || 1)) * 100)
+  );
 
   return (
     <div className="relative w-full space-y-4">
@@ -111,35 +120,58 @@ export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="p-3 sm:p-4 rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-md">
-        {/* Search Input */}
-        <div className="relative flex-1 min-w-[200px]">
-          <span className="material-symbols-outlined text-[#9c8f7e] absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px]">
-            search
-          </span>
-          <input
-            type="text"
-            value={filters.search}
-            onChange={handleSearchChange}
-            placeholder="Buscar por nombre, especialidad o técnica..."
-            className="w-full h-10 pl-10 pr-9 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] placeholder:text-[#9c8f7e] focus:outline-none focus:border-[#f3be65] transition-all"
-          />
-          {filters.search && (
-            <button
-              type="button"
-              onClick={() => onFilterChange({ ...filters, search: "" })}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9c8f7e] hover:text-[#e5e1e4] p-1"
-            >
-              <span className="material-symbols-outlined text-[16px]">close</span>
-            </button>
-          )}
+      {/* Filter and Search Bar with EN TURNO HOY */}
+      <div className="p-3 sm:p-4 rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 shadow-md">
+        {/* Left Side: Search Input + EN TURNO HOY Indicator */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 min-w-0">
+          {/* Search Input */}
+          <div className="relative flex-1 min-w-[200px]">
+            <span className="material-symbols-outlined text-[#9c8f7e] absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px]">
+              search
+            </span>
+            <input
+              type="text"
+              value={filters.search}
+              onChange={handleSearchChange}
+              placeholder="Buscar por nombre, especialidad o técnica..."
+              className="w-full h-10 pl-10 pr-9 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] placeholder:text-[#9c8f7e] focus:outline-none focus:border-[#f3be65] transition-all"
+            />
+            {filters.search && (
+              <button
+                type="button"
+                onClick={() => onFilterChange({ ...filters, search: "" })}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9c8f7e] hover:text-[#e5e1e4] p-1"
+              >
+                <span className="material-symbols-outlined text-[16px]">close</span>
+              </button>
+            )}
+          </div>
+
+          {/* EN TURNO HOY Compact Indicator (Junto a la barra de búsqueda) */}
+          <div className="shrink-0 flex items-center gap-2.5 h-10 px-3.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 shadow-inner">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+            </span>
+            <div className="flex items-center gap-1.5 text-xs">
+              <span className="text-[10px] uppercase tracking-wider text-[#9c8f7e] font-semibold whitespace-nowrap">
+                En Turno:
+              </span>
+              <span className="font-serif font-semibold text-[#e5e1e4] text-sm">
+                {activeOnShift}
+              </span>
+              <span className="text-[#9c8f7e] text-[11px]">/ {totalChairs} Sillas</span>
+              <span className="text-[10px] text-emerald-400 font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 whitespace-nowrap">
+                {capacityPct}% Capacidad
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Dropdown Selectors */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* Right Side: Dropdown Selectors */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {/* Status Filter */}
-          <div className="relative min-w-[150px] flex-1 sm:flex-initial">
+          <div className="relative min-w-[145px] flex-1 sm:flex-initial">
             <select
               value={filters.status}
               onChange={handleStatusChange}
@@ -157,7 +189,7 @@ export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
           </div>
 
           {/* Specialty Filter */}
-          <div className="relative min-w-[170px] flex-1 sm:flex-initial">
+          <div className="relative min-w-[165px] flex-1 sm:flex-initial">
             <select
               value={filters.specialty}
               onChange={handleSpecialtyChange}
@@ -191,4 +223,3 @@ export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
     </div>
   );
 };
-

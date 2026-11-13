@@ -626,3 +626,4 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
     </>
   );
 };
+

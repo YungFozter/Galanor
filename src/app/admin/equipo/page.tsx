@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Barber } from "@/types/models";
 import { TeamFilterState, TeamKpisData, BarberWorkStatus } from "@/types/barberTeam";
 import { BarberTeamHeader } from "@/components/admin/equipo/BarberTeamHeader";
-import { BarberTeamKpis } from "@/components/admin/equipo/BarberTeamKpis";
 import { BarberCard } from "@/components/admin/equipo/BarberCard";
 import { BarberModal } from "@/components/admin/equipo/BarberModal";
 import { BarberDetailDrawer } from "@/components/admin/equipo/BarberDetailDrawer";
@@ -175,7 +174,7 @@ export default function AdminEquipoPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto px-2 sm:px-4 pb-12">
-      {/* Step 2: Supervisión Header with Filters and Search */}
+      {/* Supervisión Header with Filters, Search and EN TURNO HOY */}
       <BarberTeamHeader
         filters={filters}
         onFilterChange={setFilters}
@@ -186,10 +185,9 @@ export default function AdminEquipoPage() {
         onRefresh={() => loadBarbers(true)}
         isRefreshing={isRefreshing}
         specialtiesList={uniqueSpecialties}
+        activeOnShift={kpis.activeOnShift}
+        totalChairs={kpis.totalChairs}
       />
-
-      {/* Step 2: Live Team KPI Cards */}
-      <BarberTeamKpis kpis={kpis} />
 
       {/* Team Cards Section Title & Status Overview */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#4f4537]/20">
