@@ -7,6 +7,7 @@ import { BarberTeamHeader } from "@/components/admin/equipo/BarberTeamHeader";
 import { BarberCard } from "@/components/admin/equipo/BarberCard";
 import { BarberModal } from "@/components/admin/equipo/BarberModal";
 import { BarberDetailDrawer } from "@/components/admin/equipo/BarberDetailDrawer";
+import { BarberPerformanceTable } from "@/components/admin/equipo/BarberPerformanceTable";
 import { toast } from "sonner";
 
 export default function AdminEquipoPage() {
@@ -274,6 +275,12 @@ export default function AdminEquipoPage() {
           ))}
         </div>
       )}
+
+      {/* Step 6: Team Commercial Performance Table & Commission Breakdown */}
+      <BarberPerformanceTable
+        barbers={barbers}
+        onSelectBarber={(b) => setSelectedBarber(b)}
+      />
 
       {/* Step 4: Full Barber Management Modal for Jefe */}
       <BarberModal
