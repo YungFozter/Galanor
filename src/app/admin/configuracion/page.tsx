@@ -1,36 +1,83 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { BusinessHour } from "@/types/models";
+import React, { useState, useEffect, useCallback } from "react";
+import { BusinessHour, Barber, Service } from "@/types/models";
+import {
+  ConfiguracionTab,
+  SalonSettingsForm,
+} from "@/components/admin/configuracion/configuracionTypes";
+import { ConfiguracionHeader } from "@/components/admin/configuracion/ConfiguracionHeader";
+import { ConfiguracionHorariosSection } from "@/components/admin/configuracion/ConfiguracionHorariosSection";
+import { ConfiguracionUbicacionSection } from "@/components/admin/configuracion/ConfiguracionUbicacionSection";
+import { ConfiguracionSalonSection } from "@/components/admin/configuracion/ConfiguracionSalonSection";
+import { formatPrice } from "@/lib/utils";
+import { useStaffAuth } from "@/contexts/StaffAuthContext";
+import { toast } from "sonner";
 
 export default function AdminConfiguracionPage() {
-  const [salonName, setSalonName] = useState("");
-  const [address, setAddress] = useState("");
-  const [phone, setPhone] = useState("");
-  const [chairsCount, setChairsCount] = useState(5);
+  const { currentRole } = useStaffAuth();
+
+  const [activeTab, setActiveTab] = useState<ConfiguracionTab>("horarios");
   const [hours, setHours] = useState<BusinessHour[]>([]);
-  const [savedSuccess, setSavedSuccess] = useState(false);
+  const [barbers, setBarbers] = useState<Barber[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const [form, setForm] = useState<SalonSettingsForm>({
+    name: "Galanor Barber Studio",
+    phone: "+591 72125280",
+    address: "Av. San Martín, Equipetrol",
+    city: "Santa Cruz, Bolivia",
+    chairsCount: 5,
+    onlineBookingEnabled: true,
+    minAdvanceBookingHours: 1,
+    cancellationNoticeHours: 2,
+  });
+
+  // Load settings from API
+  const loadSettings = useCallback(async () => {
+    try {
+      const [settingsRes, barbsRes, servsRes] = await Promise.all([
+        fetch("/api/settings").then((r) => r.json()),
+        fetch("/api/barbers").then((r) => r.json()),
+        fetch("/api/services").then((r) => r.json()),
+      ]);
+
+      if (settingsRes?.tenant) {
+        setForm((prev) => ({
+          ...prev,
+          name: settingsRes.tenant.name || prev.name,
+          address: settingsRes.tenant.address || prev.address,
+          phone: settingsRes.tenant.phone || prev.phone,
+          city: settingsRes.tenant.city || prev.city,
+          chairsCount: settingsRes.tenant.chairsCount || prev.chairsCount,
+        }));
+      }
+
+      if (Array.isArray(settingsRes?.hours)) {
+        setHours(settingsRes.hours);
+      }
+      if (Array.isArray(barbsRes)) setBarbers(barbsRes);
+      if (Array.isArray(servsRes)) setServices(servsRes);
+    } catch (err) {
+      console.error("Error loading settings:", err);
+      toast.error("Error al cargar la configuración");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    async function loadSettings() {
-      try {
-        const res = await fetch("/api/settings");
-        const data = await res.json();
-        if (data?.tenant) {
-          setSalonName(data.tenant.name || "");
-          setAddress(data.tenant.address || "");
-          setPhone(data.tenant.phone || "");
-          setChairsCount(data.tenant.chairsCount || 5);
-        }
-        if (Array.isArray(data?.hours)) {
-          setHours(data.hours);
-        }
-      } catch (err) {
-        console.error("Error loading settings:", err);
-      }
-    }
     loadSettings();
-  }, []);
+  }, [loadSettings]);
+
+  const handleFormFieldChange = (
+    field: keyof SalonSettingsForm,
+    value: string | number | boolean
+  ) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
 
   const handleHourChange = (
     id: string,
@@ -42,170 +89,183 @@ export default function AdminConfiguracionPage() {
     );
   };
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Copy Monday hours to all working days (Tuesday to Friday)
+  const handleReplicateWeekdays = () => {
+    const monday = hours.find((h) => h.dayOfWeek === 1 || h.dayName.toLowerCase().includes("lunes"));
+    if (!monday) return;
+
+    setHours((prev) =>
+      prev.map((h) => {
+        // Days 2 to 5 (Tuesday to Friday)
+        if (h.dayOfWeek >= 2 && h.dayOfWeek <= 5) {
+          return {
+            ...h,
+            openTime: monday.openTime,
+            closeTime: monday.closeTime,
+            isClosed: monday.isClosed,
+          };
+        }
+        return h;
+      })
+    );
+  };
+
+  // Save all settings to Neon DB
+  const handleSaveAll = async () => {
+    if (currentRole === "barbero") {
+      toast.error("Permiso denegado: Solo el Administrador o Jefe puede modificar los parámetros del salón");
+      return;
+    }
+
     try {
+      setIsSaving(true);
       const res = await fetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: salonName,
-          address,
-          phone,
-          chairsCount,
+          name: form.name,
+          address: form.address,
+          phone: form.phone,
+          city: form.city,
+          chairsCount: form.chairsCount,
           hours,
         }),
       });
+
       const data = await res.json();
       if (data.success) {
-        setSavedSuccess(true);
-        setTimeout(() => setSavedSuccess(false), 3000);
+        toast.success("Configuración actualizada correctamente", {
+          description: "Los cambios se aplicaron en la Agenda y el Portal de Reservas",
+        });
+      } else {
+        toast.error("No se pudo guardar la configuración");
       }
     } catch (err) {
       console.error("Failed to save settings:", err);
+      toast.error("Error de conexión al guardar ajustes");
+    } finally {
+      setIsSaving(false);
     }
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#4f4537]/20">
-        <div>
-          <span className="text-xs uppercase tracking-widest text-[#f3be65] font-semibold">
-            Parámetros de Operación
+    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+      {/* Header, RBAC Selector, Tabs & Save CTA */}
+      <ConfiguracionHeader
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        salonName={form.name}
+        barbers={barbers}
+        onSaveAll={handleSaveAll}
+        isSaving={isSaving}
+      />
+
+      {isLoading ? (
+        <div className="p-16 rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 flex flex-col items-center justify-center space-y-3">
+          <span className="material-symbols-outlined text-4xl text-[#f3be65] animate-spin">
+            progress_activity
           </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#e5e1e4] mt-1">
-            Horarios & Datos del Salón
-          </h1>
+          <p className="text-xs text-[#9c8f7e]">Cargando parámetros del estudio...</p>
         </div>
+      ) : (
+        <div className="transition-all duration-300">
+          {/* Tab 1: Horarios Semanales */}
+          {activeTab === "horarios" && (
+            <ConfiguracionHorariosSection
+              hours={hours}
+              onHourChange={handleHourChange}
+              onReplicateWeekdays={handleReplicateWeekdays}
+            />
+          )}
 
-        {savedSuccess && (
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#22c55e]/15 border border-[#22c55e]/30 text-[#22c55e] text-xs font-semibold">
-            <span className="material-symbols-outlined text-[16px]">check</span>
-            <span>Ajustes guardados con éxito</span>
-          </div>
-        )}
-      </div>
+          {/* Tab 2: Sede & Ubicación */}
+          {activeTab === "sede" && (
+            <ConfiguracionUbicacionSection
+              form={form}
+              onFormChange={handleFormFieldChange}
+            />
+          )}
 
-      <form onSubmit={handleSave} className="space-y-6">
-        {/* Salon General Info */}
-        <div className="p-6 rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 space-y-4">
-          <h3 className="font-display text-lg font-semibold text-[#e5e1e4]">
-            Información del Estudio
-          </h3>
+          {/* Tab 3: Salón & Sillones */}
+          {activeTab === "salon" && (
+            <ConfiguracionSalonSection
+              form={form}
+              onFormChange={handleFormFieldChange}
+            />
+          )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs text-[#d3c4b2] block mb-1">Nombre de la Barbería</label>
-              <input
-                type="text"
-                value={salonName}
-                onChange={(e) => setSalonName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs text-[#d3c4b2] block mb-1">Teléfono / WhatsApp</label>
-              <input
-                type="text"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs text-[#d3c4b2] block mb-1">Dirección Física</label>
-              <input
-                type="text"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs text-[#d3c4b2] block mb-1">
-                Sillas / Puestos de Trabajo Activos
-              </label>
-              <input
-                type="number"
-                min="1"
-                max="20"
-                value={chairsCount}
-                onChange={(e) => setChairsCount(Number(e.target.value))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#131315] border border-[#4f4537]/30 text-xs sm:text-sm text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Business Hours */}
-        <div className="p-6 rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/30 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#4f4537]/20 pb-3">
-            <h3 className="font-display text-lg font-semibold text-[#e5e1e4]">
-              Horarios Semanales de Atención
-            </h3>
-            <span className="text-xs text-[#9c8f7e]">Habilita o pausa días de atención</span>
-          </div>
-
-          <div className="space-y-3">
-            {hours.map((h) => (
-              <div
-                key={h.id}
-                className="p-3.5 rounded-xl bg-[#201f21] border border-[#4f4537]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div className="w-28 font-semibold text-sm text-[#e5e1e4] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#f3be65]" />
-                  <span>{h.dayName}</span>
+          {/* Tab 4: Servicios & Precios */}
+          {activeTab === "servicios" && (
+            <div className="rounded-2xl bg-[#1b1b1d] border border-[#4f4537]/35 p-5 sm:p-6 space-y-5 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#4f4537]/20 gap-3">
+                <div>
+                  <span className="text-[11px] uppercase tracking-widest text-[#f3be65] font-semibold flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[15px]">content_cut</span>
+                    Tarifario Oficial
+                  </span>
+                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#e5e1e4] mt-0.5">
+                    Catálogo de Servicios & Precios
+                  </h3>
                 </div>
-
-                <div className="flex items-center gap-3">
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#d3c4b2]">
-                    <input
-                      type="checkbox"
-                      checked={!h.isClosed}
-                      onChange={(e) => handleHourChange(h.id, "isClosed", !e.target.checked)}
-                      className="w-4 h-4 rounded bg-[#131315] border border-[#4f4537]/40 text-[#f3be65] focus:ring-0"
-                    />
-                    <span>{h.isClosed ? "Cerrado" : "Abierto"}</span>
-                  </label>
-
-                  {!h.isClosed && (
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="time"
-                        value={h.openTime}
-                        onChange={(e) => handleHourChange(h.id, "openTime", e.target.value)}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#131315] border border-[#4f4537]/30 text-xs text-[#e5e1e4]"
-                      />
-                      <span className="text-xs text-[#9c8f7e]">a</span>
-                      <input
-                        type="time"
-                        value={h.closeTime}
-                        onChange={(e) => handleHourChange(h.id, "closeTime", e.target.value)}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#131315] border border-[#4f4537]/30 text-xs text-[#e5e1e4]"
-                      />
-                    </div>
-                  )}
-                </div>
+                <span className="text-xs text-[#9c8f7e]">{services.length} servicios activos</span>
               </div>
-            ))}
-          </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {services.map((s) => (
+                  <div
+                    key={s.id}
+                    className="p-4 rounded-xl bg-[#201f21] border border-[#4f4537]/25 flex flex-col justify-between gap-3 hover:border-[#f3be65]/40 transition-all"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-semibold text-sm text-[#e5e1e4]">{s.name}</h4>
+                        <span className="font-mono text-sm font-bold text-[#f3be65]">
+                          {formatPrice(s.price)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#9c8f7e] mt-1 line-clamp-2">
+                        {s.description || "Servicio especializado de autor con visagismo capilar."}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-[#d3c4b2] pt-2 border-t border-[#4f4537]/15 font-mono">
+                      <span className="flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[14px] text-[#f3be65]">
+                          schedule
+                        </span>
+                        {s.durationMinutes} min
+                      </span>
+                      <span className="capitalize px-2 py-0.5 rounded-full bg-[#131315] text-[#9c8f7e] border border-[#4f4537]/30">
+                        {s.category}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Floating Bottom Sticky Action Bar */}
+      <div className="sticky bottom-4 z-20 p-3 sm:p-4 rounded-2xl bg-[#1b1b1d]/95 backdrop-blur-xl border border-[#4f4537]/40 shadow-2xl flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-[#d3c4b2]">
+          <span className="w-2 h-2 rounded-full bg-[#22c55e]" />
+          <span className="hidden sm:inline">Sincronización atómica con Neon Postgres</span>
         </div>
 
-        {/* Submit Button */}
-        <div className="flex justify-end pt-2">
-          <button
-            type="submit"
-            className="px-8 py-3 rounded-xl bg-[#d4a24c] hover:bg-[#f3be65] text-[#432c00] text-sm font-semibold shadow-lg shadow-[#d4a24c]/20 transition-all cursor-pointer"
-          >
-            Guardar Todos los Ajustes
-          </button>
-        </div>
-      </form>
+        <button
+          type="button"
+          onClick={handleSaveAll}
+          disabled={isSaving}
+          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#d4a24c] to-[#f3be65] hover:brightness-110 active:scale-95 text-[#432c00] text-xs sm:text-sm font-bold shadow-lg shadow-[#d4a24c]/20 transition-all cursor-pointer disabled:opacity-60 flex items-center gap-2"
+        >
+          <span className="material-symbols-outlined text-[18px]">
+            {isSaving ? "sync" : "save"}
+          </span>
+          <span>{isSaving ? "Guardando..." : "Guardar Toda la Configuración"}</span>
+        </button>
+      </div>
     </div>
   );
 }
-
