@@ -68,6 +68,17 @@ export interface Client {
   totalSpent: number;
   lastVisit?: string;
   notes?: string;
+  avatar?: string;
+  preferredBarberId?: string;
+  preferredBarberName?: string;
+  hairType?: string;
+  beveragePreference?: string;
+  bladePreference?: string;
+  preferredStyle?: string;
+  loyaltyStamps?: number;
+  isVip?: boolean;
+  status?: "active" | "frequent" | "inactive";
+  createdAt?: string;
 }
 
 export type AppointmentStatus =

@@ -84,6 +84,10 @@ export default function AdminAgendaPage() {
       if (bId) {
         setFilters((prev) => ({ ...prev, barberId: bId }));
       }
+      const cName = params.get("clientName");
+      if (cName) {
+        setFilters((prev) => ({ ...prev, searchTerm: cName }));
+      }
       const view = params.get("view");
       if (view === "semana" || view === "mes" || view === "hoy" || view === "lista") {
         setViewMode(view as AgendaViewMode);
