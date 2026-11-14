@@ -77,7 +77,7 @@ export const BarberCard: React.FC<BarberCardProps> = ({
 
   return (
     <div
-      className={`group relative rounded-2xl bg-[#1b1b1d] border p-5 flex flex-col justify-between transition-all duration-300 shadow-md ${
+      className={`group relative rounded-2xl bg-[#1b1b1d] border p-5 flex flex-col justify-between transition-colors duration-150 shadow-md ${
         isCurrentBarber ? "ring-2 ring-[#f3be65]/60 shadow-lg shadow-[#f3be65]/10" : ""
       } ${
         isBusy
@@ -253,6 +253,8 @@ export const BarberCard: React.FC<BarberCardProps> = ({
             <img
               src={barber.avatar}
               alt={barber.name}
+              loading="lazy"
+              decoding="async"
               className={`w-16 h-16 rounded-2xl object-cover border shadow-inner ${
                 status === "busy"
                   ? "border-[#d4a24c] ring-2 ring-[#d4a24c]/30"

@@ -84,6 +84,20 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, selectedPhoto, onClose]);
 
+  // Lock body scroll to prevent background double-scroll lag & sluggishness
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    const prevTouchAction = document.body.style.touchAction;
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.touchAction = prevTouchAction;
+    };
+  }, [isOpen]);
+
   // If activeTab is finanzas but role cannot view commissions, fallback to resumen
   useEffect(() => {
     if (activeTab === "finanzas" && !canViewCommissions) {
@@ -128,7 +142,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/85 backdrop-blur-md z-50 animate-in fade-in duration-200 transition-opacity"
+        className="fixed inset-0 bg-black/80 z-50 animate-in fade-in duration-150 transition-opacity"
         onClick={onClose}
       />
 
@@ -136,18 +150,20 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
       <div className="fixed inset-0 z-50 pointer-events-none flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 lg:p-8">
         <div
           onClick={(e) => e.stopPropagation()}
-          className="pointer-events-auto relative w-full sm:max-w-4xl lg:max-w-5xl h-[92dvh] sm:h-auto sm:max-h-[88vh] bg-[#1b1b1d] border-t sm:border border-[#4f4537]/40 rounded-t-3xl sm:rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
+          className="pointer-events-auto relative w-full sm:max-w-4xl lg:max-w-5xl h-[92dvh] sm:h-auto sm:max-h-[88vh] bg-[#1b1b1d] border-t sm:border border-[#4f4537]/40 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden will-change-transform transform-gpu animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-150"
         >
           {/* Mobile Handle Bar */}
           <div className="sm:hidden w-12 h-1.5 rounded-full bg-[#4f4537]/60 mx-auto mt-2.5 mb-1 shrink-0" />
 
-          {/* Modal Hero Header */}
-          <div className="p-4 sm:p-6 border-b border-[#4f4537]/25 flex items-start sm:items-center justify-between gap-4 bg-[#201f21]/90 backdrop-blur-sm shrink-0">
+          {/* Modal Hero Header (Solid background for zero scroll-blur lag) */}
+          <div className="p-4 sm:p-5 lg:p-6 border-b border-[#4f4537]/25 flex items-start sm:items-center justify-between gap-4 bg-[#201f21] shrink-0">
             <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
               <div className="relative shrink-0">
                 <img
                   src={barber.avatar}
                   alt={barber.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#d4a24c]/60 shadow-lg"
                 />
                 <span
@@ -233,7 +249,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Abrir WhatsApp directo"
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#25D366] text-xs font-semibold transition-all shadow-sm"
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#25D366] text-xs font-semibold transition-colors duration-150 shadow-sm"
               >
                 <span className="material-symbols-outlined text-[17px]">chat</span>
                 <span>WhatsApp</span>
@@ -244,7 +260,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                   type="button"
                   onClick={() => onEditClick(barber)}
                   title="Editar perfil del barbero"
-                  className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] text-xs font-semibold transition-colors"
+                  className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] text-xs font-semibold transition-colors duration-150"
                 >
                   <span className="material-symbols-outlined text-[17px]">edit</span>
                   <span className="hidden sm:inline">Editar</span>
@@ -255,19 +271,19 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                 type="button"
                 onClick={onClose}
                 title="Cerrar ficha (Esc)"
-                className="w-9 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4] flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4] flex items-center justify-center transition-colors duration-150"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
           </div>
 
-          {/* Tab Navigation Bar */}
-          <div className="px-4 sm:px-6 border-b border-[#4f4537]/25 flex items-center gap-4 sm:gap-6 text-xs font-semibold overflow-x-auto bg-[#1b1b1d] shrink-0 no-scrollbar">
+          {/* Tab Navigation Bar (Solid background, touch momentum scroll) */}
+          <div className="px-4 sm:px-6 border-b border-[#4f4537]/25 flex items-center gap-4 sm:gap-6 text-xs font-semibold overflow-x-auto bg-[#1b1b1d] shrink-0 no-scrollbar [-webkit-overflow-scrolling:touch]">
             <button
               type="button"
               onClick={() => setActiveTab("resumen")}
-              className={`py-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`py-3.5 border-b-2 transition-colors duration-150 flex items-center gap-1.5 shrink-0 ${
                 activeTab === "resumen"
                   ? "border-[#f3be65] text-[#f3be65]"
                   : "border-transparent text-[#9c8f7e] hover:text-[#e5e1e4]"
@@ -280,7 +296,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab("horarios")}
-              className={`py-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`py-3.5 border-b-2 transition-colors duration-150 flex items-center gap-1.5 shrink-0 ${
                 activeTab === "horarios"
                   ? "border-[#f3be65] text-[#f3be65]"
                   : "border-transparent text-[#9c8f7e] hover:text-[#e5e1e4]"
@@ -294,7 +310,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab("finanzas")}
-                className={`py-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+                className={`py-3.5 border-b-2 transition-colors duration-150 flex items-center gap-1.5 shrink-0 ${
                   activeTab === "finanzas"
                     ? "border-[#f3be65] text-[#f3be65]"
                     : "border-transparent text-[#9c8f7e] hover:text-[#e5e1e4]"
@@ -308,7 +324,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab("portfolio")}
-              className={`py-3.5 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+              className={`py-3.5 border-b-2 transition-colors duration-150 flex items-center gap-1.5 shrink-0 ${
                 activeTab === "portfolio"
                   ? "border-[#f3be65] text-[#f3be65]"
                   : "border-transparent text-[#9c8f7e] hover:text-[#e5e1e4]"
@@ -319,8 +335,8 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
             </button>
           </div>
 
-          {/* Tab Content Container */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-7 overscroll-contain">
+          {/* Tab Content Container with GPU scroll acceleration and momentum */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-7 overscroll-contain [-webkit-overflow-scrolling:touch] will-change-scroll transform-gpu">
             {/* TAB 1: RESUMEN & CONTACTO (DUAL PANE ON PC / FLUID ON MOBILE) */}
             {activeTab === "resumen" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
@@ -414,7 +430,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                               : `Relevo efectuado: ${barber.name} liberó ${chairName}`
                           );
                         }}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150 ${
                           status === "off_duty"
                             ? "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
                             : "bg-[#2a2a2c] hover:bg-[#353437] text-[#f3be65] border-[#4f4537]/40"
@@ -442,7 +458,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                         href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#25D366] text-xs font-semibold transition-all shadow-sm"
+                        className="flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#25D366] text-xs font-semibold transition-colors duration-150 shadow-sm"
                       >
                         <span className="material-symbols-outlined text-[18px]">chat</span>
                         <span>WhatsApp Directo</span>
@@ -450,7 +466,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
 
                       <a
                         href={`tel:${cleanPhone}`}
-                        className="flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-[#2a2a2c] hover:bg-[#353437] border border-[#4f4537]/40 text-[#e5e1e4] text-xs font-semibold transition-all shadow-sm"
+                        className="flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-[#2a2a2c] hover:bg-[#353437] border border-[#4f4537]/40 text-[#e5e1e4] text-xs font-semibold transition-colors duration-150 shadow-sm"
                       >
                         <span className="material-symbols-outlined text-[18px] text-[#f3be65]">
                           call
@@ -519,7 +535,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => onStatusChange(barber.id, "available")}
-                          className={`py-2.5 px-3 rounded-xl border text-center font-medium transition-all ${
+                          className={`py-2.5 px-3 rounded-xl border text-center font-medium transition-colors duration-150 ${
                             status === "available"
                               ? "bg-emerald-500/20 border-emerald-400 text-emerald-400 font-semibold"
                               : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
@@ -530,7 +546,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => onStatusChange(barber.id, "busy")}
-                          className={`py-2.5 px-3 rounded-xl border text-center font-medium transition-all ${
+                          className={`py-2.5 px-3 rounded-xl border text-center font-medium transition-colors duration-150 ${
                             status === "busy"
                               ? "bg-amber-400/20 border-amber-400 text-amber-400 font-semibold"
                               : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
@@ -541,7 +557,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => onStatusChange(barber.id, "away")}
-                          className={`py-2.5 px-3 rounded-xl border text-center font-medium transition-all ${
+                          className={`py-2.5 px-3 rounded-xl border text-center font-medium transition-colors duration-150 ${
                             status === "away"
                               ? "bg-orange-400/20 border-orange-400 text-orange-400 font-semibold"
                               : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
@@ -552,7 +568,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => onStatusChange(barber.id, "off_duty")}
-                          className={`py-2.5 px-3 rounded-xl border text-center font-medium transition-all ${
+                          className={`py-2.5 px-3 rounded-xl border text-center font-medium transition-colors duration-150 ${
                             status === "off_duty"
                               ? "bg-[#353437] border-[#4f4537] text-[#e5e1e4] font-semibold"
                               : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
@@ -775,7 +791,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                         type="button"
                         disabled={isLiquidating}
                         onClick={handleRegisterLiquidation}
-                        className="w-full h-11 rounded-xl bg-gradient-to-r from-[#d4a24c] via-[#f3be65] to-[#d4a24c] text-[#432c00] text-xs sm:text-sm font-semibold shadow-md shadow-[#d4a24c]/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full h-11 rounded-xl bg-gradient-to-r from-[#d4a24c] via-[#f3be65] to-[#d4a24c] text-[#432c00] text-xs sm:text-sm font-semibold shadow-md shadow-[#d4a24c]/20 hover:brightness-105 active:scale-[0.98] transition-transform duration-150 flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-[18px]">receipt_long</span>
                         <span>
@@ -807,7 +823,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => toast.info("Función de subida de fotos lista para vincular a Cloudinary/S3")}
-                    className="px-3.5 py-2 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-xs text-[#f3be65] font-semibold border border-[#4f4537]/30 transition-all flex items-center gap-1.5 self-start sm:self-center shadow-sm"
+                    className="px-3.5 py-2 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-xs text-[#f3be65] font-semibold border border-[#4f4537]/30 transition-colors duration-150 flex items-center gap-1.5 self-start sm:self-center shadow-sm"
                   >
                     <span className="material-symbols-outlined text-[17px]">add_photo_alternate</span>
                     <span>Subir Foto</span>
@@ -820,14 +836,16 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                     <div
                       key={item.id}
                       onClick={() => setSelectedPhoto(item)}
-                      className="group relative rounded-2xl overflow-hidden aspect-square border border-[#4f4537]/40 hover:border-[#f3be65]/50 cursor-pointer shadow-md transition-all duration-300"
+                      className="group relative rounded-2xl overflow-hidden aspect-square border border-[#4f4537]/40 hover:border-[#f3be65]/50 cursor-pointer shadow-md transition-colors duration-150"
                     >
                       <img
                         src={item.imageUrl}
                         alt={item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-90 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-90 group-hover:opacity-100 transition-opacity duration-150 p-3 flex flex-col justify-end">
                         <span className="text-xs font-semibold text-[#e5e1e4] leading-tight line-clamp-2">
                           {item.title}
                         </span>
