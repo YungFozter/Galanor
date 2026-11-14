@@ -6,11 +6,15 @@ import { AgendaViewMode, AgendaFilterState } from "@/components/admin/agenda/age
 import {
   navigateDate,
   formatDateLabel,
+  formatDateISO,
   calculatePeriodKpis,
   normalizeAppointmentDate,
 } from "@/components/admin/agenda/agendaUtils";
 import { AgendaHeader } from "@/components/admin/agenda/AgendaHeader";
+import { AgendaOverviewBar } from "@/components/admin/agenda/AgendaOverviewBar";
 import { AgendaControls } from "@/components/admin/agenda/AgendaControls";
+import { AgendaQueueDrawer } from "@/components/admin/agenda/AgendaQueueDrawer";
+import { AgendaBlockSlotModal } from "@/components/admin/agenda/AgendaBlockSlotModal";
 import { AgendaDayView } from "@/components/admin/agenda/AgendaDayView";
 import { AgendaWeekView } from "@/components/admin/agenda/AgendaWeekView";
 import { AgendaMonthView } from "@/components/admin/agenda/AgendaMonthView";
@@ -19,9 +23,12 @@ import BarberTimeline from "@/components/admin/BarberTimeline";
 import { AgendaAppointmentModal } from "@/components/admin/agenda/AgendaAppointmentModal";
 import { AgendaAppointmentDetailDrawer } from "@/components/admin/agenda/AgendaAppointmentDetailDrawer";
 import { AgendaPrintSheet } from "@/components/admin/agenda/AgendaPrintSheet";
+import { useStaffAuth } from "@/contexts/StaffAuthContext";
 import { toast } from "sonner";
 
 export default function AdminAgendaPage() {
+  const { currentRole, currentBarberId, currentBarberName } = useStaffAuth();
+
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
   const [services, setServices] = useState<Service[]>([]);
@@ -42,6 +49,8 @@ export default function AdminAgendaPage() {
 
   // Modal & Drawer states
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isQueueOpen, setIsQueueOpen] = useState(false);
+  const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [selectedSlotForNew, setSelectedSlotForNew] = useState<{
     dateStr: string;
@@ -77,6 +86,14 @@ export default function AdminAgendaPage() {
     }
   }, []);
 
+  // Adapt to RBAC role changes: If role is 'barbero', focus on their schedule
+  useEffect(() => {
+    if (currentRole === "barbero" && currentBarberId) {
+      setFilters((prev) => ({ ...prev, barberId: currentBarberId }));
+    }
+  }, [currentRole, currentBarberId]);
+
+  // URL query params synchronization (deep links from /admin/clientes or /admin/equipo)
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -89,7 +106,7 @@ export default function AdminAgendaPage() {
         setFilters((prev) => ({ ...prev, searchTerm: cName }));
       }
       const view = params.get("view");
-      if (view === "semana" || view === "mes" || view === "hoy" || view === "lista") {
+      if (view === "semana" || view === "mes" || view === "hoy" || view === "lista" || view === "cronograma") {
         setViewMode(view as AgendaViewMode);
       }
     }
@@ -266,6 +283,47 @@ export default function AdminAgendaPage() {
     }
   };
 
+  // Direct 1-Click Check-in: "Pasar a Silla"
+  const handleCheckIn = async (appointmentId: string) => {
+    await handleUpdateStatus(appointmentId, "in_progress");
+  };
+
+  // Block Slot / Chair
+  const handleBlockSlot = async ({
+    barberId,
+    date,
+    startTime,
+    endTime,
+    reason,
+  }: {
+    barberId: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    reason: string;
+  }) => {
+    const targetBarbers = barberId === "all" ? barbers : barbers.filter((b) => b.id === barberId);
+    const defaultService = services[0] || { id: "serv-1", name: "Bloqueo Operativo" };
+
+    for (const b of targetBarbers) {
+      const payload: Partial<Appointment> = {
+        clientName: `[BLOQUEO] ${reason}`,
+        clientPhone: "N/A",
+        serviceId: defaultService.id,
+        serviceName: reason,
+        barberId: b.id,
+        barberName: b.name,
+        date,
+        time: startTime,
+        price: 0,
+        status: "cancelled",
+        origin: "walkin",
+        notes: `Horario bloqueado hasta las ${endTime}. Motivo: ${reason}`,
+      };
+      await handleSaveAppointment(payload);
+    }
+  };
+
   // Delete Appointment permanently
   const handleDeleteAppointment = async (id: string) => {
     const targetApt = appointments.find((a) => a.id === id);
@@ -318,17 +376,36 @@ export default function AdminAgendaPage() {
     return formatDateLabel(currentDate, viewMode);
   }, [currentDate, viewMode]);
 
+  // Live count of waiting clients for current date
+  const waitingCount = useMemo(() => {
+    const currentDateStr = formatDateISO(currentDate);
+    return appointments.filter(
+      (a) =>
+        a.date === currentDateStr &&
+        (a.status === "confirmed" || a.status === "pending")
+    ).length;
+  }, [appointments, currentDate]);
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header with Dynamic KPIs & View Mode Switcher */}
+    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+      {/* Header with Dynamic KPIs, StaffRoleSwitcher & View Mode Switcher */}
       <AgendaHeader
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         onOpenNewModal={handleOpenNewModal}
         kpis={periodKpis}
+        barbers={barbers}
+        activeBarberName={currentRole === "barbero" ? currentBarberName : undefined}
       />
 
-      {/* Navigation Controls, Jump Native Date & Filters */}
+      {/* Atelier Command Center Overview: Occupancy Bar & Hourly Demand Histogram */}
+      <AgendaOverviewBar
+        appointments={filteredAppointments}
+        barbers={barbers}
+        currentDate={currentDate}
+      />
+
+      {/* Navigation Controls, Queue Toggle, Block Slot, Jump Native Date & Filters */}
       <AgendaControls
         currentDate={currentDate}
         dateLabel={dateLabel}
@@ -341,6 +418,10 @@ export default function AdminAgendaPage() {
         onFiltersChange={setFilters}
         onRefresh={handleRefresh}
         isRefreshing={isRefreshing}
+        waitingCount={waitingCount}
+        isQueueOpen={isQueueOpen}
+        onToggleQueue={() => setIsQueueOpen((prev) => !prev)}
+        onOpenBlockModal={() => setIsBlockModalOpen(true)}
       />
 
       {/* Main View Area */}
@@ -420,6 +501,26 @@ export default function AdminAgendaPage() {
         </div>
       )}
 
+      {/* Floating / Docked Waiting Room Quick Drawer */}
+      <AgendaQueueDrawer
+        appointments={appointments}
+        barbers={barbers}
+        isOpen={isQueueOpen}
+        onClose={() => setIsQueueOpen(false)}
+        onSelectAppointment={(apt) => setSelectedAppointmentDetail(apt)}
+        onCheckIn={handleCheckIn}
+        currentDate={currentDate}
+      />
+
+      {/* Quick Block Time Modal */}
+      <AgendaBlockSlotModal
+        isOpen={isBlockModalOpen}
+        onClose={() => setIsBlockModalOpen(false)}
+        barbers={barbers}
+        currentDate={currentDate}
+        onBlockSlot={handleBlockSlot}
+      />
+
       {/* Appointment Creation / Edit Modal */}
       <AgendaAppointmentModal
         isOpen={isModalOpen}
@@ -432,7 +533,7 @@ export default function AdminAgendaPage() {
         onSave={handleSaveAppointment}
       />
 
-      {/* Appointment Detail Slide-over / Drawer */}
+      {/* Appointment Detail Centered Modal (PC) / Bottom Sheet (Mobile) */}
       <AgendaAppointmentDetailDrawer
         appointment={selectedAppointmentDetail}
         barbers={barbers}

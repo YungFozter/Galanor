@@ -175,6 +175,33 @@ export function AgendaDayView({
                           )}
 
                           {slotApts.map((apt) => {
+                            const isBlock = apt.clientName.startsWith("[BLOQUEO]");
+                            if (isBlock) {
+                              const blockTitle = apt.clientName.replace("[BLOQUEO]", "").trim();
+                              return (
+                                <div
+                                  key={apt.id}
+                                  onClick={() => onSelectAppointment(apt)}
+                                  className="p-2 sm:p-2.5 rounded-xl border border-dashed border-[#f59e0b]/40 bg-[#f59e0b]/[0.08] hover:bg-[#f59e0b]/[0.15] cursor-pointer transition-all relative group"
+                                  title="Horario bloqueado: Clic para ver o liberar"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <span className="material-symbols-outlined text-[17px] text-[#f3be65] shrink-0">
+                                      event_busy
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                      <span className="text-xs font-bold text-[#f3be65] truncate block">
+                                        {blockTitle}
+                                      </span>
+                                      <span className="text-[10px] text-[#9c8f7e] truncate block">
+                                        {apt.notes || "Horario inhabilitado"}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            }
+
                             const style = getStatusStyle(apt.status);
                             const delayInfo = getAppointmentDelay(apt.time, apt.date, apt.status, true);
                             const isOverdue = delayInfo.isDelayed;
