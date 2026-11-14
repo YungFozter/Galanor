@@ -326,19 +326,31 @@ export const BarberCard: React.FC<BarberCardProps> = ({
         {/* Operational Metrics Container (3 Columns) */}
         <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#201f21] border border-[#4f4537]/20 text-xs">
           <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-wider text-[#9c8f7e]">
-              Turnos Hoy
-            </span>
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] uppercase tracking-wider text-[#9c8f7e]">
+                Turnos Hoy
+              </span>
+              {isBusy && (
+                <a
+                  href={`/admin/agenda?barberId=${barber.id}`}
+                  className="text-[10px] text-[#f3be65] hover:underline flex items-center gap-0.5"
+                  title="Ver cita en agenda"
+                >
+                  <span>Cita</span>
+                  <span className="material-symbols-outlined text-[11px]">open_in_new</span>
+                </a>
+              )}
+            </div>
             <span className="font-serif text-sm font-semibold text-[#e5e1e4] mt-0.5">
               {turnCount}
             </span>
             <span
               className={`text-[10px] truncate ${
                 status === "busy"
-                  ? "text-amber-400"
+                  ? "text-amber-400 font-medium"
                   : status === "off_duty"
                   ? "text-[#9c8f7e]"
-                  : "text-emerald-400"
+                  : "text-emerald-400 font-medium"
               }`}
             >
               {turnLabel}
@@ -393,17 +405,26 @@ export const BarberCard: React.FC<BarberCardProps> = ({
       </div>
 
       {/* Quick Action Buttons */}
-      <div className="flex items-center gap-2 mt-4 pt-3 border-t border-[#4f4537]/20">
+      <div className="flex items-center gap-1.5 sm:gap-2 mt-4 pt-3 border-t border-[#4f4537]/20">
         <button
           type="button"
           onClick={() => onViewProfile(barber)}
-          className="flex-1 flex items-center justify-center gap-1.5 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-[#e5e1e4] hover:text-[#f3be65] text-xs font-semibold border border-[#4f4537]/30 transition-all cursor-pointer shadow-sm"
+          className="flex-1 min-w-[90px] flex items-center justify-center gap-1.5 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-[#e5e1e4] hover:text-[#f3be65] text-xs font-semibold border border-[#4f4537]/30 transition-all cursor-pointer shadow-sm"
         >
           <span className="material-symbols-outlined text-[16px] text-[#f3be65]">
             visibility
           </span>
-          <span>Ver Ficha</span>
+          <span className="truncate">Ver Ficha</span>
         </button>
+
+        {/* Direct Agenda Button */}
+        <a
+          href={`/admin/agenda?barberId=${barber.id}`}
+          title={`Ver citas en agenda de ${barber.name}`}
+          className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
+        >
+          <span className="material-symbols-outlined text-[17px]">calendar_month</span>
+        </a>
 
         {/* Direct WhatsApp Action Button */}
         <a
@@ -411,7 +432,7 @@ export const BarberCard: React.FC<BarberCardProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           title={`Enviar WhatsApp a ${barber.name}`}
-          className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#25D366]/20 border border-[#4f4537]/30 text-[#25D366] transition-all cursor-pointer shadow-sm"
+          className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#25D366]/20 border border-[#4f4537]/30 text-[#25D366] transition-all cursor-pointer shadow-sm"
         >
           <span className="material-symbols-outlined text-[18px]">chat</span>
         </a>
@@ -422,7 +443,7 @@ export const BarberCard: React.FC<BarberCardProps> = ({
             type="button"
             onClick={() => onEditProfile(barber)}
             title={`Editar datos de ${barber.name}`}
-            className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
+            className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
           >
             <span className="material-symbols-outlined text-[17px]">edit</span>
           </button>
@@ -446,7 +467,7 @@ export const BarberCard: React.FC<BarberCardProps> = ({
                 ? "Ceder/Liberar silla (Efectuar relevo)"
                 : "Activar barbero en la silla (Iniciar turno)"
             }
-            className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
+            className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
           >
             <span className="material-symbols-outlined text-[18px]">
               swap_horiz
@@ -466,7 +487,7 @@ export const BarberCard: React.FC<BarberCardProps> = ({
                 ? "Pausar disponibilidad temporal"
                 : "Activar disponibilidad en turno"
             }
-            className={`w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 transition-all cursor-pointer shadow-sm ${
+            className={`w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 transition-all cursor-pointer shadow-sm ${
               status === "available"
                 ? "text-[#9c8f7e] hover:text-orange-400"
                 : "text-emerald-400 hover:text-emerald-300"

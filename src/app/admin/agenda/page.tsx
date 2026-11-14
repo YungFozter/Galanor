@@ -78,6 +78,20 @@ export default function AdminAgendaPage() {
   }, []);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const bId = params.get("barberId") || params.get("barber");
+      if (bId) {
+        setFilters((prev) => ({ ...prev, barberId: bId }));
+      }
+      const view = params.get("view");
+      if (view === "semana" || view === "mes" || view === "hoy" || view === "lista") {
+        setViewMode(view as AgendaViewMode);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     let ignore = false;
     async function init() {
       await loadData();

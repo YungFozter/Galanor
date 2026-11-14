@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Barber } from "@/types/models";
 import { BarberWorkStatus, BarberPortfolioItem, SHIFT_DEFINITIONS } from "@/types/barberTeam";
+import { ComprobanteLiquidacionModal } from "./ComprobanteLiquidacionModal";
 import { toast } from "sonner";
 
 interface BarberDetailDrawerProps {
@@ -66,6 +67,18 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
   const [activeTab, setActiveTab] = useState<DrawerTab>("resumen");
   const [selectedPhoto, setSelectedPhoto] = useState<BarberPortfolioItem | null>(null);
   const [isLiquidating, setIsLiquidating] = useState(false);
+  const [isLiquidationModalOpen, setIsLiquidationModalOpen] = useState(false);
+
+  // Dynamic Portfolio Management
+  const [portfolioItems, setPortfolioItems] = useState<BarberPortfolioItem[]>(DEFAULT_PORTFOLIO);
+  const [isAddingPhoto, setIsAddingPhoto] = useState(false);
+  const [newPhotoTitle, setNewPhotoTitle] = useState("");
+  const [newPhotoCategory, setNewPhotoCategory] = useState<
+    "fade" | "beard" | "classic" | "color" | "treatment"
+  >("fade");
+  const [newPhotoUrl, setNewPhotoUrl] = useState(
+    "https://images.unsplash.com/photo-1517832606589-7629c33971a6?auto=format&fit=crop&w=600&q=80"
+  );
 
   // Close on Escape key press
   useEffect(() => {
@@ -129,13 +142,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
   const estimatedTips = Math.round(servicesCount * 4.5);
 
   const handleRegisterLiquidation = () => {
-    setIsLiquidating(true);
-    setTimeout(() => {
-      setIsLiquidating(false);
-      toast.success(
-        `Liquidación de Bs. ${barberEarning.toLocaleString("es-BO")},00 registrada para ${barber.name}`
-      );
-    }, 600);
+    setIsLiquidationModalOpen(true);
   };
 
   return (
@@ -479,6 +486,14 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                       <span>Teléfono: <strong className="text-[#e5e1e4]">{barber.phone || "No registrado"}</strong></span>
                       <span>Email: <strong className="text-[#e5e1e4]">{barber.email || "No registrado"}</strong></span>
                     </div>
+
+                    <a
+                      href={`/admin/agenda?barberId=${barber.id}`}
+                      className="w-full h-11 rounded-xl bg-[#131315] hover:bg-[#1b1b1d] border border-[#f3be65]/40 text-xs font-semibold text-[#f3be65] flex items-center justify-center gap-2 transition-all shadow-sm mt-1"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">calendar_month</span>
+                      <span>Ver Agenda de Citas Hoy ({barber.name})</span>
+                    </a>
                   </div>
                 </div>
 
@@ -608,9 +623,18 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                     </div>
                   </div>
 
-                  <span className="px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-semibold self-start sm:self-center">
-                    {shiftDef.label} ({shiftHours})
-                  </span>
+                  <div className="flex items-center gap-2 flex-wrap self-start sm:self-center">
+                    <span className="px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-semibold">
+                      {shiftDef.label} ({shiftHours})
+                    </span>
+                    <a
+                      href={`/admin/agenda?barberId=${barber.id}&view=semana`}
+                      className="px-3.5 py-1.5 rounded-full bg-[#131315] hover:bg-[#2a2a2c] text-[#f3be65] border border-[#f3be65]/40 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">calendar_view_week</span>
+                      <span>Agenda Semanal</span>
+                    </a>
+                  </div>
                 </div>
 
                 {/* Days of the Week Grid: 2 Columns on Desktop */}
@@ -795,7 +819,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                       >
                         <span className="material-symbols-outlined text-[18px]">receipt_long</span>
                         <span>
-                          {isLiquidating ? "Registrando Liquidación..." : "Registrar Liquidación de Turnos"}
+                          {isLiquidating ? "Registrando Liquidación..." : "Registrar Liquidación & Emitir Comprobante"}
                         </span>
                       </button>
                     ) : (
@@ -817,22 +841,167 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                       Galería de Trabajos & Medios
                     </span>
                     <span className="text-xs text-[#d3c4b2]">
-                      Fotografías de cortes destacados realizados por {barber.name}
+                      Fotografías de cortes destacados realizados por {barber.name} ({portfolioItems.length} trabajos)
                     </span>
                   </div>
                   <button
                     type="button"
-                    onClick={() => toast.info("Función de subida de fotos lista para vincular a Cloudinary/S3")}
-                    className="px-3.5 py-2 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-xs text-[#f3be65] font-semibold border border-[#4f4537]/30 transition-colors duration-150 flex items-center gap-1.5 self-start sm:self-center shadow-sm"
+                    onClick={() => setIsAddingPhoto(!isAddingPhoto)}
+                    className="px-3.5 py-2 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] text-xs text-[#f3be65] font-semibold border border-[#4f4537]/30 transition-colors duration-150 flex items-center gap-1.5 self-start sm:self-center shadow-sm cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[17px]">add_photo_alternate</span>
-                    <span>Subir Foto</span>
+                    <span className="material-symbols-outlined text-[17px]">
+                      {isAddingPhoto ? "close" : "add_photo_alternate"}
+                    </span>
+                    <span>{isAddingPhoto ? "Cancelar" : "Agregar Nuevo Trabajo"}</span>
                   </button>
                 </div>
 
+                {/* Inline Creation Card for New Portfolio Item */}
+                {isAddingPhoto && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!newPhotoTitle.trim()) {
+                        toast.error("Ingresa un título para el trabajo");
+                        return;
+                      }
+                      const newItem: BarberPortfolioItem = {
+                        id: `port-${Date.now().toString(36)}`,
+                        title: newPhotoTitle.trim(),
+                        imageUrl:
+                          newPhotoUrl ||
+                          "https://images.unsplash.com/photo-1517832606589-7629c33971a6?auto=format&fit=crop&w=600&q=80",
+                        category: newPhotoCategory,
+                        dateAdded: "Hoy",
+                      };
+                      setPortfolioItems((prev) => [newItem, ...prev]);
+                      setIsAddingPhoto(false);
+                      setNewPhotoTitle("");
+                      toast.success(`Corte añadido al portfolio de ${barber.name}`);
+                    }}
+                    className="p-4 sm:p-5 rounded-2xl bg-[#131315] border border-[#f3be65]/40 space-y-4 animate-in fade-in duration-150 shadow-xl"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#f3be65] uppercase tracking-wider">
+                        Publicar Nuevo Trabajo en Portfolio
+                      </span>
+                      <span className="text-[11px] text-[#9c8f7e]">
+                        Galanor Nocturne Media
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[11px] text-[#9c8f7e] uppercase tracking-wider block mb-1">
+                          Título o Técnica Realizada
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newPhotoTitle}
+                          onChange={(e) => setNewPhotoTitle(e.target.value)}
+                          placeholder="Ej: High Skin Fade & Textura Superior"
+                          className="w-full h-10 px-3 rounded-xl bg-[#201f21] border border-[#4f4537]/40 text-xs text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-[11px] text-[#9c8f7e] uppercase tracking-wider block mb-1">
+                          Categoría Técnica
+                        </label>
+                        <select
+                          value={newPhotoCategory}
+                          onChange={(e) =>
+                            setNewPhotoCategory(
+                              e.target.value as "fade" | "beard" | "classic" | "color" | "treatment"
+                            )
+                          }
+                          className="w-full h-10 px-3 rounded-xl bg-[#201f21] border border-[#4f4537]/40 text-xs text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                        >
+                          <option value="fade">Fade & Degradados</option>
+                          <option value="beard">Diseño & Ritual de Barba</option>
+                          <option value="classic">Cortes Clásicos Gentleman</option>
+                          <option value="color">Colorimetría & Matices</option>
+                          <option value="treatment">Tratamiento & Spa Capilar</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Presets Selector */}
+                    <div>
+                      <label className="text-[11px] text-[#9c8f7e] uppercase tracking-wider block mb-1.5">
+                        Seleccionar Foto de Estudio o URL Personalizada
+                      </label>
+                      <div className="grid grid-cols-4 gap-2 mb-2">
+                        {[
+                          {
+                            url: "https://images.unsplash.com/photo-1517832606589-7629c33971a6?auto=format&fit=crop&w=600&q=80",
+                            label: "Fade Textura",
+                          },
+                          {
+                            url: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=600&q=80",
+                            label: "Skin Fade",
+                          },
+                          {
+                            url: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=600&q=80",
+                            label: "Barba Navaja",
+                          },
+                          {
+                            url: "https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=600&q=80",
+                            label: "Gentleman",
+                          },
+                        ].map((preset, idx) => (
+                          <div
+                            key={idx}
+                            onClick={() => setNewPhotoUrl(preset.url)}
+                            className={`relative aspect-square rounded-xl overflow-hidden border cursor-pointer transition-all ${
+                              newPhotoUrl === preset.url
+                                ? "border-[#f3be65] ring-2 ring-[#f3be65]/50 scale-[1.02]"
+                                : "border-[#4f4537]/40 opacity-70 hover:opacity-100"
+                            }`}
+                          >
+                            <img
+                              src={preset.url}
+                              alt={preset.label}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-x-0 bottom-0 bg-black/80 px-1 py-0.5 text-[9px] text-center text-[#e5e1e4] truncate">
+                              {preset.label}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <input
+                        type="url"
+                        value={newPhotoUrl}
+                        onChange={(e) => setNewPhotoUrl(e.target.value)}
+                        placeholder="O pega aquí una URL directa de imagen (https://...)"
+                        className="w-full h-9 px-3 rounded-xl bg-[#201f21] border border-[#4f4537]/30 text-xs text-[#e5e1e4] focus:outline-none focus:border-[#f3be65]"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setIsAddingPhoto(false)}
+                        className="px-3.5 py-1.5 rounded-xl bg-[#201f21] text-xs text-[#9c8f7e] hover:text-[#e5e1e4]"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#d4a24c] via-[#f3be65] to-[#d4a24c] text-[#432c00] text-xs font-semibold shadow-md hover:brightness-105"
+                      >
+                        Guardar Trabajo en Portfolio
+                      </button>
+                    </div>
+                  </form>
+                )}
+
                 {/* Photos Grid: 4 columns on PC, 2 on mobile */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-                  {DEFAULT_PORTFOLIO.map((item) => (
+                  {portfolioItems.map((item) => (
                     <div
                       key={item.id}
                       onClick={() => setSelectedPhoto(item)}
@@ -845,13 +1014,35 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                         decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                       />
+
+                      {/* Delete button (Solo si tiene permisos) */}
+                      {(canEdit || isCurrentBarber) && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPortfolioItems((prev) => prev.filter((p) => p.id !== item.id));
+                            toast.info("Trabajo eliminado del portfolio");
+                          }}
+                          title="Eliminar foto del portfolio"
+                          className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/70 hover:bg-red-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                        >
+                          <span className="material-symbols-outlined text-[15px]">delete</span>
+                        </button>
+                      )}
+
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-90 group-hover:opacity-100 transition-opacity duration-150 p-3 flex flex-col justify-end">
                         <span className="text-xs font-semibold text-[#e5e1e4] leading-tight line-clamp-2">
                           {item.title}
                         </span>
-                        <span className="text-[10px] text-[#f3be65] mt-1 font-mono">
-                          {item.dateAdded}
-                        </span>
+                        <div className="flex items-center justify-between mt-1 text-[10px]">
+                          <span className="text-[#f3be65] font-mono">
+                            {item.dateAdded}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-black/60 text-[#9c8f7e] uppercase font-mono">
+                            {item.category}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -861,6 +1052,13 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Comprobante de Liquidación Modal */}
+      <ComprobanteLiquidacionModal
+        isOpen={isLiquidationModalOpen}
+        onClose={() => setIsLiquidationModalOpen(false)}
+        barber={barber}
+      />
 
       {/* Lightbox Photo Preview Modal */}
       {selectedPhoto && (
