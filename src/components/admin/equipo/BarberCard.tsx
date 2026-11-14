@@ -10,6 +10,9 @@ interface BarberCardProps {
   onViewProfile: (barber: Barber) => void;
   onEditProfile: (barber: Barber) => void;
   onStatusChange: (barberId: string, newStatus: BarberWorkStatus) => Promise<void> | void;
+  canEdit?: boolean;
+  canChangeStatus?: boolean;
+  isCurrentBarber?: boolean;
 }
 
 export const BarberCard: React.FC<BarberCardProps> = ({
@@ -17,6 +20,9 @@ export const BarberCard: React.FC<BarberCardProps> = ({
   onViewProfile,
   onEditProfile,
   onStatusChange,
+  canEdit = true,
+  canChangeStatus = true,
+  isCurrentBarber = false,
 }) => {
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
@@ -72,6 +78,8 @@ export const BarberCard: React.FC<BarberCardProps> = ({
   return (
     <div
       className={`group relative rounded-2xl bg-[#1b1b1d] border p-5 flex flex-col justify-between transition-all duration-300 shadow-md ${
+        isCurrentBarber ? "ring-2 ring-[#f3be65]/60 shadow-lg shadow-[#f3be65]/10" : ""
+      } ${
         isBusy
           ? "border-[#d4a24c]/50 shadow-[0_0_24px_-4px_rgba(212,162,76,0.22)] hover:shadow-[0_0_28px_-2px_rgba(212,162,76,0.35)]"
           : isOffDuty
@@ -86,6 +94,12 @@ export const BarberCard: React.FC<BarberCardProps> = ({
             <span className="px-2.5 py-1 rounded-lg bg-[#201f21] border border-[#4f4537]/30 text-[#f3be65] text-[11px] font-semibold tracking-wider uppercase truncate">
               {chairName}
             </span>
+
+            {isCurrentBarber && (
+              <span className="px-2 py-0.5 rounded-md bg-[#f3be65]/20 text-[#f3be65] border border-[#f3be65]/40 text-[10px] font-bold uppercase tracking-wider">
+                Tú
+              </span>
+            )}
 
             {/* Shift Badge: Mañana / Tarde / Completa */}
             <span
@@ -111,10 +125,18 @@ export const BarberCard: React.FC<BarberCardProps> = ({
           <div className="relative">
             <button
               type="button"
-              disabled={isUpdatingStatus}
-              onClick={() => setIsStatusMenuOpen(!isStatusMenuOpen)}
-              title="Cambiar estado en vivo (Click para opciones)"
+              disabled={isUpdatingStatus || !canChangeStatus}
+              onClick={() => {
+                if (canChangeStatus) setIsStatusMenuOpen(!isStatusMenuOpen);
+              }}
+              title={
+                canChangeStatus
+                  ? "Cambiar estado en vivo (Click para opciones)"
+                  : "Estado en vivo (Solo lectura)"
+              }
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${
+                canChangeStatus ? "cursor-pointer" : "cursor-default opacity-85"
+              } ${
                 status === "busy"
                   ? "bg-amber-400/10 text-amber-400 border-amber-400/30 hover:bg-amber-400/20"
                   : status === "away"
@@ -392,61 +414,67 @@ export const BarberCard: React.FC<BarberCardProps> = ({
           <span className="material-symbols-outlined text-[18px]">chat</span>
         </a>
 
-        {/* Edit Profile Action Button */}
-        <button
-          type="button"
-          onClick={() => onEditProfile(barber)}
-          title={`Editar datos de ${barber.name}`}
-          className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
-        >
-          <span className="material-symbols-outlined text-[17px]">edit</span>
-        </button>
+        {/* Edit Profile Action Button (Solo Jefe) */}
+        {canEdit && (
+          <button
+            type="button"
+            onClick={() => onEditProfile(barber)}
+            title={`Editar datos de ${barber.name}`}
+            className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
+          >
+            <span className="material-symbols-outlined text-[17px]">edit</span>
+          </button>
+        )}
 
-        {/* Quick Shift Handover / Relevo de Silla Button for Jefe */}
-        <button
-          type="button"
-          onClick={() => {
-            const nextStatus = status === "available" ? "off_duty" : "available";
-            handleStatusSelect(nextStatus);
-            toast.info(
-              nextStatus === "available"
-                ? `${barber.name} activado en ${chairName} (Relevo)`
-                : `${barber.name} liberó ${chairName} (Fin de turno)`
-            );
-          }}
-          title={
-            status === "available"
-              ? "Ceder/Liberar silla (Efectuar relevo)"
-              : "Activar barbero en la silla (Iniciar turno)"
-          }
-          className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
-        >
-          <span className="material-symbols-outlined text-[18px]">
-            swap_horiz
-          </span>
-        </button>
+        {/* Quick Shift Handover / Relevo de Silla Button */}
+        {canChangeStatus && (
+          <button
+            type="button"
+            onClick={() => {
+              const nextStatus = status === "available" ? "off_duty" : "available";
+              handleStatusSelect(nextStatus);
+              toast.info(
+                nextStatus === "available"
+                  ? `${barber.name} activado en ${chairName} (Relevo)`
+                  : `${barber.name} liberó ${chairName} (Fin de turno)`
+              );
+            }}
+            title={
+              status === "available"
+                ? "Ceder/Liberar silla (Efectuar relevo)"
+                : "Activar barbero en la silla (Iniciar turno)"
+            }
+            className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] transition-all cursor-pointer shadow-sm"
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              swap_horiz
+            </span>
+          </button>
+        )}
 
-        {/* Quick Pause / Play Toggle for Jefe */}
-        <button
-          type="button"
-          onClick={() =>
-            handleStatusSelect(status === "available" ? "away" : "available")
-          }
-          title={
-            status === "available"
-              ? "Pausar disponibilidad temporal"
-              : "Activar disponibilidad en turno"
-          }
-          className={`w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 transition-all cursor-pointer shadow-sm ${
-            status === "available"
-              ? "text-[#9c8f7e] hover:text-orange-400"
-              : "text-emerald-400 hover:text-emerald-300"
-          }`}
-        >
-          <span className="material-symbols-outlined text-[18px]">
-            {status === "available" ? "pause_circle" : "play_circle"}
-          </span>
-        </button>
+        {/* Quick Pause / Play Toggle */}
+        {canChangeStatus && (
+          <button
+            type="button"
+            onClick={() =>
+              handleStatusSelect(status === "available" ? "away" : "available")
+            }
+            title={
+              status === "available"
+                ? "Pausar disponibilidad temporal"
+                : "Activar disponibilidad en turno"
+            }
+            className={`w-9 h-9 flex items-center justify-center rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 transition-all cursor-pointer shadow-sm ${
+              status === "available"
+                ? "text-[#9c8f7e] hover:text-orange-400"
+                : "text-emerald-400 hover:text-emerald-300"
+            }`}
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              {status === "available" ? "pause_circle" : "play_circle"}
+            </span>
+          </button>
+        )}
       </div>
     </div>
   );

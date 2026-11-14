@@ -11,6 +11,11 @@ interface BarberDetailDrawerProps {
   onClose: () => void;
   onEditClick: (barber: Barber) => void;
   onStatusChange: (barberId: string, newStatus: BarberWorkStatus) => Promise<void> | void;
+  canViewCommissions?: boolean;
+  canEdit?: boolean;
+  canChangeStatus?: boolean;
+  isCurrentBarber?: boolean;
+  isJefe?: boolean;
 }
 
 type DrawerTab = "resumen" | "horarios" | "finanzas" | "portfolio";
@@ -52,6 +57,11 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
   onClose,
   onEditClick,
   onStatusChange,
+  canViewCommissions = true,
+  canEdit = true,
+  canChangeStatus = true,
+  isCurrentBarber = false,
+  isJefe = true,
 }) => {
   const [activeTab, setActiveTab] = useState<DrawerTab>("resumen");
   const [selectedPhoto, setSelectedPhoto] = useState<BarberPortfolioItem | null>(null);
@@ -200,14 +210,16 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => onEditClick(barber)}
-              title="Editar perfil del barbero"
-              className="w-9 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] flex items-center justify-center transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px]">edit</span>
-            </button>
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => onEditClick(barber)}
+                title="Editar perfil del barbero"
+                className="w-9 h-9 rounded-xl bg-[#201f21] hover:bg-[#2a2a2c] border border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#f3be65] flex items-center justify-center transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">edit</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -247,18 +259,20 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
             <span>Turnos Semanales</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("finanzas")}
-            className={`py-3 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
-              activeTab === "finanzas"
-                ? "border-[#f3be65] text-[#f3be65]"
-                : "border-transparent text-[#9c8f7e] hover:text-[#e5e1e4]"
-            }`}
-          >
-            <span className="material-symbols-outlined text-[17px]">account_balance_wallet</span>
-            <span>Comisiones & Finanzas</span>
-          </button>
+          {canViewCommissions && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("finanzas")}
+              className={`py-3 border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${
+                activeTab === "finanzas"
+                  ? "border-[#f3be65] text-[#f3be65]"
+                  : "border-transparent text-[#9c8f7e] hover:text-[#e5e1e4]"
+              }`}
+            >
+              <span className="material-symbols-outlined text-[17px]">account_balance_wallet</span>
+              <span>{isJefe ? "Comisiones & Finanzas" : "Mis Comisiones"}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -449,61 +463,65 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                 </div>
               </div>
 
-              {/* Quick Status Control for Jefe */}
-              <div className="p-4 rounded-xl bg-[#201f21] border border-[#4f4537]/30 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-semibold">
-                    Supervisión de Estado Operativo
-                  </span>
-                  <span className="text-[11px] text-[#f3be65]">Acción del Jefe</span>
+              {/* Quick Status Control */}
+              {canChangeStatus && (
+                <div className="p-4 rounded-xl bg-[#201f21] border border-[#4f4537]/30 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-semibold">
+                      Supervisión de Estado Operativo
+                    </span>
+                    <span className="text-[11px] text-[#f3be65]">
+                      {isJefe ? "Acción del Jefe" : "Mi Estado"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange(barber.id, "available")}
+                      className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
+                        status === "available"
+                          ? "bg-emerald-500/20 border-emerald-400 text-emerald-400"
+                          : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
+                      }`}
+                    >
+                      🟢 Disponible
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange(barber.id, "busy")}
+                      className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
+                        status === "busy"
+                          ? "bg-amber-400/20 border-amber-400 text-amber-400"
+                          : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
+                      }`}
+                    >
+                      🟡 En Servicio
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange(barber.id, "away")}
+                      className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
+                        status === "away"
+                          ? "bg-orange-400/20 border-orange-400 text-orange-400"
+                          : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
+                      }`}
+                    >
+                      ⏸️ En Pausa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange(barber.id, "off_duty")}
+                      className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
+                        status === "off_duty"
+                          ? "bg-[#353437] border-[#4f4537] text-[#e5e1e4]"
+                          : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
+                      }`}
+                    >
+                      ⚪ Fuera
+                    </button>
+                  </div>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => onStatusChange(barber.id, "available")}
-                    className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
-                      status === "available"
-                        ? "bg-emerald-500/20 border-emerald-400 text-emerald-400"
-                        : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
-                    }`}
-                  >
-                    🟢 Disponible
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onStatusChange(barber.id, "busy")}
-                    className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
-                      status === "busy"
-                        ? "bg-amber-400/20 border-amber-400 text-amber-400"
-                        : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
-                    }`}
-                  >
-                    🟡 En Servicio
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onStatusChange(barber.id, "away")}
-                    className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
-                      status === "away"
-                        ? "bg-orange-400/20 border-orange-400 text-orange-400"
-                        : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
-                    }`}
-                  >
-                    ⏸️ En Pausa
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onStatusChange(barber.id, "off_duty")}
-                    className={`py-2 px-3 rounded-lg border text-center font-medium transition-all ${
-                      status === "off_duty"
-                        ? "bg-[#353437] border-[#4f4537] text-[#e5e1e4]"
-                        : "bg-[#131315] border-[#4f4537]/30 text-[#9c8f7e] hover:text-[#e5e1e4]"
-                    }`}
-                  >
-                    ⚪ Fuera
-                  </button>
-                </div>
-              </div>
+              )}
             </div>
           )}
 
@@ -586,14 +604,24 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
             </div>
           )}
 
-          {/* TAB 3: FINANZAS & COMISIONES (EXCLUSIVO JEFE) */}
+          {/* TAB 3: FINANZAS & COMISIONES */}
           {activeTab === "finanzas" && (
             <div className="space-y-5">
-              {/* Confidentiality Alert */}
+              {/* Confidentiality Alert / Personal Notice */}
               <div className="p-3 rounded-xl bg-[#d4a24c]/10 border border-[#d4a24c]/30 flex items-center gap-2.5 text-xs text-[#f3be65]">
-                <span className="material-symbols-outlined text-[18px]">lock</span>
+                <span className="material-symbols-outlined text-[18px]">
+                  {isJefe ? "lock" : "account_circle"}
+                </span>
                 <span>
-                  <strong>Información Confidencial:</strong> Este desglose solo es visible para el Jefe / Propietario de Galanor.
+                  {isJefe ? (
+                    <>
+                      <strong>Información Confidencial:</strong> Este desglose solo es visible para el Jefe / Propietario de Galanor.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Tus Honorarios Personales:</strong> Este desglose refleja tus ingresos acumulados según el pacto de {commissionRate}% acordado con la administración.
+                    </>
+                  )}
                 </span>
               </div>
 
@@ -601,7 +629,7 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-4 rounded-xl bg-[#201f21] border border-[#4f4537]/30 space-y-1">
                   <span className="text-[10px] uppercase tracking-wider text-[#9c8f7e] font-semibold">
-                    Facturación Bruta (30d)
+                    {isJefe ? "Facturación Bruta (30d)" : "Facturación Atribuida"}
                   </span>
                   <div className="font-serif text-xl sm:text-2xl font-semibold text-[#e5e1e4]">
                     Bs. {grossRevenue.toLocaleString("es-BO")},00
@@ -627,22 +655,28 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
               {/* Split Breakdown */}
               <div className="p-4 rounded-xl bg-[#131315] border border-[#4f4537]/30 space-y-3">
                 <span className="text-xs uppercase tracking-wider text-[#9c8f7e] font-semibold block">
-                  Liquidación Estimada del Período
+                  {isJefe ? "Liquidación Estimada del Período" : "Tus Ganancias a Percibir"}
                 </span>
 
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between py-1.5 border-b border-[#4f4537]/20">
-                    <span className="text-[#d3c4b2]">Ganancia Neta Barbero ({commissionRate}%):</span>
+                    <span className="text-[#d3c4b2]">
+                      {isJefe ? `Ganancia Neta Barbero (${commissionRate}%):` : "Tus Honorarios Netos:"}
+                    </span>
                     <strong className="text-[#f3be65] font-mono text-sm">
                       Bs. {barberEarning.toLocaleString("es-BO")},00
                     </strong>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-[#4f4537]/20">
-                    <span className="text-[#d3c4b2]">Retención Margen Salón ({100 - commissionRate}%):</span>
-                    <strong className="text-[#e5e1e4] font-mono text-sm">
-                      Bs. {salonProfit.toLocaleString("es-BO")},00
-                    </strong>
-                  </div>
+
+                  {isJefe && (
+                    <div className="flex justify-between py-1.5 border-b border-[#4f4537]/20">
+                      <span className="text-[#d3c4b2]">Retención Margen Salón ({100 - commissionRate}%):</span>
+                      <strong className="text-[#e5e1e4] font-mono text-sm">
+                        Bs. {salonProfit.toLocaleString("es-BO")},00
+                      </strong>
+                    </div>
+                  )}
+
                   <div className="flex justify-between py-1.5">
                     <span className="text-[#d3c4b2]">Propinas Registradas (100% Barbero):</span>
                     <strong className="text-emerald-400 font-mono text-sm">
@@ -651,19 +685,25 @@ export const BarberDetailDrawer: React.FC<BarberDetailDrawerProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    disabled={isLiquidating}
-                    onClick={handleRegisterLiquidation}
-                    className="w-full h-11 rounded-xl bg-gradient-to-r from-[#d4a24c] via-[#f3be65] to-[#d4a24c] text-[#432c00] text-xs sm:text-sm font-semibold shadow-md shadow-[#d4a24c]/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">receipt_long</span>
-                    <span>
-                      {isLiquidating ? "Registrando..." : "Registrar Liquidación de Turnos"}
-                    </span>
-                  </button>
-                </div>
+                {isJefe ? (
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      disabled={isLiquidating}
+                      onClick={handleRegisterLiquidation}
+                      className="w-full h-11 rounded-xl bg-gradient-to-r from-[#d4a24c] via-[#f3be65] to-[#d4a24c] text-[#432c00] text-xs sm:text-sm font-semibold shadow-md shadow-[#d4a24c]/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">receipt_long</span>
+                      <span>
+                        {isLiquidating ? "Registrando..." : "Registrar Liquidación de Turnos"}
+                      </span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="pt-2 text-center text-[11px] text-[#9c8f7e] italic p-2 rounded-lg bg-[#201f21]">
+                    Tus liquidaciones se abonan periódicamente a través de la administración central de Galanor.
+                  </div>
+                )}
               </div>
             </div>
           )}

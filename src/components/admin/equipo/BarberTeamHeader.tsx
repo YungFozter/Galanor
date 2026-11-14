@@ -12,6 +12,8 @@ interface BarberTeamHeaderProps {
   specialtiesList?: string[];
   activeOnShift?: number;
   totalChairs?: number;
+  canAddBarber?: boolean;
+  roleSwitcherNode?: React.ReactNode;
 }
 
 export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
@@ -32,6 +34,8 @@ export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
   ],
   activeOnShift = 4,
   totalChairs = 5,
+  canAddBarber = true,
+  roleSwitcherNode,
 }) => {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onFilterChange({ ...filters, search: e.target.value });
@@ -91,8 +95,11 @@ export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
           </p>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 self-start lg:self-center shrink-0">
+        {/* Action Buttons & Role Switcher */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center shrink-0">
+          {/* Role Switcher Pill for Live Audit */}
+          {roleSwitcherNode}
+
           <button
             type="button"
             onClick={onRefresh}
@@ -109,14 +116,16 @@ export const BarberTeamHeader: React.FC<BarberTeamHeaderProps> = ({
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenAddModal}
-            className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-[#d4a24c] via-[#f3be65] to-[#d4a24c] text-[#432c00] font-semibold text-xs sm:text-sm shadow-lg shadow-[#d4a24c]/20 hover:shadow-[#d4a24c]/40 hover:brightness-105 active:scale-[0.98] transition-all"
-          >
-            <span className="material-symbols-outlined text-[20px]">person_add</span>
-            <span>Agregar Barbero</span>
-          </button>
+          {canAddBarber && (
+            <button
+              type="button"
+              onClick={onOpenAddModal}
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-[#d4a24c] via-[#f3be65] to-[#d4a24c] text-[#432c00] font-semibold text-xs sm:text-sm shadow-lg shadow-[#d4a24c]/20 hover:shadow-[#d4a24c]/40 hover:brightness-105 active:scale-[0.98] transition-all"
+            >
+              <span className="material-symbols-outlined text-[20px]">person_add</span>
+              <span>Agregar Barbero</span>
+            </button>
+          )}
         </div>
       </div>
 
